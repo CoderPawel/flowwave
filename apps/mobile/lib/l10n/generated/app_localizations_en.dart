@@ -664,4 +664,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayNoCheckIn => 'No check-in yet today.';
+
+  @override
+  String get settingsReminders => 'Check-in reminders';
+
+  @override
+  String get remindersToggle => 'Remind me to check in';
+
+  @override
+  String remindersToggleSubtitle(int max) {
+    return 'Up to $max times a day. Android may show a reminder a few minutes late to save battery.';
+  }
+
+  @override
+  String get remindersPaused =>
+      'Paused: the notifications consent is withdrawn.';
+
+  @override
+  String reminderTime(String time) {
+    return 'Reminder at $time';
+  }
+
+  @override
+  String get reminderChangeTime => 'Tap to change the time';
+
+  @override
+  String reminderRemove(String time) {
+    return 'Remove the reminder at $time';
+  }
+
+  @override
+  String get reminderAdd => 'Add a reminder time';
+
+  @override
+  String get remindersConsentTitle => 'Turn on reminders?';
+
+  @override
+  String get remindersConsentBody =>
+      'FlowWave will show a notification with fixed text at the times you choose. It never contains your data. You can withdraw this consent in Data and privacy.';
+
+  @override
+  String get remindersConsentAccept => 'Allow reminders';
+
+  @override
+  String get remindersPermissionDenied =>
+      'Notifications for FlowWave are blocked in Android settings.';
+
+  @override
+  String get remindersUnavailable =>
+      'Reminders are not available on this device.';
+
+  @override
+  String get remindersScheduleFailed =>
+      'Reminders could not be set. FlowWave will try again.';
+
+  @override
+  String get reminderNotificationTitle => 'Time for a check-in';
+
+  @override
+  String get reminderNotificationBody =>
+      'How are you right now? It takes a few seconds.';
+
+  @override
+  String get reminderChannelName => 'Check-in reminders';
+
+  @override
+  String get reminderChannelDescription =>
+      'Reminders at the times you chose in FlowWave.';
 }

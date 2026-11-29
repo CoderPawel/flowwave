@@ -1212,6 +1212,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No check-in yet today.'**
   String get todayNoCheckIn;
+
+  /// Settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in reminders'**
+  String get settingsReminders;
+
+  /// Switch that turns reminders on.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to check in'**
+  String get remindersToggle;
+
+  /// Under the reminders switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} times a day. Android may show a reminder a few minutes late to save battery.'**
+  String remindersToggleSubtitle(int max);
+
+  /// Under the reminders switch when the consent was withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the notifications consent is withdrawn.'**
+  String get remindersPaused;
+
+  /// One reminder time.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder at {time}'**
+  String reminderTime(String time);
+
+  /// Under a reminder time.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change the time'**
+  String get reminderChangeTime;
+
+  /// Button that removes one reminder time.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the reminder at {time}'**
+  String reminderRemove(String time);
+
+  /// Adds a reminder time.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder time'**
+  String get reminderAdd;
+
+  /// Consent dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on reminders?'**
+  String get remindersConsentTitle;
+
+  /// Consent dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave will show a notification with fixed text at the times you choose. It never contains your data. You can withdraw this consent in Data and privacy.'**
+  String get remindersConsentBody;
+
+  /// Grants the notifications consent.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow reminders'**
+  String get remindersConsentAccept;
+
+  /// When Android does not allow notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications for FlowWave are blocked in Android settings.'**
+  String get remindersPermissionDenied;
+
+  /// When notifications cannot be set up.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are not available on this device.'**
+  String get remindersUnavailable;
+
+  /// When scheduling failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders could not be set. FlowWave will try again.'**
+  String get remindersScheduleFailed;
+
+  /// Notification title. Fixed text, never user data.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a check-in'**
+  String get reminderNotificationTitle;
+
+  /// Notification text. Fixed text, never user data.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you right now? It takes a few seconds.'**
+  String get reminderNotificationBody;
+
+  /// Notification channel name in Android settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in reminders'**
+  String get reminderChannelName;
+
+  /// Notification channel description in Android settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders at the times you chose in FlowWave.'**
+  String get reminderChannelDescription;
 }
 
 class _AppLocalizationsDelegate

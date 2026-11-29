@@ -32,6 +32,20 @@ class DriftSettingsRepository implements SettingsRepository {
     LocalSettingsCompanion(onboardingCompletedAtUtc: Value(at.toUtc())),
   );
 
+  @override
+  Future<void> setReminders({
+    required bool enabled,
+    required List<int> times,
+  }) async {
+    final normalized = normalizeReminderTimes(times);
+    await _write(
+      LocalSettingsCompanion(
+        remindersEnabled: Value(enabled),
+        reminderTimes: Value(normalized),
+      ),
+    );
+  }
+
   Future<void> _write(LocalSettingsCompanion changes) => _db
       .into(_db.localSettings)
       .insert(
@@ -49,6 +63,8 @@ class DriftSettingsRepository implements SettingsRepository {
           _byName(LanguagePreference.values, row.languagePreference) ??
           LanguagePreference.system,
       onboardingCompletedAt: row.onboardingCompletedAtUtc?.toUtc(),
+      remindersEnabled: row.remindersEnabled,
+      reminderTimes: List.unmodifiable(row.reminderTimes),
     );
   }
 

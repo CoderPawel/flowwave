@@ -676,4 +676,71 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get todayNoCheckIn => 'Dziś nie było jeszcze check-inu.';
+
+  @override
+  String get settingsReminders => 'Przypomnienia o check-inie';
+
+  @override
+  String get remindersToggle => 'Przypominaj o check-inie';
+
+  @override
+  String remindersToggleSubtitle(int max) {
+    return 'Do $max razy dziennie. Android może pokazać przypomnienie kilka minut później, aby oszczędzać baterię.';
+  }
+
+  @override
+  String get remindersPaused =>
+      'Wstrzymane: zgoda na powiadomienia została wycofana.';
+
+  @override
+  String reminderTime(String time) {
+    return 'Przypomnienie o $time';
+  }
+
+  @override
+  String get reminderChangeTime => 'Dotknij, aby zmienić godzinę';
+
+  @override
+  String reminderRemove(String time) {
+    return 'Usuń przypomnienie o $time';
+  }
+
+  @override
+  String get reminderAdd => 'Dodaj godzinę przypomnienia';
+
+  @override
+  String get remindersConsentTitle => 'Włączyć przypomnienia?';
+
+  @override
+  String get remindersConsentBody =>
+      'FlowWave pokaże powiadomienie ze stałym tekstem o wybranych przez Ciebie godzinach. Powiadomienie nigdy nie zawiera Twoich danych. Zgodę możesz wycofać w sekcji Dane i prywatność.';
+
+  @override
+  String get remindersConsentAccept => 'Zezwól na przypomnienia';
+
+  @override
+  String get remindersPermissionDenied =>
+      'Powiadomienia FlowWave są zablokowane w ustawieniach Androida.';
+
+  @override
+  String get remindersUnavailable =>
+      'Przypomnienia nie są dostępne na tym urządzeniu.';
+
+  @override
+  String get remindersScheduleFailed =>
+      'Nie udało się ustawić przypomnień. FlowWave spróbuje ponownie.';
+
+  @override
+  String get reminderNotificationTitle => 'Czas na check-in';
+
+  @override
+  String get reminderNotificationBody =>
+      'Jak się teraz czujesz? To zajmie kilka sekund.';
+
+  @override
+  String get reminderChannelName => 'Przypomnienia o check-inie';
+
+  @override
+  String get reminderChannelDescription =>
+      'Przypomnienia o godzinach wybranych w FlowWave.';
 }

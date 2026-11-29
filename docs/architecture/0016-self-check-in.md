@@ -130,7 +130,24 @@ data. Tapping it opens the new check-in form (`/check-in/new`), also when the
 app was closed. The notification carries only that route name, and the app
 opens only routes it knows. Reminders are inexact (no exact-alarm
 permission), are scheduled in the device's time zone, and are scheduled again
-at startup, so a change of time zone or time list takes effect.
+at startup and when the app returns to the foreground, so a change of time
+zone or time list takes effect.
+
+- The phone keeps `reminders_enabled` and `reminder_times` (minutes after
+  midnight, sorted, at most four) in its settings row. Reminders exist only
+  while both settings and the consent allow them; the app compares what it
+  scheduled with what it should schedule after every change of either.
+- Signing out deletes the consent log with the other account data, so it also
+  cancels reminders; the user turns them on again after signing in.
+- A reminder tapped before the welcome flow is complete opens nothing.
+- If Android refuses the permission, reminders stay off and the app says
+  where to allow notifications. If notifications cannot be set up or a
+  schedule fails, Settings says so; a failed schedule is retried on the next
+  change or return to the foreground.
+- Android build: `compileSdk` is at least 37 and core library desugaring is
+  on, both required by `flutter_local_notifications`; the manifest declares
+  `RECEIVE_BOOT_COMPLETED` and the plugin's receivers so reminders survive a
+  restart. `POST_NOTIFICATIONS` comes from the plugin's manifest.
 
 ## Dependencies
 
@@ -138,6 +155,7 @@ at startup, so a change of time zone or time list takes effect.
 | --- | --- |
 | `flutter_local_notifications` (mobile) | Shows and schedules the reminder notifications and reports which one opened the app; the platform has no Flutter API for local notifications. Widely used and maintained. |
 | `timezone` (mobile) | Daily reminders are scheduled in the device's IANA time zone; required by `flutter_local_notifications` for scheduled notifications. |
+| `desugar_jdk_libs` (Android build only) | Core library desugaring, required by `flutter_local_notifications` for `java.time` on older Android versions. Not a Dart dependency. |
 
 ## Consequences
 

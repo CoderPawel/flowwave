@@ -189,8 +189,7 @@ void main() {
     await app.pump(tester);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign in'));
-    await tester.pumpAndSettle();
+    await tapInList(tester, find.text('Sign in'));
 
     await tester.enterText(_field('Email'), 'tester@example.org');
     await tester.enterText(_field('Password'), 'long password 1');

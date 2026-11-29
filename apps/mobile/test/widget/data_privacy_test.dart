@@ -9,8 +9,7 @@ import '../support/test_app.dart';
 Future<void> _openDataPrivacy(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Settings'));
   await settle(tester);
-  await tester.tap(find.text('Data and privacy'));
-  await settle(tester);
+  await tapInList(tester, find.text('Data and privacy'));
 }
 
 void main() {

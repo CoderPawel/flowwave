@@ -8,6 +8,7 @@ import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/error_mapper.dart';
+import '../../reminders/presentation/reminder_settings_section.dart';
 import '../domain/app_settings.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -62,6 +63,9 @@ class SettingsScreen extends ConsumerWidget {
               onChanged: (language) =>
                   save(() => repository.setLanguage(language)),
             ),
+            const Divider(),
+            _SectionHeader(l10n.settingsReminders),
+            const ReminderSettingsSection(),
             const Divider(),
             _SectionHeader(l10n.settingsAccount),
             const _AccountSection(),

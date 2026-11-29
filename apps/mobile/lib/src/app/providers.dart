@@ -30,13 +30,21 @@ import '../features/check_in/domain/check_in_repository.dart';
 import '../features/consent/data/consent_sync_handler.dart';
 import '../features/consent/data/dio_consent_remote_data_source.dart';
 import '../features/consent/data/drift_consent_repository.dart';
+import '../features/consent/domain/consent_catalog.dart';
 import '../features/consent/domain/consent_decision.dart';
 import '../features/consent/domain/consent_repository.dart';
+import '../features/consent/domain/consent_status.dart';
 import '../features/privacy/data/dio_account_repository.dart';
 import '../features/privacy/domain/account_repository.dart';
+import '../features/reminders/data/local_reminder_notifications.dart';
+import '../features/reminders/domain/reminder_notifications.dart';
+import '../features/reminders/domain/reminder_service.dart';
+import '../features/reminders/presentation/reminder_text.dart';
 import '../features/settings/data/drift_settings_repository.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/settings/domain/settings_repository.dart';
+import 'notification_routes.dart';
+import 'routes.dart';
 
 // The composition root: every dependency is created here and overridden in
 // tests. Screens read repositories through these providers only.
@@ -268,8 +276,46 @@ final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
   return scheduler;
 });
 
-/// Opens storage, restores the session and starts sync. The router shows
-/// the startup screen until this completes.
+final reminderNotificationsProvider = Provider<ReminderNotifications>(
+  (ref) => LocalReminderNotifications(),
+);
+
+final reminderServiceProvider = Provider<ReminderService>((ref) {
+  final service = ReminderService(
+    notifications: ref.watch(reminderNotificationsProvider),
+    clock: ref.watch(zonedClockProvider),
+    textFor: reminderTextFor,
+    payload: Routes.newCheckIn,
+  );
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+/// While watched, keeps the scheduled reminders equal to the settings and
+/// the notifications consent.
+final reminderSyncProvider = Provider<void>((ref) {
+  final service = ref.watch(reminderServiceProvider);
+  void apply() {
+    final settings = ref.read(settingsProvider).value;
+    final log = ref.read(consentLogProvider).value;
+    if (settings == null || log == null) return;
+    unawaited(
+      service.apply(
+        settings: settings,
+        consentGranted: consentState(log, ConsentType.notifications).isGranted,
+      ),
+    );
+  }
+
+  ref
+    ..listen(settingsProvider, (_, _) => apply())
+    ..listen(consentLogProvider, (_, _) => apply());
+  apply();
+});
+
+/// Opens storage, restores the session, starts sync and notes the reminder
+/// that started the app, if any. The router shows the startup screen until
+/// this completes.
 final startupProvider = FutureProvider<AppSettings>((ref) async {
   await ref.watch(appDatabaseProvider.future);
   final session = ref.read(authSessionProvider);
@@ -277,6 +323,10 @@ final startupProvider = FutureProvider<AppSettings>((ref) async {
   final settings = await ref.read(settingsRepositoryProvider).load();
   final scheduler = ref.read(syncSchedulerProvider)..start();
   if (session.isSignedIn) unawaited(scheduler.onSyncEnabled());
+  final reminders = ref.read(reminderServiceProvider);
+  final pendingRoute = ref.read(pendingNotificationRouteProvider.notifier);
+  await reminders.initialize(pendingRoute.open);
+  pendingRoute.open(await reminders.launchPayload());
   return settings;
 }, retry: _noRetry);
 
