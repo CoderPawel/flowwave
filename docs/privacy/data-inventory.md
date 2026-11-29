@@ -164,7 +164,12 @@ discarded.
 | `sleep_duration_minutes` | Health | Manual check-in; Apple Health or Health Connect only with consent | Energy estimate | Collected | Secondary input of the estimate. |
 | `sleep_duration_source` | Low | Derived | Energy estimate | Collected | Shows where the sleep value came from in explanations. |
 | `self_reported_energy_missing_reason`, `sleep_duration_missing_reason` | Low | Derived | Energy estimate | Collected | Records why an input is absent instead of inventing it. |
-| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | Optimistic concurrency and tombstones for offline sync. |
+| `form_version` | Low | Server | Check-in | Collected | Tells the earlier form (1) from the step 6 form (2) ([0016](../architecture/0016-self-check-in.md)). |
+| `energy_level`, `focus_level`, `overload_level` | Health (self-report) | Manual check-in | Check-in; rhythm engine and energy estimate version 2 (step 12) | Collected | The three values of the 8-second check-in. |
+| `mood_level`, `sleepiness_level`, `stress_level` | Health (self-report) | Manual check-in, optional | Check-in; rhythm engine (step 12) | Collected | Optional context the user can add. |
+| `mood_missing_reason`, `sleepiness_missing_reason`, `stress_missing_reason` | Low | Derived | Explanations | Collected | A skipped value is recorded as skipped, never guessed (rules 11, 12). |
+| `note` | Sensitive (free text) | Manual check-in, optional | Check-in history | Collected | The user's own words, at most 280 characters. Shown only to the user and included in export; never logged, never sent to analytics or telemetry, never used in calculations. Users are asked not to enter names or medication there. |
+| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | Optimistic concurrency and tombstones for offline sync; in form 2 the highest version wins. |
 
 ### `meal_events`
 

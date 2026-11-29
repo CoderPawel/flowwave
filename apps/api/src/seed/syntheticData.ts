@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  CHECK_IN_FORM_VERSION,
   createZonedTimestamp,
   CURRENT_CONSENT_POLICY_VERSIONS,
   ENERGY_ESTIMATE_DISCLAIMER,
@@ -237,6 +238,24 @@ export async function seedSyntheticData(prisma: PrismaService): Promise<SeedSumm
         selfReportedEnergy: 2 + dayIndex,
         sleepDurationMinutes: 400 + dayIndex * 25,
         sleepDurationSource: 'manual_check_in',
+      },
+      update: {},
+    });
+    // Form version 2 (decision 0016); stress is skipped on the second day.
+    await client.selfCheckIn.upsert({
+      where: { id: id('check_in_v2') },
+      create: {
+        id: id('check_in_v2'),
+        userId,
+        ...zoned('recorded', `${day}T13:30:00Z`),
+        formVersion: CHECK_IN_FORM_VERSION,
+        energyLevel: 4 + dayIndex * 2,
+        focusLevel: 5 + dayIndex,
+        overloadLevel: 6 - dayIndex,
+        moodLevel: 3,
+        sleepinessLevel: 3 - dayIndex,
+        ...(dayIndex === 1 ? { stressMissingReason: 'user_skipped' as const } : { stressLevel: 2 + dayIndex }),
+        note: dayIndex === 2 ? 'Synthetic note.' : null,
       },
       update: {},
     });

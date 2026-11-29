@@ -18,7 +18,7 @@ it with a new one instead.
 | [0001](0001-monorepo-and-shared-core.md) | Monorepo with a dependency-free shared core | Accepted |
 | [0002](0002-time-and-missing-data.md) | Zoned UTC timestamps and explicit missing data | Accepted |
 | [0003](0003-privacy-and-consent.md) | Data minimization and append-only consent | Accepted |
-| [0004](0004-offline-first-idempotent-sync.md) | Offline-first storage with idempotent sync operations | Accepted |
+| [0004](0004-offline-first-idempotent-sync.md) | Offline-first storage with idempotent sync operations | Accepted; refined for whole-record entities by 0016 |
 | [0005](0005-android-first-native-kotlin.md) | Android first, with a native Kotlin app | Superseded by 0009 |
 | [0006](0006-health-connect-wearable-gateway.md) | Health Connect as the only wearable gateway | Accepted |
 | [0007](0007-android-offline-first-storage.md) | Android offline-first storage and background work | Partly superseded by 0009 |
@@ -30,6 +30,7 @@ it with a new one instead.
 | [0013](0013-authentication-and-sessions.md) | Authentication and sessions | Accepted |
 | [0014](0014-consent-types-export-and-deletion.md) | Consent types, data export, and account deletion | Accepted |
 | [0015](0015-flutter-app-architecture.md) | Flutter app architecture | Accepted |
+| [0016](0016-self-check-in.md) | Self check-in | Accepted |
 
 ## Template
 

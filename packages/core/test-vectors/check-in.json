@@ -1,0 +1,582 @@
+{
+  "description": "Self check-in validation and write rules (decision 0016). Checked by packages/core/test/checkInVectors.test.ts and apps/mobile/test/features/check_in/check_in_vectors_test.dart. Each case applies 'patch' to 'base' and deletes the keys in 'remove'; 'noteRepeat' sets the note to 'text' repeated 'times' times, followed by 'notePadding' if given. Cases marked serverOnly need time zone rules the phone does not check, because it creates its own timestamps.",
+  "constants": {
+    "formVersion": 2,
+    "scales": {
+      "energy": [
+        1,
+        10
+      ],
+      "focus": [
+        1,
+        10
+      ],
+      "overload": [
+        1,
+        10
+      ],
+      "mood": [
+        1,
+        5
+      ],
+      "sleepiness": [
+        1,
+        5
+      ],
+      "stress": [
+        1,
+        5
+      ]
+    },
+    "noteMaxCharacters": 280,
+    "editWindowMinutes": 15,
+    "maxClockSkewSeconds": 300
+  },
+  "now": "2026-11-29T10:00:00.000Z",
+  "base": {
+    "version": 1,
+    "recordedAt": {
+      "utc": "2026-11-29T09:50:00.000Z",
+      "timeZone": "Europe/Warsaw",
+      "utcOffsetMinutes": 60
+    },
+    "changedAt": {
+      "utc": "2026-11-29T09:50:00.000Z",
+      "timeZone": "Europe/Warsaw",
+      "utcOffsetMinutes": 60
+    },
+    "energy": 7,
+    "focus": 5,
+    "overload": 3,
+    "mood": null,
+    "sleepiness": null,
+    "stress": null,
+    "note": null
+  },
+  "parse": [
+    {
+      "name": "the three main values only",
+      "valid": true,
+      "expected": {
+        "mood": null,
+        "sleepiness": null,
+        "stress": null,
+        "note": null
+      }
+    },
+    {
+      "name": "every value",
+      "valid": true,
+      "patch": {
+        "mood": 1,
+        "sleepiness": 5,
+        "stress": 3,
+        "note": "Long meeting before lunch."
+      },
+      "expected": {
+        "mood": 1,
+        "sleepiness": 5,
+        "stress": 3,
+        "note": "Long meeting before lunch."
+      }
+    },
+    {
+      "name": "skipped optional values may be left out",
+      "valid": true,
+      "remove": [
+        "mood",
+        "sleepiness",
+        "stress",
+        "note"
+      ],
+      "expected": {
+        "mood": null,
+        "sleepiness": null,
+        "stress": null,
+        "note": null
+      }
+    },
+    {
+      "name": "lowest and highest main values",
+      "valid": true,
+      "patch": {
+        "energy": 1,
+        "focus": 10,
+        "overload": 10
+      }
+    },
+    {
+      "name": "energy 0",
+      "valid": false,
+      "field": "energy",
+      "patch": {
+        "energy": 0
+      }
+    },
+    {
+      "name": "energy 11",
+      "valid": false,
+      "field": "energy",
+      "patch": {
+        "energy": 11
+      }
+    },
+    {
+      "name": "energy 7.5",
+      "valid": false,
+      "field": "energy",
+      "patch": {
+        "energy": 7.5
+      }
+    },
+    {
+      "name": "energy as text",
+      "valid": false,
+      "field": "energy",
+      "patch": {
+        "energy": "7"
+      }
+    },
+    {
+      "name": "energy missing",
+      "valid": false,
+      "field": "energy",
+      "remove": [
+        "energy"
+      ]
+    },
+    {
+      "name": "energy null",
+      "valid": false,
+      "field": "energy",
+      "patch": {
+        "energy": null
+      }
+    },
+    {
+      "name": "focus 11",
+      "valid": false,
+      "field": "focus",
+      "patch": {
+        "focus": 11
+      }
+    },
+    {
+      "name": "overload missing",
+      "valid": false,
+      "field": "overload",
+      "remove": [
+        "overload"
+      ]
+    },
+    {
+      "name": "mood 0",
+      "valid": false,
+      "field": "mood",
+      "patch": {
+        "mood": 0
+      }
+    },
+    {
+      "name": "mood 6",
+      "valid": false,
+      "field": "mood",
+      "patch": {
+        "mood": 6
+      }
+    },
+    {
+      "name": "sleepiness 2.5",
+      "valid": false,
+      "field": "sleepiness",
+      "patch": {
+        "sleepiness": 2.5
+      }
+    },
+    {
+      "name": "stress as text",
+      "valid": false,
+      "field": "stress",
+      "patch": {
+        "stress": "3"
+      }
+    },
+    {
+      "name": "note of 280 characters",
+      "valid": true,
+      "noteRepeat": {
+        "text": "a",
+        "times": 280
+      }
+    },
+    {
+      "name": "note of 281 characters",
+      "valid": false,
+      "field": "note",
+      "noteRepeat": {
+        "text": "a",
+        "times": 281
+      }
+    },
+    {
+      "name": "note of 280 emoji: one character each",
+      "valid": true,
+      "noteRepeat": {
+        "text": "\ud83d\ude00",
+        "times": 280
+      }
+    },
+    {
+      "name": "note of 281 emoji",
+      "valid": false,
+      "field": "note",
+      "noteRepeat": {
+        "text": "\ud83d\ude00",
+        "times": 281
+      }
+    },
+    {
+      "name": "note is trimmed",
+      "valid": true,
+      "patch": {
+        "note": "  tired after lunch \n"
+      },
+      "expected": {
+        "note": "tired after lunch"
+      }
+    },
+    {
+      "name": "blank note is no note",
+      "valid": true,
+      "patch": {
+        "note": " \t\n "
+      },
+      "expected": {
+        "note": null
+      }
+    },
+    {
+      "name": "unusual whitespace is trimmed alike on both sides",
+      "valid": true,
+      "patch": {
+        "note": "\u0085\u00a0x\u3000\ufeff"
+      },
+      "expected": {
+        "note": "x"
+      }
+    },
+    {
+      "name": "281 characters before trimming is fine",
+      "valid": true,
+      "noteRepeat": {
+        "text": "a",
+        "times": 280
+      },
+      "notePadding": " "
+    },
+    {
+      "name": "note with a NUL character",
+      "valid": false,
+      "field": "note",
+      "patch": {
+        "note": "a\u0000b"
+      }
+    },
+    {
+      "name": "note with a lone surrogate",
+      "valid": false,
+      "field": "note",
+      "patch": {
+        "note": "a\ud800b"
+      }
+    },
+    {
+      "name": "note as a number",
+      "valid": false,
+      "field": "note",
+      "patch": {
+        "note": 123
+      }
+    },
+    {
+      "name": "version 0",
+      "valid": false,
+      "field": "version",
+      "patch": {
+        "version": 0
+      }
+    },
+    {
+      "name": "version 1.5",
+      "valid": false,
+      "field": "version",
+      "patch": {
+        "version": 1.5
+      }
+    },
+    {
+      "name": "version missing",
+      "valid": false,
+      "field": "version",
+      "remove": [
+        "version"
+      ]
+    },
+    {
+      "name": "recordedAt missing",
+      "valid": false,
+      "field": "recordedAt",
+      "remove": [
+        "recordedAt"
+      ]
+    },
+    {
+      "name": "recordedAt without Z",
+      "valid": false,
+      "field": "recordedAt",
+      "patch": {
+        "recordedAt": {
+          "utc": "2026-11-29T10:50:00.000",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "recordedAt offset does not match the zone",
+      "valid": false,
+      "field": "recordedAt",
+      "patch": {
+        "recordedAt": {
+          "utc": "2026-11-29T09:50:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 120
+        },
+        "changedAt": {
+          "utc": "2026-11-29T09:50:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 120
+        }
+      },
+      "serverOnly": true
+    },
+    {
+      "name": "recordedAt slightly ahead within clock drift",
+      "valid": true,
+      "patch": {
+        "recordedAt": {
+          "utc": "2026-11-29T10:04:59.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "changedAt": {
+          "utc": "2026-11-29T10:04:59.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "recordedAt in the future",
+      "valid": false,
+      "field": "recordedAt",
+      "patch": {
+        "recordedAt": {
+          "utc": "2026-11-29T10:05:01.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "changedAt": {
+          "utc": "2026-11-29T10:05:01.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "changedAt missing",
+      "valid": false,
+      "field": "changedAt",
+      "remove": [
+        "changedAt"
+      ]
+    },
+    {
+      "name": "changedAt before recordedAt",
+      "valid": false,
+      "field": "changedAt",
+      "patch": {
+        "changedAt": {
+          "utc": "2026-11-29T09:49:59.999Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "changed exactly 15 minutes later",
+      "valid": true,
+      "patch": {
+        "version": 2,
+        "recordedAt": {
+          "utc": "2026-11-29T09:40:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "changedAt": {
+          "utc": "2026-11-29T09:55:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "changed more than 15 minutes later",
+      "valid": false,
+      "field": "changedAt",
+      "patch": {
+        "version": 2,
+        "recordedAt": {
+          "utc": "2026-11-29T09:40:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "changedAt": {
+          "utc": "2026-11-29T09:55:00.001Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "changed in another time zone",
+      "valid": true,
+      "patch": {
+        "version": 2,
+        "changedAt": {
+          "utc": "2026-11-29T09:55:00.000Z",
+          "timeZone": "Europe/London",
+          "utcOffsetMinutes": 0
+        }
+      }
+    }
+  ],
+  "write": [
+    {
+      "name": "a new check-in is created",
+      "stored": null,
+      "incoming": {
+        "version": 1
+      },
+      "outcome": "created"
+    },
+    {
+      "name": "a new check-in may arrive at a later version",
+      "stored": null,
+      "incoming": {
+        "version": 3
+      },
+      "outcome": "created"
+    },
+    {
+      "name": "a repeated version is unchanged",
+      "stored": {
+        "version": 2
+      },
+      "incoming": {
+        "version": 2
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "name": "changedAt is not content",
+      "stored": {
+        "version": 2
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "changedAt": {
+            "utc": "2026-11-29T09:51:00.000Z",
+            "timeZone": "Europe/Warsaw",
+            "utcOffsetMinutes": 60
+          }
+        }
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "name": "a repeated version with other values conflicts",
+      "stored": {
+        "version": 2
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "energy": 8
+        }
+      },
+      "error": "idempotency_conflict"
+    },
+    {
+      "name": "a repeated version with another note conflicts",
+      "stored": {
+        "version": 2,
+        "patch": {
+          "note": "a"
+        }
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "note": "b"
+        }
+      },
+      "error": "idempotency_conflict"
+    },
+    {
+      "name": "an older version is superseded",
+      "stored": {
+        "version": 3
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "energy": 2
+        }
+      },
+      "outcome": "superseded"
+    },
+    {
+      "name": "a newer version updates",
+      "stored": {
+        "version": 1
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "energy": 2,
+          "note": "after a walk"
+        }
+      },
+      "outcome": "updated"
+    },
+    {
+      "name": "a newer version cannot move the check-in in time",
+      "stored": {
+        "version": 1
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "recordedAt": {
+            "utc": "2026-11-29T09:49:00.000Z",
+            "timeZone": "Europe/Warsaw",
+            "utcOffsetMinutes": 60
+          }
+        }
+      },
+      "error": "validation_failed:recordedAt"
+    }
+  ]
+}

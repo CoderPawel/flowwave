@@ -576,6 +576,10 @@ model DeviceUsageBucket {
 // Self-reported data and life events. IDs are generated on the device.
 // ---------------------------------------------------------------------------
 
+/// Two forms share this table (decision 0016): form_version 1 has energy 1–5
+/// and sleep; form_version 2 has energy, focus and overload 1–10, optional
+/// mood, sleepiness and stress 1–5, and an optional note. CHECK constraints
+/// keep each form's columns empty in the other form.
 model SelfCheckIn {
   id                              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId                          String              @map("user_id") @db.Uuid
@@ -588,6 +592,19 @@ model SelfCheckIn {
   sleepDurationMinutes            Int?                @map("sleep_duration_minutes") @db.SmallInt
   sleepDurationSource             CheckInSleepSource? @map("sleep_duration_source")
   sleepDurationMissingReason      MissingReason?      @map("sleep_duration_missing_reason")
+  formVersion                     Int                 @default(1) @map("form_version") @db.SmallInt
+  energyLevel                     Int?                @map("energy_level") @db.SmallInt
+  focusLevel                      Int?                @map("focus_level") @db.SmallInt
+  overloadLevel                   Int?                @map("overload_level") @db.SmallInt
+  moodLevel                       Int?                @map("mood_level") @db.SmallInt
+  moodMissingReason               MissingReason?      @map("mood_missing_reason")
+  sleepinessLevel                 Int?                @map("sleepiness_level") @db.SmallInt
+  sleepinessMissingReason         MissingReason?      @map("sleepiness_missing_reason")
+  stressLevel                     Int?                @map("stress_level") @db.SmallInt
+  stressMissingReason             MissingReason?      @map("stress_missing_reason")
+  /// Free text; never logged, exported only to the user.
+  note                            String?             @db.VarChar(280)
+  /// Form 2: the phone's version counter (1 when created, plus one per edit).
   version                         Int                 @default(1)
   createdAtUtc                    DateTime            @default(now()) @map("created_at_utc") @db.Timestamptz(6)
   updatedAtUtc                    DateTime            @default(now()) @updatedAt @map("updated_at_utc") @db.Timestamptz(6)

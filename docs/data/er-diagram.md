@@ -147,8 +147,15 @@ erDiagram
         uuid id PK
         uuid user_id FK
         timestamptz recorded_at_utc
-        smallint self_reported_energy "nullable, 1 to 5"
-        smallint sleep_duration_minutes "nullable"
+        smallint form_version "1 or 2"
+        smallint self_reported_energy "form 1, 1 to 5"
+        smallint sleep_duration_minutes "form 1, nullable"
+        smallint energy_level "form 2, 1 to 10"
+        smallint focus_level "form 2, 1 to 10"
+        smallint overload_level "form 2, 1 to 10"
+        smallint mood_level "form 2, nullable, 1 to 5"
+        varchar note "form 2, nullable, 280 characters"
+        integer version "highest wins"
     }
     meal_events {
         uuid id PK
