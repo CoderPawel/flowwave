@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flowwave_mobile/src/app/providers.dart';
@@ -184,7 +185,7 @@ void main() {
     final id = (await _rows(app)).single.id;
 
     app.clock.advance(const Duration(minutes: 16));
-    app.container.read(routerProvider).push(Routes.editCheckIn(id));
+    unawaited(app.container.read(routerProvider).push(Routes.editCheckIn(id)));
     await settle(tester);
 
     expect(find.textContaining('can no longer be changed'), findsOneWidget);
@@ -318,7 +319,7 @@ void main() {
     await _tapInForm(tester, _scale('energy', 7));
     expect(
       tester.getSemantics(_scale('energy', 7)),
-      containsSemantics(
+      isSemantics(
         label: 'Energia: 7 z 10',
         isButton: true,
         isSelected: true,
