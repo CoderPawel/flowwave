@@ -31,6 +31,27 @@ class DriftOutboxRepository implements OutboxRepository {
     return true;
   });
 
+  @override
+  Future<bool> enqueueOrReplace(OutboxOperation operation) => _db.transaction(
+    () async {
+      final existing = await (_db.select(
+        _table,
+      )..where((t) => t.id.equals(operation.id))).getSingleOrNull();
+      if (existing == null) return enqueue(operation);
+      if (existing.payload == operation.payload) return false;
+      await (_db.update(_table)..where((t) => t.id.equals(operation.id))).write(
+        OutboxOperationsCompanion(
+          payload: Value(operation.payload),
+          attempts: const Value(0),
+          nextAttemptAtUtc: Value(operation.nextAttemptAt.toUtc()),
+          status: Value(OutboxStatus.pending.name),
+          lastError: const Value(null),
+        ),
+      );
+      return true;
+    },
+  );
+
   Future<bool> _exists(String id) async =>
       await (_db.select(
         _table,
@@ -67,11 +88,22 @@ class DriftOutboxRepository implements OutboxRepository {
   }
 
   @override
-  Future<void> complete(String id, {Future<void> Function()? onSent}) =>
-      _db.transaction(() async {
-        await (_db.delete(_table)..where((t) => t.id.equals(id))).go();
-        if (onSent != null) await onSent();
-      });
+  Future<void> complete(
+    String id, {
+    String? sentPayload,
+    Future<void> Function()? onSent,
+  }) => _db.transaction(() async {
+    await (_db.delete(_table)..where((t) => _matches(t, id, sentPayload))).go();
+    if (onSent != null) await onSent();
+  });
+
+  Expression<bool> _matches(
+    $OutboxOperationsTable t,
+    String id,
+    String? payload,
+  ) => payload == null
+      ? t.id.equals(id)
+      : t.id.equals(id) & t.payload.equals(payload);
 
   @override
   Future<void> scheduleRetry(
@@ -88,13 +120,16 @@ class DriftOutboxRepository implements OutboxRepository {
   );
 
   @override
-  Future<void> markRejected(String id, {required String error}) =>
-      (_db.update(_table)..where((t) => t.id.equals(id))).write(
-        OutboxOperationsCompanion(
-          status: Value(OutboxStatus.rejected.name),
-          lastError: Value(error),
-        ),
-      );
+  Future<void> markRejected(
+    String id, {
+    required String error,
+    String? sentPayload,
+  }) => (_db.update(_table)..where((t) => _matches(t, id, sentPayload))).write(
+    OutboxOperationsCompanion(
+      status: Value(OutboxStatus.rejected.name),
+      lastError: Value(error),
+    ),
+  );
 
   @override
   Future<void> resetBackoff(DateTime now) =>

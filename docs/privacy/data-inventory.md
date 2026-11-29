@@ -284,8 +284,8 @@ encrypted with SQLite3MultipleCiphers (ChaCha20-Poly1305); Android backup is
 disabled, so neither the database nor its key leaves the phone. "Delete data
 on this phone" in the app signs out and empties every table below; the
 database key, which protects nothing once the tables are empty, stays. Signing
-out removes the account data (consent decisions and the write queue) and keeps
-the preferences.
+out removes the account data (consent decisions, check-ins and the write
+queue) and keeps the preferences.
 `apps/mobile/test/core/database/data_inventory_test.dart` fails if a local
 column is missing here.
 
@@ -296,6 +296,21 @@ column is missing here.
 | `id` | Low | App | Storage | Collected | Always 1: the table has exactly one row. |
 | `theme_preference`, `language_preference` | Low | User | Settings | Collected | Light or dark theme and app language, or "follow the system". |
 | `onboarding_completed_at_utc` | Low | App | First start | Collected | Shows the welcome flow only once. |
+| `reminders_enabled`, `reminder_times` | Low | User | Check-in reminders | Collected | Whether reminders are on and at which local times (minutes after midnight, at most four). Off by default; never uploaded. |
+
+### Phone table `check_ins`
+
+Account data: removed at sign-out. Decision [0016](../architecture/0016-self-check-in.md).
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `id`, `version` | Low | App | Check-in, sync | Collected | Created when the form opens; the version counts saved edits so the server keeps the latest. |
+| `recorded_at_utc`, `recorded_time_zone`, `recorded_utc_offset_minutes` | Behavior | Device clock and time zone | Check-in | Collected | When the check-in was made (rule 9). |
+| `changed_at_utc`, `changed_time_zone`, `changed_utc_offset_minutes` | Low | Device clock and time zone | Check-in editing | Collected | When the last edit was made; edits are allowed for 15 minutes. |
+| `energy_level`, `focus_level`, `overload_level` | Health (self-report) | User | Check-in | Collected | The three values of the check-in. Same as the server table. |
+| `mood_level`, `sleepiness_level`, `stress_level` | Health (self-report) | User, optional | Check-in | Collected | Optional values; `null` when skipped. |
+| `note` | Sensitive (free text) | User, optional | Check-in history | Collected | At most 280 characters; never logged and never sent anywhere except the user's own account. |
+| `synced_version` | Low | App | Sync | Collected | The latest version the server confirmed. |
 
 ### Phone table `consent_decisions`
 
@@ -309,7 +324,7 @@ column is missing here.
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Today only consent decisions are queued. |
+| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions and check-ins are queued; for a check-in only its latest version waits. |
 | `created_at_utc`, `attempts`, `next_attempt_at_utc`, `status` | Low | App | Offline write queue | Collected | Order, retry with backoff, and refused changes. |
 | `last_error` | Low | App | Offline write queue | Collected | A stable error code such as `validation_failed:scopes`; never a server message or record content. |
 

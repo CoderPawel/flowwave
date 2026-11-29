@@ -20,11 +20,73 @@ class LocalSettings extends Table {
   /// When the user finished onboarding; `null` until then.
   DateTimeColumn get onboardingCompletedAtUtc => dateTime().nullable()();
 
+  /// Check-in reminders (decision 0016); off by default.
+  BoolColumn get remindersEnabled =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Reminder times as minutes after local midnight, a JSON array of at
+  /// most four values.
+  TextColumn get reminderTimes =>
+      text().withDefault(const Constant('[]')).map(const IntListConverter())();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 
   @override
   List<String> get customConstraints => ['CHECK (id = 1)'];
+}
+
+/// Self check-ins of form version 2 (decision 0016). Account data: removed
+/// at sign-out.
+@DataClassName('CheckInRow')
+class CheckIns extends Table {
+  /// UUID generated when the form opens; also the outbox operation ID.
+  TextColumn get id => text()();
+
+  /// When the check-in was first saved. Never changes.
+  DateTimeColumn get recordedAtUtc => dateTime()();
+  TextColumn get recordedTimeZone => text()();
+  IntColumn get recordedUtcOffsetMinutes => integer()();
+
+  /// When the current version was saved; at most 15 minutes after
+  /// `recorded_at_utc`.
+  DateTimeColumn get changedAtUtc => dateTime()();
+  TextColumn get changedTimeZone => text()();
+  IntColumn get changedUtcOffsetMinutes => integer()();
+
+  IntColumn get energyLevel => integer()();
+  IntColumn get focusLevel => integer()();
+  IntColumn get overloadLevel => integer()();
+
+  /// Optional values; `null` means the user skipped them.
+  IntColumn get moodLevel => integer().nullable()();
+  IntColumn get sleepinessLevel => integer().nullable()();
+  IntColumn get stressLevel => integer().nullable()();
+
+  /// Trimmed free text, at most 280 characters; never empty.
+  TextColumn get note => text().nullable()();
+
+  /// 1 when created, plus one for each saved edit.
+  IntColumn get version => integer()();
+
+  /// The highest version the server confirmed; `null` until the first.
+  IntColumn get syncedVersion => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (energy_level BETWEEN 1 AND 10)',
+    'CHECK (focus_level BETWEEN 1 AND 10)',
+    'CHECK (overload_level BETWEEN 1 AND 10)',
+    'CHECK (mood_level BETWEEN 1 AND 5)',
+    'CHECK (sleepiness_level BETWEEN 1 AND 5)',
+    'CHECK (stress_level BETWEEN 1 AND 5)',
+    'CHECK (note IS NULL OR length(note) > 0)',
+    'CHECK (version >= 1)',
+    'CHECK (synced_version IS NULL OR synced_version >= 1)',
+  ];
 }
 
 /// The user's consent decisions on this phone, an append-only log like the
@@ -96,4 +158,15 @@ class StringListConverter extends TypeConverter<List<String>, String> {
 
   @override
   String toSql(List<String> value) => jsonEncode(value);
+}
+
+class IntListConverter extends TypeConverter<List<int>, String> {
+  const IntListConverter();
+
+  @override
+  List<int> fromSql(String fromDb) =>
+      (jsonDecode(fromDb) as List<Object?>).cast<int>();
+
+  @override
+  String toSql(List<int> value) => jsonEncode(value);
 }

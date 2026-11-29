@@ -53,12 +53,39 @@ class $LocalSettingsTable extends LocalSettings
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _remindersEnabledMeta = const VerificationMeta(
+    'remindersEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> remindersEnabled = GeneratedColumn<bool>(
+    'reminders_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminders_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<int>, String> reminderTimes =
+      GeneratedColumn<String>(
+        'reminder_times',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<int>>($LocalSettingsTable.$converterreminderTimes);
   @override
   List<GeneratedColumn> get $columns => [
     id,
     themePreference,
     languagePreference,
     onboardingCompletedAtUtc,
+    remindersEnabled,
+    reminderTimes,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -102,6 +129,15 @@ class $LocalSettingsTable extends LocalSettings
         ),
       );
     }
+    if (data.containsKey('reminders_enabled')) {
+      context.handle(
+        _remindersEnabledMeta,
+        remindersEnabled.isAcceptableOrUnknown(
+          data['reminders_enabled']!,
+          _remindersEnabledMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -127,6 +163,16 @@ class $LocalSettingsTable extends LocalSettings
         DriftSqlType.dateTime,
         data['${effectivePrefix}onboarding_completed_at_utc'],
       ),
+      remindersEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminders_enabled'],
+      )!,
+      reminderTimes: $LocalSettingsTable.$converterreminderTimes.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reminder_times'],
+        )!,
+      ),
     );
   }
 
@@ -134,6 +180,9 @@ class $LocalSettingsTable extends LocalSettings
   $LocalSettingsTable createAlias(String alias) {
     return $LocalSettingsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<List<int>, String> $converterreminderTimes =
+      const IntListConverter();
 }
 
 class LocalSettingsRow extends DataClass
@@ -148,11 +197,20 @@ class LocalSettingsRow extends DataClass
 
   /// When the user finished onboarding; `null` until then.
   final DateTime? onboardingCompletedAtUtc;
+
+  /// Check-in reminders (decision 0016); off by default.
+  final bool remindersEnabled;
+
+  /// Reminder times as minutes after local midnight, a JSON array of at
+  /// most four values.
+  final List<int> reminderTimes;
   const LocalSettingsRow({
     required this.id,
     required this.themePreference,
     required this.languagePreference,
     this.onboardingCompletedAtUtc,
+    required this.remindersEnabled,
+    required this.reminderTimes,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -163,6 +221,12 @@ class LocalSettingsRow extends DataClass
     if (!nullToAbsent || onboardingCompletedAtUtc != null) {
       map['onboarding_completed_at_utc'] = Variable<DateTime>(
         onboardingCompletedAtUtc,
+      );
+    }
+    map['reminders_enabled'] = Variable<bool>(remindersEnabled);
+    {
+      map['reminder_times'] = Variable<String>(
+        $LocalSettingsTable.$converterreminderTimes.toSql(reminderTimes),
       );
     }
     return map;
@@ -176,6 +240,8 @@ class LocalSettingsRow extends DataClass
       onboardingCompletedAtUtc: onboardingCompletedAtUtc == null && nullToAbsent
           ? const Value.absent()
           : Value(onboardingCompletedAtUtc),
+      remindersEnabled: Value(remindersEnabled),
+      reminderTimes: Value(reminderTimes),
     );
   }
 
@@ -193,6 +259,8 @@ class LocalSettingsRow extends DataClass
       onboardingCompletedAtUtc: serializer.fromJson<DateTime?>(
         json['onboardingCompletedAtUtc'],
       ),
+      remindersEnabled: serializer.fromJson<bool>(json['remindersEnabled']),
+      reminderTimes: serializer.fromJson<List<int>>(json['reminderTimes']),
     );
   }
   @override
@@ -205,6 +273,8 @@ class LocalSettingsRow extends DataClass
       'onboardingCompletedAtUtc': serializer.toJson<DateTime?>(
         onboardingCompletedAtUtc,
       ),
+      'remindersEnabled': serializer.toJson<bool>(remindersEnabled),
+      'reminderTimes': serializer.toJson<List<int>>(reminderTimes),
     };
   }
 
@@ -213,6 +283,8 @@ class LocalSettingsRow extends DataClass
     String? themePreference,
     String? languagePreference,
     Value<DateTime?> onboardingCompletedAtUtc = const Value.absent(),
+    bool? remindersEnabled,
+    List<int>? reminderTimes,
   }) => LocalSettingsRow(
     id: id ?? this.id,
     themePreference: themePreference ?? this.themePreference,
@@ -220,6 +292,8 @@ class LocalSettingsRow extends DataClass
     onboardingCompletedAtUtc: onboardingCompletedAtUtc.present
         ? onboardingCompletedAtUtc.value
         : this.onboardingCompletedAtUtc,
+    remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+    reminderTimes: reminderTimes ?? this.reminderTimes,
   );
   LocalSettingsRow copyWithCompanion(LocalSettingsCompanion data) {
     return LocalSettingsRow(
@@ -233,6 +307,12 @@ class LocalSettingsRow extends DataClass
       onboardingCompletedAtUtc: data.onboardingCompletedAtUtc.present
           ? data.onboardingCompletedAtUtc.value
           : this.onboardingCompletedAtUtc,
+      remindersEnabled: data.remindersEnabled.present
+          ? data.remindersEnabled.value
+          : this.remindersEnabled,
+      reminderTimes: data.reminderTimes.present
+          ? data.reminderTimes.value
+          : this.reminderTimes,
     );
   }
 
@@ -242,7 +322,9 @@ class LocalSettingsRow extends DataClass
           ..write('id: $id, ')
           ..write('themePreference: $themePreference, ')
           ..write('languagePreference: $languagePreference, ')
-          ..write('onboardingCompletedAtUtc: $onboardingCompletedAtUtc')
+          ..write('onboardingCompletedAtUtc: $onboardingCompletedAtUtc, ')
+          ..write('remindersEnabled: $remindersEnabled, ')
+          ..write('reminderTimes: $reminderTimes')
           ..write(')'))
         .toString();
   }
@@ -253,6 +335,8 @@ class LocalSettingsRow extends DataClass
     themePreference,
     languagePreference,
     onboardingCompletedAtUtc,
+    remindersEnabled,
+    reminderTimes,
   );
   @override
   bool operator ==(Object other) =>
@@ -261,7 +345,9 @@ class LocalSettingsRow extends DataClass
           other.id == this.id &&
           other.themePreference == this.themePreference &&
           other.languagePreference == this.languagePreference &&
-          other.onboardingCompletedAtUtc == this.onboardingCompletedAtUtc);
+          other.onboardingCompletedAtUtc == this.onboardingCompletedAtUtc &&
+          other.remindersEnabled == this.remindersEnabled &&
+          other.reminderTimes == this.reminderTimes);
 }
 
 class LocalSettingsCompanion extends UpdateCompanion<LocalSettingsRow> {
@@ -269,23 +355,31 @@ class LocalSettingsCompanion extends UpdateCompanion<LocalSettingsRow> {
   final Value<String> themePreference;
   final Value<String> languagePreference;
   final Value<DateTime?> onboardingCompletedAtUtc;
+  final Value<bool> remindersEnabled;
+  final Value<List<int>> reminderTimes;
   const LocalSettingsCompanion({
     this.id = const Value.absent(),
     this.themePreference = const Value.absent(),
     this.languagePreference = const Value.absent(),
     this.onboardingCompletedAtUtc = const Value.absent(),
+    this.remindersEnabled = const Value.absent(),
+    this.reminderTimes = const Value.absent(),
   });
   LocalSettingsCompanion.insert({
     this.id = const Value.absent(),
     this.themePreference = const Value.absent(),
     this.languagePreference = const Value.absent(),
     this.onboardingCompletedAtUtc = const Value.absent(),
+    this.remindersEnabled = const Value.absent(),
+    this.reminderTimes = const Value.absent(),
   });
   static Insertable<LocalSettingsRow> custom({
     Expression<int>? id,
     Expression<String>? themePreference,
     Expression<String>? languagePreference,
     Expression<DateTime>? onboardingCompletedAtUtc,
+    Expression<bool>? remindersEnabled,
+    Expression<String>? reminderTimes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -293,6 +387,8 @@ class LocalSettingsCompanion extends UpdateCompanion<LocalSettingsRow> {
       if (languagePreference != null) 'language_preference': languagePreference,
       if (onboardingCompletedAtUtc != null)
         'onboarding_completed_at_utc': onboardingCompletedAtUtc,
+      if (remindersEnabled != null) 'reminders_enabled': remindersEnabled,
+      if (reminderTimes != null) 'reminder_times': reminderTimes,
     });
   }
 
@@ -301,6 +397,8 @@ class LocalSettingsCompanion extends UpdateCompanion<LocalSettingsRow> {
     Value<String>? themePreference,
     Value<String>? languagePreference,
     Value<DateTime?>? onboardingCompletedAtUtc,
+    Value<bool>? remindersEnabled,
+    Value<List<int>>? reminderTimes,
   }) {
     return LocalSettingsCompanion(
       id: id ?? this.id,
@@ -308,6 +406,8 @@ class LocalSettingsCompanion extends UpdateCompanion<LocalSettingsRow> {
       languagePreference: languagePreference ?? this.languagePreference,
       onboardingCompletedAtUtc:
           onboardingCompletedAtUtc ?? this.onboardingCompletedAtUtc,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+      reminderTimes: reminderTimes ?? this.reminderTimes,
     );
   }
 
@@ -328,6 +428,14 @@ class LocalSettingsCompanion extends UpdateCompanion<LocalSettingsRow> {
         onboardingCompletedAtUtc.value,
       );
     }
+    if (remindersEnabled.present) {
+      map['reminders_enabled'] = Variable<bool>(remindersEnabled.value);
+    }
+    if (reminderTimes.present) {
+      map['reminder_times'] = Variable<String>(
+        $LocalSettingsTable.$converterreminderTimes.toSql(reminderTimes.value),
+      );
+    }
     return map;
   }
 
@@ -337,7 +445,9 @@ class LocalSettingsCompanion extends UpdateCompanion<LocalSettingsRow> {
           ..write('id: $id, ')
           ..write('themePreference: $themePreference, ')
           ..write('languagePreference: $languagePreference, ')
-          ..write('onboardingCompletedAtUtc: $onboardingCompletedAtUtc')
+          ..write('onboardingCompletedAtUtc: $onboardingCompletedAtUtc, ')
+          ..write('remindersEnabled: $remindersEnabled, ')
+          ..write('reminderTimes: $reminderTimes')
           ..write(')'))
         .toString();
   }
@@ -1529,6 +1639,999 @@ class OutboxOperationsCompanion extends UpdateCompanion<OutboxOperationRow> {
   }
 }
 
+class $CheckInsTable extends CheckIns
+    with TableInfo<$CheckInsTable, CheckInRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CheckInsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordedAtUtcMeta = const VerificationMeta(
+    'recordedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recordedAtUtc =
+      GeneratedColumn<DateTime>(
+        'recorded_at_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _recordedTimeZoneMeta = const VerificationMeta(
+    'recordedTimeZone',
+  );
+  @override
+  late final GeneratedColumn<String> recordedTimeZone = GeneratedColumn<String>(
+    'recorded_time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordedUtcOffsetMinutesMeta =
+      const VerificationMeta('recordedUtcOffsetMinutes');
+  @override
+  late final GeneratedColumn<int> recordedUtcOffsetMinutes =
+      GeneratedColumn<int>(
+        'recorded_utc_offset_minutes',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _changedAtUtcMeta = const VerificationMeta(
+    'changedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> changedAtUtc = GeneratedColumn<DateTime>(
+    'changed_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changedTimeZoneMeta = const VerificationMeta(
+    'changedTimeZone',
+  );
+  @override
+  late final GeneratedColumn<String> changedTimeZone = GeneratedColumn<String>(
+    'changed_time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changedUtcOffsetMinutesMeta =
+      const VerificationMeta('changedUtcOffsetMinutes');
+  @override
+  late final GeneratedColumn<int> changedUtcOffsetMinutes =
+      GeneratedColumn<int>(
+        'changed_utc_offset_minutes',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _energyLevelMeta = const VerificationMeta(
+    'energyLevel',
+  );
+  @override
+  late final GeneratedColumn<int> energyLevel = GeneratedColumn<int>(
+    'energy_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _focusLevelMeta = const VerificationMeta(
+    'focusLevel',
+  );
+  @override
+  late final GeneratedColumn<int> focusLevel = GeneratedColumn<int>(
+    'focus_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _overloadLevelMeta = const VerificationMeta(
+    'overloadLevel',
+  );
+  @override
+  late final GeneratedColumn<int> overloadLevel = GeneratedColumn<int>(
+    'overload_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _moodLevelMeta = const VerificationMeta(
+    'moodLevel',
+  );
+  @override
+  late final GeneratedColumn<int> moodLevel = GeneratedColumn<int>(
+    'mood_level',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sleepinessLevelMeta = const VerificationMeta(
+    'sleepinessLevel',
+  );
+  @override
+  late final GeneratedColumn<int> sleepinessLevel = GeneratedColumn<int>(
+    'sleepiness_level',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stressLevelMeta = const VerificationMeta(
+    'stressLevel',
+  );
+  @override
+  late final GeneratedColumn<int> stressLevel = GeneratedColumn<int>(
+    'stress_level',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedVersionMeta = const VerificationMeta(
+    'syncedVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncedVersion = GeneratedColumn<int>(
+    'synced_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    recordedAtUtc,
+    recordedTimeZone,
+    recordedUtcOffsetMinutes,
+    changedAtUtc,
+    changedTimeZone,
+    changedUtcOffsetMinutes,
+    energyLevel,
+    focusLevel,
+    overloadLevel,
+    moodLevel,
+    sleepinessLevel,
+    stressLevel,
+    note,
+    version,
+    syncedVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'check_ins';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CheckInRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('recorded_at_utc')) {
+      context.handle(
+        _recordedAtUtcMeta,
+        recordedAtUtc.isAcceptableOrUnknown(
+          data['recorded_at_utc']!,
+          _recordedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedAtUtcMeta);
+    }
+    if (data.containsKey('recorded_time_zone')) {
+      context.handle(
+        _recordedTimeZoneMeta,
+        recordedTimeZone.isAcceptableOrUnknown(
+          data['recorded_time_zone']!,
+          _recordedTimeZoneMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedTimeZoneMeta);
+    }
+    if (data.containsKey('recorded_utc_offset_minutes')) {
+      context.handle(
+        _recordedUtcOffsetMinutesMeta,
+        recordedUtcOffsetMinutes.isAcceptableOrUnknown(
+          data['recorded_utc_offset_minutes']!,
+          _recordedUtcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedUtcOffsetMinutesMeta);
+    }
+    if (data.containsKey('changed_at_utc')) {
+      context.handle(
+        _changedAtUtcMeta,
+        changedAtUtc.isAcceptableOrUnknown(
+          data['changed_at_utc']!,
+          _changedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtUtcMeta);
+    }
+    if (data.containsKey('changed_time_zone')) {
+      context.handle(
+        _changedTimeZoneMeta,
+        changedTimeZone.isAcceptableOrUnknown(
+          data['changed_time_zone']!,
+          _changedTimeZoneMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_changedTimeZoneMeta);
+    }
+    if (data.containsKey('changed_utc_offset_minutes')) {
+      context.handle(
+        _changedUtcOffsetMinutesMeta,
+        changedUtcOffsetMinutes.isAcceptableOrUnknown(
+          data['changed_utc_offset_minutes']!,
+          _changedUtcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_changedUtcOffsetMinutesMeta);
+    }
+    if (data.containsKey('energy_level')) {
+      context.handle(
+        _energyLevelMeta,
+        energyLevel.isAcceptableOrUnknown(
+          data['energy_level']!,
+          _energyLevelMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_energyLevelMeta);
+    }
+    if (data.containsKey('focus_level')) {
+      context.handle(
+        _focusLevelMeta,
+        focusLevel.isAcceptableOrUnknown(data['focus_level']!, _focusLevelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_focusLevelMeta);
+    }
+    if (data.containsKey('overload_level')) {
+      context.handle(
+        _overloadLevelMeta,
+        overloadLevel.isAcceptableOrUnknown(
+          data['overload_level']!,
+          _overloadLevelMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_overloadLevelMeta);
+    }
+    if (data.containsKey('mood_level')) {
+      context.handle(
+        _moodLevelMeta,
+        moodLevel.isAcceptableOrUnknown(data['mood_level']!, _moodLevelMeta),
+      );
+    }
+    if (data.containsKey('sleepiness_level')) {
+      context.handle(
+        _sleepinessLevelMeta,
+        sleepinessLevel.isAcceptableOrUnknown(
+          data['sleepiness_level']!,
+          _sleepinessLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stress_level')) {
+      context.handle(
+        _stressLevelMeta,
+        stressLevel.isAcceptableOrUnknown(
+          data['stress_level']!,
+          _stressLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('synced_version')) {
+      context.handle(
+        _syncedVersionMeta,
+        syncedVersion.isAcceptableOrUnknown(
+          data['synced_version']!,
+          _syncedVersionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CheckInRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CheckInRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      recordedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recorded_at_utc'],
+      )!,
+      recordedTimeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recorded_time_zone'],
+      )!,
+      recordedUtcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recorded_utc_offset_minutes'],
+      )!,
+      changedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}changed_at_utc'],
+      )!,
+      changedTimeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}changed_time_zone'],
+      )!,
+      changedUtcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_utc_offset_minutes'],
+      )!,
+      energyLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}energy_level'],
+      )!,
+      focusLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}focus_level'],
+      )!,
+      overloadLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}overload_level'],
+      )!,
+      moodLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mood_level'],
+      ),
+      sleepinessLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sleepiness_level'],
+      ),
+      stressLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stress_level'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncedVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_version'],
+      ),
+    );
+  }
+
+  @override
+  $CheckInsTable createAlias(String alias) {
+    return $CheckInsTable(attachedDatabase, alias);
+  }
+}
+
+class CheckInRow extends DataClass implements Insertable<CheckInRow> {
+  /// UUID generated when the form opens; also the outbox operation ID.
+  final String id;
+
+  /// When the check-in was first saved. Never changes.
+  final DateTime recordedAtUtc;
+  final String recordedTimeZone;
+  final int recordedUtcOffsetMinutes;
+
+  /// When the current version was saved; at most 15 minutes after
+  /// `recorded_at_utc`.
+  final DateTime changedAtUtc;
+  final String changedTimeZone;
+  final int changedUtcOffsetMinutes;
+  final int energyLevel;
+  final int focusLevel;
+  final int overloadLevel;
+
+  /// Optional values; `null` means the user skipped them.
+  final int? moodLevel;
+  final int? sleepinessLevel;
+  final int? stressLevel;
+
+  /// Trimmed free text, at most 280 characters; never empty.
+  final String? note;
+
+  /// 1 when created, plus one for each saved edit.
+  final int version;
+
+  /// The highest version the server confirmed; `null` until the first.
+  final int? syncedVersion;
+  const CheckInRow({
+    required this.id,
+    required this.recordedAtUtc,
+    required this.recordedTimeZone,
+    required this.recordedUtcOffsetMinutes,
+    required this.changedAtUtc,
+    required this.changedTimeZone,
+    required this.changedUtcOffsetMinutes,
+    required this.energyLevel,
+    required this.focusLevel,
+    required this.overloadLevel,
+    this.moodLevel,
+    this.sleepinessLevel,
+    this.stressLevel,
+    this.note,
+    required this.version,
+    this.syncedVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['recorded_at_utc'] = Variable<DateTime>(recordedAtUtc);
+    map['recorded_time_zone'] = Variable<String>(recordedTimeZone);
+    map['recorded_utc_offset_minutes'] = Variable<int>(
+      recordedUtcOffsetMinutes,
+    );
+    map['changed_at_utc'] = Variable<DateTime>(changedAtUtc);
+    map['changed_time_zone'] = Variable<String>(changedTimeZone);
+    map['changed_utc_offset_minutes'] = Variable<int>(changedUtcOffsetMinutes);
+    map['energy_level'] = Variable<int>(energyLevel);
+    map['focus_level'] = Variable<int>(focusLevel);
+    map['overload_level'] = Variable<int>(overloadLevel);
+    if (!nullToAbsent || moodLevel != null) {
+      map['mood_level'] = Variable<int>(moodLevel);
+    }
+    if (!nullToAbsent || sleepinessLevel != null) {
+      map['sleepiness_level'] = Variable<int>(sleepinessLevel);
+    }
+    if (!nullToAbsent || stressLevel != null) {
+      map['stress_level'] = Variable<int>(stressLevel);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || syncedVersion != null) {
+      map['synced_version'] = Variable<int>(syncedVersion);
+    }
+    return map;
+  }
+
+  CheckInsCompanion toCompanion(bool nullToAbsent) {
+    return CheckInsCompanion(
+      id: Value(id),
+      recordedAtUtc: Value(recordedAtUtc),
+      recordedTimeZone: Value(recordedTimeZone),
+      recordedUtcOffsetMinutes: Value(recordedUtcOffsetMinutes),
+      changedAtUtc: Value(changedAtUtc),
+      changedTimeZone: Value(changedTimeZone),
+      changedUtcOffsetMinutes: Value(changedUtcOffsetMinutes),
+      energyLevel: Value(energyLevel),
+      focusLevel: Value(focusLevel),
+      overloadLevel: Value(overloadLevel),
+      moodLevel: moodLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(moodLevel),
+      sleepinessLevel: sleepinessLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sleepinessLevel),
+      stressLevel: stressLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stressLevel),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      version: Value(version),
+      syncedVersion: syncedVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedVersion),
+    );
+  }
+
+  factory CheckInRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CheckInRow(
+      id: serializer.fromJson<String>(json['id']),
+      recordedAtUtc: serializer.fromJson<DateTime>(json['recordedAtUtc']),
+      recordedTimeZone: serializer.fromJson<String>(json['recordedTimeZone']),
+      recordedUtcOffsetMinutes: serializer.fromJson<int>(
+        json['recordedUtcOffsetMinutes'],
+      ),
+      changedAtUtc: serializer.fromJson<DateTime>(json['changedAtUtc']),
+      changedTimeZone: serializer.fromJson<String>(json['changedTimeZone']),
+      changedUtcOffsetMinutes: serializer.fromJson<int>(
+        json['changedUtcOffsetMinutes'],
+      ),
+      energyLevel: serializer.fromJson<int>(json['energyLevel']),
+      focusLevel: serializer.fromJson<int>(json['focusLevel']),
+      overloadLevel: serializer.fromJson<int>(json['overloadLevel']),
+      moodLevel: serializer.fromJson<int?>(json['moodLevel']),
+      sleepinessLevel: serializer.fromJson<int?>(json['sleepinessLevel']),
+      stressLevel: serializer.fromJson<int?>(json['stressLevel']),
+      note: serializer.fromJson<String?>(json['note']),
+      version: serializer.fromJson<int>(json['version']),
+      syncedVersion: serializer.fromJson<int?>(json['syncedVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'recordedAtUtc': serializer.toJson<DateTime>(recordedAtUtc),
+      'recordedTimeZone': serializer.toJson<String>(recordedTimeZone),
+      'recordedUtcOffsetMinutes': serializer.toJson<int>(
+        recordedUtcOffsetMinutes,
+      ),
+      'changedAtUtc': serializer.toJson<DateTime>(changedAtUtc),
+      'changedTimeZone': serializer.toJson<String>(changedTimeZone),
+      'changedUtcOffsetMinutes': serializer.toJson<int>(
+        changedUtcOffsetMinutes,
+      ),
+      'energyLevel': serializer.toJson<int>(energyLevel),
+      'focusLevel': serializer.toJson<int>(focusLevel),
+      'overloadLevel': serializer.toJson<int>(overloadLevel),
+      'moodLevel': serializer.toJson<int?>(moodLevel),
+      'sleepinessLevel': serializer.toJson<int?>(sleepinessLevel),
+      'stressLevel': serializer.toJson<int?>(stressLevel),
+      'note': serializer.toJson<String?>(note),
+      'version': serializer.toJson<int>(version),
+      'syncedVersion': serializer.toJson<int?>(syncedVersion),
+    };
+  }
+
+  CheckInRow copyWith({
+    String? id,
+    DateTime? recordedAtUtc,
+    String? recordedTimeZone,
+    int? recordedUtcOffsetMinutes,
+    DateTime? changedAtUtc,
+    String? changedTimeZone,
+    int? changedUtcOffsetMinutes,
+    int? energyLevel,
+    int? focusLevel,
+    int? overloadLevel,
+    Value<int?> moodLevel = const Value.absent(),
+    Value<int?> sleepinessLevel = const Value.absent(),
+    Value<int?> stressLevel = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    int? version,
+    Value<int?> syncedVersion = const Value.absent(),
+  }) => CheckInRow(
+    id: id ?? this.id,
+    recordedAtUtc: recordedAtUtc ?? this.recordedAtUtc,
+    recordedTimeZone: recordedTimeZone ?? this.recordedTimeZone,
+    recordedUtcOffsetMinutes:
+        recordedUtcOffsetMinutes ?? this.recordedUtcOffsetMinutes,
+    changedAtUtc: changedAtUtc ?? this.changedAtUtc,
+    changedTimeZone: changedTimeZone ?? this.changedTimeZone,
+    changedUtcOffsetMinutes:
+        changedUtcOffsetMinutes ?? this.changedUtcOffsetMinutes,
+    energyLevel: energyLevel ?? this.energyLevel,
+    focusLevel: focusLevel ?? this.focusLevel,
+    overloadLevel: overloadLevel ?? this.overloadLevel,
+    moodLevel: moodLevel.present ? moodLevel.value : this.moodLevel,
+    sleepinessLevel: sleepinessLevel.present
+        ? sleepinessLevel.value
+        : this.sleepinessLevel,
+    stressLevel: stressLevel.present ? stressLevel.value : this.stressLevel,
+    note: note.present ? note.value : this.note,
+    version: version ?? this.version,
+    syncedVersion: syncedVersion.present
+        ? syncedVersion.value
+        : this.syncedVersion,
+  );
+  CheckInRow copyWithCompanion(CheckInsCompanion data) {
+    return CheckInRow(
+      id: data.id.present ? data.id.value : this.id,
+      recordedAtUtc: data.recordedAtUtc.present
+          ? data.recordedAtUtc.value
+          : this.recordedAtUtc,
+      recordedTimeZone: data.recordedTimeZone.present
+          ? data.recordedTimeZone.value
+          : this.recordedTimeZone,
+      recordedUtcOffsetMinutes: data.recordedUtcOffsetMinutes.present
+          ? data.recordedUtcOffsetMinutes.value
+          : this.recordedUtcOffsetMinutes,
+      changedAtUtc: data.changedAtUtc.present
+          ? data.changedAtUtc.value
+          : this.changedAtUtc,
+      changedTimeZone: data.changedTimeZone.present
+          ? data.changedTimeZone.value
+          : this.changedTimeZone,
+      changedUtcOffsetMinutes: data.changedUtcOffsetMinutes.present
+          ? data.changedUtcOffsetMinutes.value
+          : this.changedUtcOffsetMinutes,
+      energyLevel: data.energyLevel.present
+          ? data.energyLevel.value
+          : this.energyLevel,
+      focusLevel: data.focusLevel.present
+          ? data.focusLevel.value
+          : this.focusLevel,
+      overloadLevel: data.overloadLevel.present
+          ? data.overloadLevel.value
+          : this.overloadLevel,
+      moodLevel: data.moodLevel.present ? data.moodLevel.value : this.moodLevel,
+      sleepinessLevel: data.sleepinessLevel.present
+          ? data.sleepinessLevel.value
+          : this.sleepinessLevel,
+      stressLevel: data.stressLevel.present
+          ? data.stressLevel.value
+          : this.stressLevel,
+      note: data.note.present ? data.note.value : this.note,
+      version: data.version.present ? data.version.value : this.version,
+      syncedVersion: data.syncedVersion.present
+          ? data.syncedVersion.value
+          : this.syncedVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CheckInRow(')
+          ..write('id: $id, ')
+          ..write('recordedAtUtc: $recordedAtUtc, ')
+          ..write('recordedTimeZone: $recordedTimeZone, ')
+          ..write('recordedUtcOffsetMinutes: $recordedUtcOffsetMinutes, ')
+          ..write('changedAtUtc: $changedAtUtc, ')
+          ..write('changedTimeZone: $changedTimeZone, ')
+          ..write('changedUtcOffsetMinutes: $changedUtcOffsetMinutes, ')
+          ..write('energyLevel: $energyLevel, ')
+          ..write('focusLevel: $focusLevel, ')
+          ..write('overloadLevel: $overloadLevel, ')
+          ..write('moodLevel: $moodLevel, ')
+          ..write('sleepinessLevel: $sleepinessLevel, ')
+          ..write('stressLevel: $stressLevel, ')
+          ..write('note: $note, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    recordedAtUtc,
+    recordedTimeZone,
+    recordedUtcOffsetMinutes,
+    changedAtUtc,
+    changedTimeZone,
+    changedUtcOffsetMinutes,
+    energyLevel,
+    focusLevel,
+    overloadLevel,
+    moodLevel,
+    sleepinessLevel,
+    stressLevel,
+    note,
+    version,
+    syncedVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CheckInRow &&
+          other.id == this.id &&
+          other.recordedAtUtc == this.recordedAtUtc &&
+          other.recordedTimeZone == this.recordedTimeZone &&
+          other.recordedUtcOffsetMinutes == this.recordedUtcOffsetMinutes &&
+          other.changedAtUtc == this.changedAtUtc &&
+          other.changedTimeZone == this.changedTimeZone &&
+          other.changedUtcOffsetMinutes == this.changedUtcOffsetMinutes &&
+          other.energyLevel == this.energyLevel &&
+          other.focusLevel == this.focusLevel &&
+          other.overloadLevel == this.overloadLevel &&
+          other.moodLevel == this.moodLevel &&
+          other.sleepinessLevel == this.sleepinessLevel &&
+          other.stressLevel == this.stressLevel &&
+          other.note == this.note &&
+          other.version == this.version &&
+          other.syncedVersion == this.syncedVersion);
+}
+
+class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
+  final Value<String> id;
+  final Value<DateTime> recordedAtUtc;
+  final Value<String> recordedTimeZone;
+  final Value<int> recordedUtcOffsetMinutes;
+  final Value<DateTime> changedAtUtc;
+  final Value<String> changedTimeZone;
+  final Value<int> changedUtcOffsetMinutes;
+  final Value<int> energyLevel;
+  final Value<int> focusLevel;
+  final Value<int> overloadLevel;
+  final Value<int?> moodLevel;
+  final Value<int?> sleepinessLevel;
+  final Value<int?> stressLevel;
+  final Value<String?> note;
+  final Value<int> version;
+  final Value<int?> syncedVersion;
+  final Value<int> rowid;
+  const CheckInsCompanion({
+    this.id = const Value.absent(),
+    this.recordedAtUtc = const Value.absent(),
+    this.recordedTimeZone = const Value.absent(),
+    this.recordedUtcOffsetMinutes = const Value.absent(),
+    this.changedAtUtc = const Value.absent(),
+    this.changedTimeZone = const Value.absent(),
+    this.changedUtcOffsetMinutes = const Value.absent(),
+    this.energyLevel = const Value.absent(),
+    this.focusLevel = const Value.absent(),
+    this.overloadLevel = const Value.absent(),
+    this.moodLevel = const Value.absent(),
+    this.sleepinessLevel = const Value.absent(),
+    this.stressLevel = const Value.absent(),
+    this.note = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncedVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CheckInsCompanion.insert({
+    required String id,
+    required DateTime recordedAtUtc,
+    required String recordedTimeZone,
+    required int recordedUtcOffsetMinutes,
+    required DateTime changedAtUtc,
+    required String changedTimeZone,
+    required int changedUtcOffsetMinutes,
+    required int energyLevel,
+    required int focusLevel,
+    required int overloadLevel,
+    this.moodLevel = const Value.absent(),
+    this.sleepinessLevel = const Value.absent(),
+    this.stressLevel = const Value.absent(),
+    this.note = const Value.absent(),
+    required int version,
+    this.syncedVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       recordedAtUtc = Value(recordedAtUtc),
+       recordedTimeZone = Value(recordedTimeZone),
+       recordedUtcOffsetMinutes = Value(recordedUtcOffsetMinutes),
+       changedAtUtc = Value(changedAtUtc),
+       changedTimeZone = Value(changedTimeZone),
+       changedUtcOffsetMinutes = Value(changedUtcOffsetMinutes),
+       energyLevel = Value(energyLevel),
+       focusLevel = Value(focusLevel),
+       overloadLevel = Value(overloadLevel),
+       version = Value(version);
+  static Insertable<CheckInRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? recordedAtUtc,
+    Expression<String>? recordedTimeZone,
+    Expression<int>? recordedUtcOffsetMinutes,
+    Expression<DateTime>? changedAtUtc,
+    Expression<String>? changedTimeZone,
+    Expression<int>? changedUtcOffsetMinutes,
+    Expression<int>? energyLevel,
+    Expression<int>? focusLevel,
+    Expression<int>? overloadLevel,
+    Expression<int>? moodLevel,
+    Expression<int>? sleepinessLevel,
+    Expression<int>? stressLevel,
+    Expression<String>? note,
+    Expression<int>? version,
+    Expression<int>? syncedVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (recordedAtUtc != null) 'recorded_at_utc': recordedAtUtc,
+      if (recordedTimeZone != null) 'recorded_time_zone': recordedTimeZone,
+      if (recordedUtcOffsetMinutes != null)
+        'recorded_utc_offset_minutes': recordedUtcOffsetMinutes,
+      if (changedAtUtc != null) 'changed_at_utc': changedAtUtc,
+      if (changedTimeZone != null) 'changed_time_zone': changedTimeZone,
+      if (changedUtcOffsetMinutes != null)
+        'changed_utc_offset_minutes': changedUtcOffsetMinutes,
+      if (energyLevel != null) 'energy_level': energyLevel,
+      if (focusLevel != null) 'focus_level': focusLevel,
+      if (overloadLevel != null) 'overload_level': overloadLevel,
+      if (moodLevel != null) 'mood_level': moodLevel,
+      if (sleepinessLevel != null) 'sleepiness_level': sleepinessLevel,
+      if (stressLevel != null) 'stress_level': stressLevel,
+      if (note != null) 'note': note,
+      if (version != null) 'version': version,
+      if (syncedVersion != null) 'synced_version': syncedVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CheckInsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? recordedAtUtc,
+    Value<String>? recordedTimeZone,
+    Value<int>? recordedUtcOffsetMinutes,
+    Value<DateTime>? changedAtUtc,
+    Value<String>? changedTimeZone,
+    Value<int>? changedUtcOffsetMinutes,
+    Value<int>? energyLevel,
+    Value<int>? focusLevel,
+    Value<int>? overloadLevel,
+    Value<int?>? moodLevel,
+    Value<int?>? sleepinessLevel,
+    Value<int?>? stressLevel,
+    Value<String?>? note,
+    Value<int>? version,
+    Value<int?>? syncedVersion,
+    Value<int>? rowid,
+  }) {
+    return CheckInsCompanion(
+      id: id ?? this.id,
+      recordedAtUtc: recordedAtUtc ?? this.recordedAtUtc,
+      recordedTimeZone: recordedTimeZone ?? this.recordedTimeZone,
+      recordedUtcOffsetMinutes:
+          recordedUtcOffsetMinutes ?? this.recordedUtcOffsetMinutes,
+      changedAtUtc: changedAtUtc ?? this.changedAtUtc,
+      changedTimeZone: changedTimeZone ?? this.changedTimeZone,
+      changedUtcOffsetMinutes:
+          changedUtcOffsetMinutes ?? this.changedUtcOffsetMinutes,
+      energyLevel: energyLevel ?? this.energyLevel,
+      focusLevel: focusLevel ?? this.focusLevel,
+      overloadLevel: overloadLevel ?? this.overloadLevel,
+      moodLevel: moodLevel ?? this.moodLevel,
+      sleepinessLevel: sleepinessLevel ?? this.sleepinessLevel,
+      stressLevel: stressLevel ?? this.stressLevel,
+      note: note ?? this.note,
+      version: version ?? this.version,
+      syncedVersion: syncedVersion ?? this.syncedVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (recordedAtUtc.present) {
+      map['recorded_at_utc'] = Variable<DateTime>(recordedAtUtc.value);
+    }
+    if (recordedTimeZone.present) {
+      map['recorded_time_zone'] = Variable<String>(recordedTimeZone.value);
+    }
+    if (recordedUtcOffsetMinutes.present) {
+      map['recorded_utc_offset_minutes'] = Variable<int>(
+        recordedUtcOffsetMinutes.value,
+      );
+    }
+    if (changedAtUtc.present) {
+      map['changed_at_utc'] = Variable<DateTime>(changedAtUtc.value);
+    }
+    if (changedTimeZone.present) {
+      map['changed_time_zone'] = Variable<String>(changedTimeZone.value);
+    }
+    if (changedUtcOffsetMinutes.present) {
+      map['changed_utc_offset_minutes'] = Variable<int>(
+        changedUtcOffsetMinutes.value,
+      );
+    }
+    if (energyLevel.present) {
+      map['energy_level'] = Variable<int>(energyLevel.value);
+    }
+    if (focusLevel.present) {
+      map['focus_level'] = Variable<int>(focusLevel.value);
+    }
+    if (overloadLevel.present) {
+      map['overload_level'] = Variable<int>(overloadLevel.value);
+    }
+    if (moodLevel.present) {
+      map['mood_level'] = Variable<int>(moodLevel.value);
+    }
+    if (sleepinessLevel.present) {
+      map['sleepiness_level'] = Variable<int>(sleepinessLevel.value);
+    }
+    if (stressLevel.present) {
+      map['stress_level'] = Variable<int>(stressLevel.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncedVersion.present) {
+      map['synced_version'] = Variable<int>(syncedVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CheckInsCompanion(')
+          ..write('id: $id, ')
+          ..write('recordedAtUtc: $recordedAtUtc, ')
+          ..write('recordedTimeZone: $recordedTimeZone, ')
+          ..write('recordedUtcOffsetMinutes: $recordedUtcOffsetMinutes, ')
+          ..write('changedAtUtc: $changedAtUtc, ')
+          ..write('changedTimeZone: $changedTimeZone, ')
+          ..write('changedUtcOffsetMinutes: $changedUtcOffsetMinutes, ')
+          ..write('energyLevel: $energyLevel, ')
+          ..write('focusLevel: $focusLevel, ')
+          ..write('overloadLevel: $overloadLevel, ')
+          ..write('moodLevel: $moodLevel, ')
+          ..write('sleepinessLevel: $sleepinessLevel, ')
+          ..write('stressLevel: $stressLevel, ')
+          ..write('note: $note, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1539,6 +2642,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OutboxOperationsTable outboxOperations = $OutboxOperationsTable(
     this,
   );
+  late final $CheckInsTable checkIns = $CheckInsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1547,6 +2651,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localSettings,
     consentDecisions,
     outboxOperations,
+    checkIns,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -1559,6 +2664,8 @@ typedef $$LocalSettingsTableCreateCompanionBuilder =
       Value<String> themePreference,
       Value<String> languagePreference,
       Value<DateTime?> onboardingCompletedAtUtc,
+      Value<bool> remindersEnabled,
+      Value<List<int>> reminderTimes,
     });
 typedef $$LocalSettingsTableUpdateCompanionBuilder =
     LocalSettingsCompanion Function({
@@ -1566,6 +2673,8 @@ typedef $$LocalSettingsTableUpdateCompanionBuilder =
       Value<String> themePreference,
       Value<String> languagePreference,
       Value<DateTime?> onboardingCompletedAtUtc,
+      Value<bool> remindersEnabled,
+      Value<List<int>> reminderTimes,
     });
 
 class $$LocalSettingsTableFilterComposer
@@ -1595,6 +2704,17 @@ class $$LocalSettingsTableFilterComposer
   ColumnFilters<DateTime> get onboardingCompletedAtUtc => $composableBuilder(
     column: $table.onboardingCompletedAtUtc,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<int>, List<int>, String>
+  get reminderTimes => $composableBuilder(
+    column: $table.reminderTimes,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 }
 
@@ -1626,6 +2746,16 @@ class $$LocalSettingsTableOrderingComposer
     column: $table.onboardingCompletedAtUtc,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminderTimes => $composableBuilder(
+    column: $table.reminderTimes,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalSettingsTableAnnotationComposer
@@ -1654,6 +2784,17 @@ class $$LocalSettingsTableAnnotationComposer
     column: $table.onboardingCompletedAtUtc,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<int>, String> get reminderTimes =>
+      $composableBuilder(
+        column: $table.reminderTimes,
+        builder: (column) => column,
+      );
 }
 
 class $$LocalSettingsTableTableManager
@@ -1696,11 +2837,15 @@ class $$LocalSettingsTableTableManager
                 Value<String> languagePreference = const Value.absent(),
                 Value<DateTime?> onboardingCompletedAtUtc =
                     const Value.absent(),
+                Value<bool> remindersEnabled = const Value.absent(),
+                Value<List<int>> reminderTimes = const Value.absent(),
               }) => LocalSettingsCompanion(
                 id: id,
                 themePreference: themePreference,
                 languagePreference: languagePreference,
                 onboardingCompletedAtUtc: onboardingCompletedAtUtc,
+                remindersEnabled: remindersEnabled,
+                reminderTimes: reminderTimes,
               ),
           createCompanionCallback:
               ({
@@ -1709,11 +2854,15 @@ class $$LocalSettingsTableTableManager
                 Value<String> languagePreference = const Value.absent(),
                 Value<DateTime?> onboardingCompletedAtUtc =
                     const Value.absent(),
+                Value<bool> remindersEnabled = const Value.absent(),
+                Value<List<int>> reminderTimes = const Value.absent(),
               }) => LocalSettingsCompanion.insert(
                 id: id,
                 themePreference: themePreference,
                 languagePreference: languagePreference,
                 onboardingCompletedAtUtc: onboardingCompletedAtUtc,
+                remindersEnabled: remindersEnabled,
+                reminderTimes: reminderTimes,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2360,6 +3509,443 @@ typedef $$OutboxOperationsTableProcessedTableManager =
       OutboxOperationRow,
       PrefetchHooks Function()
     >;
+typedef $$CheckInsTableCreateCompanionBuilder = CheckInsCompanion Function({
+  required String id,
+  required DateTime recordedAtUtc,
+  required String recordedTimeZone,
+  required int recordedUtcOffsetMinutes,
+  required DateTime changedAtUtc,
+  required String changedTimeZone,
+  required int changedUtcOffsetMinutes,
+  required int energyLevel,
+  required int focusLevel,
+  required int overloadLevel,
+  Value<int?> moodLevel,
+  Value<int?> sleepinessLevel,
+  Value<int?> stressLevel,
+  Value<String?> note,
+  required int version,
+  Value<int?> syncedVersion,
+  Value<int> rowid,
+});
+typedef $$CheckInsTableUpdateCompanionBuilder = CheckInsCompanion Function({
+  Value<String> id,
+  Value<DateTime> recordedAtUtc,
+  Value<String> recordedTimeZone,
+  Value<int> recordedUtcOffsetMinutes,
+  Value<DateTime> changedAtUtc,
+  Value<String> changedTimeZone,
+  Value<int> changedUtcOffsetMinutes,
+  Value<int> energyLevel,
+  Value<int> focusLevel,
+  Value<int> overloadLevel,
+  Value<int?> moodLevel,
+  Value<int?> sleepinessLevel,
+  Value<int?> stressLevel,
+  Value<String?> note,
+  Value<int> version,
+  Value<int?> syncedVersion,
+  Value<int> rowid,
+});
+
+class $$CheckInsTableFilterComposer
+    extends Composer<_$AppDatabase, $CheckInsTable> {
+  $$CheckInsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recordedAtUtc => $composableBuilder(
+    column: $table.recordedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordedTimeZone => $composableBuilder(
+    column: $table.recordedTimeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get recordedUtcOffsetMinutes => $composableBuilder(
+    column: $table.recordedUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get changedAtUtc => $composableBuilder(
+    column: $table.changedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changedTimeZone => $composableBuilder(
+    column: $table.changedTimeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedUtcOffsetMinutes => $composableBuilder(
+    column: $table.changedUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get energyLevel => $composableBuilder(
+    column: $table.energyLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get focusLevel => $composableBuilder(
+    column: $table.focusLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get overloadLevel => $composableBuilder(
+    column: $table.overloadLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get moodLevel => $composableBuilder(
+    column: $table.moodLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sleepinessLevel => $composableBuilder(
+    column: $table.sleepinessLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stressLevel => $composableBuilder(
+    column: $table.stressLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CheckInsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CheckInsTable> {
+  $$CheckInsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recordedAtUtc => $composableBuilder(
+    column: $table.recordedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordedTimeZone => $composableBuilder(
+    column: $table.recordedTimeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recordedUtcOffsetMinutes => $composableBuilder(
+    column: $table.recordedUtcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get changedAtUtc => $composableBuilder(
+    column: $table.changedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changedTimeZone => $composableBuilder(
+    column: $table.changedTimeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changedUtcOffsetMinutes => $composableBuilder(
+    column: $table.changedUtcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get energyLevel => $composableBuilder(
+    column: $table.energyLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get focusLevel => $composableBuilder(
+    column: $table.focusLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get overloadLevel => $composableBuilder(
+    column: $table.overloadLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get moodLevel => $composableBuilder(
+    column: $table.moodLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sleepinessLevel => $composableBuilder(
+    column: $table.sleepinessLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stressLevel => $composableBuilder(
+    column: $table.stressLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CheckInsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CheckInsTable> {
+  $$CheckInsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get recordedAtUtc => $composableBuilder(
+    column: $table.recordedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recordedTimeZone => $composableBuilder(
+    column: $table.recordedTimeZone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get recordedUtcOffsetMinutes => $composableBuilder(
+    column: $table.recordedUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get changedAtUtc => $composableBuilder(
+    column: $table.changedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get changedTimeZone => $composableBuilder(
+    column: $table.changedTimeZone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get changedUtcOffsetMinutes => $composableBuilder(
+    column: $table.changedUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get energyLevel => $composableBuilder(
+    column: $table.energyLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get focusLevel => $composableBuilder(
+    column: $table.focusLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get overloadLevel => $composableBuilder(
+    column: $table.overloadLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get moodLevel =>
+      $composableBuilder(column: $table.moodLevel, builder: (column) => column);
+
+  GeneratedColumn<int> get sleepinessLevel => $composableBuilder(
+    column: $table.sleepinessLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stressLevel => $composableBuilder(
+    column: $table.stressLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$CheckInsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CheckInsTable,
+          CheckInRow,
+          $$CheckInsTableFilterComposer,
+          $$CheckInsTableOrderingComposer,
+          $$CheckInsTableAnnotationComposer,
+          $$CheckInsTableCreateCompanionBuilder,
+          $$CheckInsTableUpdateCompanionBuilder,
+          (
+            CheckInRow,
+            BaseReferences<_$AppDatabase, $CheckInsTable, CheckInRow>,
+          ),
+          CheckInRow,
+          PrefetchHooks Function()
+        > {
+  $$CheckInsTableTableManager(_$AppDatabase db, $CheckInsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CheckInsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CheckInsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CheckInsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> recordedAtUtc = const Value.absent(),
+                Value<String> recordedTimeZone = const Value.absent(),
+                Value<int> recordedUtcOffsetMinutes = const Value.absent(),
+                Value<DateTime> changedAtUtc = const Value.absent(),
+                Value<String> changedTimeZone = const Value.absent(),
+                Value<int> changedUtcOffsetMinutes = const Value.absent(),
+                Value<int> energyLevel = const Value.absent(),
+                Value<int> focusLevel = const Value.absent(),
+                Value<int> overloadLevel = const Value.absent(),
+                Value<int?> moodLevel = const Value.absent(),
+                Value<int?> sleepinessLevel = const Value.absent(),
+                Value<int?> stressLevel = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInsCompanion(
+                id: id,
+                recordedAtUtc: recordedAtUtc,
+                recordedTimeZone: recordedTimeZone,
+                recordedUtcOffsetMinutes: recordedUtcOffsetMinutes,
+                changedAtUtc: changedAtUtc,
+                changedTimeZone: changedTimeZone,
+                changedUtcOffsetMinutes: changedUtcOffsetMinutes,
+                energyLevel: energyLevel,
+                focusLevel: focusLevel,
+                overloadLevel: overloadLevel,
+                moodLevel: moodLevel,
+                sleepinessLevel: sleepinessLevel,
+                stressLevel: stressLevel,
+                note: note,
+                version: version,
+                syncedVersion: syncedVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime recordedAtUtc,
+                required String recordedTimeZone,
+                required int recordedUtcOffsetMinutes,
+                required DateTime changedAtUtc,
+                required String changedTimeZone,
+                required int changedUtcOffsetMinutes,
+                required int energyLevel,
+                required int focusLevel,
+                required int overloadLevel,
+                Value<int?> moodLevel = const Value.absent(),
+                Value<int?> sleepinessLevel = const Value.absent(),
+                Value<int?> stressLevel = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required int version,
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInsCompanion.insert(
+                id: id,
+                recordedAtUtc: recordedAtUtc,
+                recordedTimeZone: recordedTimeZone,
+                recordedUtcOffsetMinutes: recordedUtcOffsetMinutes,
+                changedAtUtc: changedAtUtc,
+                changedTimeZone: changedTimeZone,
+                changedUtcOffsetMinutes: changedUtcOffsetMinutes,
+                energyLevel: energyLevel,
+                focusLevel: focusLevel,
+                overloadLevel: overloadLevel,
+                moodLevel: moodLevel,
+                sleepinessLevel: sleepinessLevel,
+                stressLevel: stressLevel,
+                note: note,
+                version: version,
+                syncedVersion: syncedVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CheckInsTable, CheckInRow>(table),
+                  BaseReferences<_$AppDatabase, $CheckInsTable, CheckInRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CheckInsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CheckInsTable,
+      CheckInRow,
+      $$CheckInsTableFilterComposer,
+      $$CheckInsTableOrderingComposer,
+      $$CheckInsTableAnnotationComposer,
+      $$CheckInsTableCreateCompanionBuilder,
+      $$CheckInsTableUpdateCompanionBuilder,
+      (CheckInRow, BaseReferences<_$AppDatabase, $CheckInsTable, CheckInRow>),
+      CheckInRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2370,4 +3956,6 @@ class $AppDatabaseManager {
       $$ConsentDecisionsTableTableManager(_db, _db.consentDecisions);
   $$OutboxOperationsTableTableManager get outboxOperations =>
       $$OutboxOperationsTableTableManager(_db, _db.outboxOperations);
+  $$CheckInsTableTableManager get checkIns =>
+      $$CheckInsTableTableManager(_db, _db.checkIns);
 }

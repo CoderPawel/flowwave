@@ -22,6 +22,11 @@ import '../features/auth/domain/auth_api.dart';
 import '../features/auth/domain/auth_session.dart';
 import '../features/auth/domain/logout_cleanup.dart';
 import '../features/auth/domain/token_store.dart';
+import '../features/check_in/data/check_in_sync_handler.dart';
+import '../features/check_in/data/dio_check_in_remote_data_source.dart';
+import '../features/check_in/data/drift_check_in_repository.dart';
+import '../features/check_in/domain/check_in.dart';
+import '../features/check_in/domain/check_in_repository.dart';
 import '../features/consent/data/consent_sync_handler.dart';
 import '../features/consent/data/dio_consent_remote_data_source.dart';
 import '../features/consent/data/drift_consent_repository.dart';
@@ -122,6 +127,10 @@ final Provider<LogoutCleanup> logoutCleanupProvider = Provider<LogoutCleanup>(
     ..register(
       'consent_decisions',
       () => ref.read(consentRepositoryProvider).deleteAll(),
+    )
+    ..register(
+      'check_ins',
+      () => ref.read(checkInRepositoryProvider).deleteAll(),
     ),
 );
 
@@ -199,20 +208,50 @@ final consentSyncHandlerProvider = Provider<ConsentSyncHandler>(
   ),
 );
 
+final Provider<CheckInRepository> checkInRepositoryProvider =
+    Provider<CheckInRepository>(
+      (ref) => DriftCheckInRepository(
+        db: ref.watch(databaseProvider),
+        outbox: ref.watch(outboxRepositoryProvider),
+        clock: ref.watch(zonedClockProvider),
+        // Read lazily, as for consent: sign-out cleanup uses this repository.
+        isSyncEnabled: () => ref.read(authSessionProvider).isSignedIn,
+      ),
+    );
+
+final recentCheckInsProvider = StreamProvider<List<CheckIn>>(
+  (ref) => ref.watch(checkInRepositoryProvider).watchRecent(),
+);
+
+final checkInRemoteProvider = Provider<CheckInRemoteDataSource>((ref) {
+  final dio = ref.watch(authenticatedDioProvider);
+  return dio == null
+      ? const UnconfiguredCheckInRemoteDataSource()
+      : DioCheckInRemoteDataSource(dio);
+});
+
+final checkInSyncHandlerProvider = Provider<CheckInSyncHandler>(
+  (ref) => CheckInSyncHandler(
+    repository: ref.watch(checkInRepositoryProvider),
+    remote: ref.watch(checkInRemoteProvider),
+  ),
+);
+
 final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
   final session = ref.watch(authSessionProvider);
   final outbox = ref.watch(outboxRepositoryProvider);
   final consent = ref.watch(consentSyncHandlerProvider);
+  final checkIns = ref.watch(checkInSyncHandlerProvider);
   final now = ref.watch(zonedClockProvider).nowUtc;
   final scheduler = SyncScheduler(
     service: SyncService(
       outbox: outbox,
-      handlers: [consent],
+      handlers: [consent, checkIns],
       isEnabled: () => session.isSignedIn,
       now: now,
     ),
     outbox: outbox,
-    participants: [consent],
+    participants: [consent, checkIns],
     now: now,
   );
   var signedIn = session.isSignedIn;
