@@ -656,12 +656,6 @@ abstract class AppLocalizations {
   /// **'Your day at a glance will appear here: your check-ins and an estimate of your energy and focus rhythm, with the reasons behind it.'**
   String get todayPlaceholder;
 
-  /// Check-in placeholder text.
-  ///
-  /// In en, this message translates to:
-  /// **'Here you will record how your energy, focus and mood feel right now, in a few taps.'**
-  String get checkInPlaceholder;
-
   /// Timeline placeholder text.
   ///
   /// In en, this message translates to:
@@ -925,6 +919,299 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account was deleted.'**
   String get deleteAccountDone;
+
+  /// Main button on Today: opens the check-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in now'**
+  String get checkInStart;
+
+  /// Button on the check-in tab.
+  ///
+  /// In en, this message translates to:
+  /// **'New check-in'**
+  String get checkInNew;
+
+  /// Title of the check-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in'**
+  String get checkInFormTitle;
+
+  /// Title of the form when editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit check-in'**
+  String get checkInEditTitle;
+
+  /// Short instruction at the top of the form.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you feel right now? Choose three numbers.'**
+  String get checkInIntro;
+
+  /// Scale name.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get checkInEnergy;
+
+  /// Anchor of energy 1.
+  ///
+  /// In en, this message translates to:
+  /// **'drained'**
+  String get checkInEnergyLow;
+
+  /// Anchor of energy 10.
+  ///
+  /// In en, this message translates to:
+  /// **'full of energy'**
+  String get checkInEnergyHigh;
+
+  /// Scale name.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get checkInFocus;
+
+  /// Anchor of focus 1.
+  ///
+  /// In en, this message translates to:
+  /// **'scattered'**
+  String get checkInFocusLow;
+
+  /// Anchor of focus 10.
+  ///
+  /// In en, this message translates to:
+  /// **'fully focused'**
+  String get checkInFocusHigh;
+
+  /// Scale name.
+  ///
+  /// In en, this message translates to:
+  /// **'Overload'**
+  String get checkInOverload;
+
+  /// Anchor of overload 1.
+  ///
+  /// In en, this message translates to:
+  /// **'calm'**
+  String get checkInOverloadLow;
+
+  /// Anchor of overload 10.
+  ///
+  /// In en, this message translates to:
+  /// **'overwhelmed'**
+  String get checkInOverloadHigh;
+
+  /// Scale name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get checkInMood;
+
+  /// Anchor of mood 1.
+  ///
+  /// In en, this message translates to:
+  /// **'very low'**
+  String get checkInMoodLow;
+
+  /// Anchor of mood 5.
+  ///
+  /// In en, this message translates to:
+  /// **'very good'**
+  String get checkInMoodHigh;
+
+  /// Scale name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepiness'**
+  String get checkInSleepiness;
+
+  /// Anchor of sleepiness 1.
+  ///
+  /// In en, this message translates to:
+  /// **'wide awake'**
+  String get checkInSleepinessLow;
+
+  /// Anchor of sleepiness 5.
+  ///
+  /// In en, this message translates to:
+  /// **'very sleepy'**
+  String get checkInSleepinessHigh;
+
+  /// Scale name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get checkInStress;
+
+  /// Anchor of stress 1.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get checkInStressLow;
+
+  /// Anchor of stress 5.
+  ///
+  /// In en, this message translates to:
+  /// **'very high'**
+  String get checkInStressHigh;
+
+  /// Screen reader label of a scale button.
+  ///
+  /// In en, this message translates to:
+  /// **'{scale}: {value} of {max}'**
+  String checkInScaleValue(String scale, int value, int max);
+
+  /// Screen reader label of the lowest and highest scale button.
+  ///
+  /// In en, this message translates to:
+  /// **'{scale}: {value} of {max}, {anchor}'**
+  String checkInScaleValueAnchor(
+    String scale,
+    int value,
+    int max,
+    String anchor,
+  );
+
+  /// Under the optional scales.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the selected number again to clear it.'**
+  String get checkInOptionalClearHint;
+
+  /// Expands the optional part of the form.
+  ///
+  /// In en, this message translates to:
+  /// **'More (optional)'**
+  String get checkInMore;
+
+  /// Subtitle of the optional part.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood, sleepiness, stress and a note'**
+  String get checkInMoreHint;
+
+  /// Label of the note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get checkInNote;
+
+  /// Helper text of the note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for you. Please do not enter names or medication.'**
+  String get checkInNoteHelper;
+
+  /// Characters used in the note.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max}'**
+  String checkInNoteCounter(int count, int max);
+
+  /// Saves the check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get checkInSave;
+
+  /// Shown while a main value is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'To save, choose energy, focus and overload.'**
+  String get checkInSaveHint;
+
+  /// Confirmation after saving a new check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in saved.'**
+  String get checkInSaved;
+
+  /// Confirmation after saving an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get checkInUpdated;
+
+  /// Shown when the same values were saved again.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed.'**
+  String get checkInUnchanged;
+
+  /// Opens the check-in for editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get checkInEdit;
+
+  /// How long a check-in can be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it until {time}.'**
+  String checkInEditableUntil(String time);
+
+  /// Shown when a new check-in opens the recent one.
+  ///
+  /// In en, this message translates to:
+  /// **'Your check-in from {time} is still open. Saving updates it instead of adding another.'**
+  String checkInEditingRecent(String time);
+
+  /// Shown when the edit window has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'This check-in can no longer be changed: changes are possible for 15 minutes.'**
+  String get checkInWindowClosed;
+
+  /// Shown when the check-in to edit was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This check-in no longer exists.'**
+  String get checkInNotFound;
+
+  /// List heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent check-ins'**
+  String get checkInRecent;
+
+  /// Empty check-in list.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-ins yet. The first one takes a few seconds.'**
+  String get checkInHistoryEmpty;
+
+  /// Short summary of a check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy {energy} · Focus {focus} · Overload {overload}'**
+  String checkInSummary(int energy, int focus, int overload);
+
+  /// Sync state of a check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for upload'**
+  String get checkInWaitingForUpload;
+
+  /// Sync state of a check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get checkInUploaded;
+
+  /// On Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check-in: {time}'**
+  String todayLastCheckIn(String time);
+
+  /// On Today.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-in yet today.'**
+  String get todayNoCheckIn;
 }
 
 class _AppLocalizationsDelegate

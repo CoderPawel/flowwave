@@ -324,10 +324,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Tutaj zobaczysz swój dzień w skrócie: check-iny i szacunek rytmu energii i skupienia wraz z jego uzasadnieniem.';
 
   @override
-  String get checkInPlaceholder =>
-      'Tutaj w kilku dotknięciach zapiszesz, jak teraz czujesz swoją energię, skupienie i nastrój.';
-
-  @override
   String get timelinePlaceholder =>
       'Tutaj pojawią się po kolei Twoje check-iny i zsynchronizowane dane, w czasie lokalnym miejsca, w którym się wydarzyły.';
 
@@ -512,4 +508,172 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Twoje konto zostało usunięte.';
+
+  @override
+  String get checkInStart => 'Zrób check-in';
+
+  @override
+  String get checkInNew => 'Nowy check-in';
+
+  @override
+  String get checkInFormTitle => 'Check-in';
+
+  @override
+  String get checkInEditTitle => 'Edycja check-inu';
+
+  @override
+  String get checkInIntro => 'Jak się teraz czujesz? Wybierz trzy liczby.';
+
+  @override
+  String get checkInEnergy => 'Energia';
+
+  @override
+  String get checkInEnergyLow => 'wyczerpanie';
+
+  @override
+  String get checkInEnergyHigh => 'pełnia energii';
+
+  @override
+  String get checkInFocus => 'Skupienie';
+
+  @override
+  String get checkInFocusLow => 'rozproszenie';
+
+  @override
+  String get checkInFocusHigh => 'pełne skupienie';
+
+  @override
+  String get checkInOverload => 'Przeciążenie';
+
+  @override
+  String get checkInOverloadLow => 'spokój';
+
+  @override
+  String get checkInOverloadHigh => 'przytłoczenie';
+
+  @override
+  String get checkInMood => 'Nastrój';
+
+  @override
+  String get checkInMoodLow => 'bardzo słaby';
+
+  @override
+  String get checkInMoodHigh => 'bardzo dobry';
+
+  @override
+  String get checkInSleepiness => 'Senność';
+
+  @override
+  String get checkInSleepinessLow => 'pełna czujność';
+
+  @override
+  String get checkInSleepinessHigh => 'duża senność';
+
+  @override
+  String get checkInStress => 'Stres';
+
+  @override
+  String get checkInStressLow => 'brak';
+
+  @override
+  String get checkInStressHigh => 'bardzo duży';
+
+  @override
+  String checkInScaleValue(String scale, int value, int max) {
+    return '$scale: $value z $max';
+  }
+
+  @override
+  String checkInScaleValueAnchor(
+    String scale,
+    int value,
+    int max,
+    String anchor,
+  ) {
+    return '$scale: $value z $max, $anchor';
+  }
+
+  @override
+  String get checkInOptionalClearHint =>
+      'Dotknij wybranej liczby ponownie, aby ją wyczyścić.';
+
+  @override
+  String get checkInMore => 'Więcej (opcjonalnie)';
+
+  @override
+  String get checkInMoreHint => 'Nastrój, senność, stres i notatka';
+
+  @override
+  String get checkInNote => 'Notatka';
+
+  @override
+  String get checkInNoteHelper =>
+      'Tylko dla Ciebie. Nie wpisuj nazwisk ani nazw leków.';
+
+  @override
+  String checkInNoteCounter(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String get checkInSave => 'Zapisz';
+
+  @override
+  String get checkInSaveHint =>
+      'Aby zapisać, wybierz energię, skupienie i przeciążenie.';
+
+  @override
+  String get checkInSaved => 'Check-in zapisany.';
+
+  @override
+  String get checkInUpdated => 'Zmiany zapisane.';
+
+  @override
+  String get checkInUnchanged => 'Bez zmian.';
+
+  @override
+  String get checkInEdit => 'Edytuj';
+
+  @override
+  String checkInEditableUntil(String time) {
+    return 'Możesz go zmienić do $time.';
+  }
+
+  @override
+  String checkInEditingRecent(String time) {
+    return 'Check-in z $time jest jeszcze otwarty. Zapisanie zaktualizuje go zamiast dodawać kolejny.';
+  }
+
+  @override
+  String get checkInWindowClosed =>
+      'Tego check-inu nie można już zmienić: zmiany są możliwe przez 15 minut.';
+
+  @override
+  String get checkInNotFound => 'Ten check-in już nie istnieje.';
+
+  @override
+  String get checkInRecent => 'Ostatnie check-iny';
+
+  @override
+  String get checkInHistoryEmpty =>
+      'Nie ma jeszcze check-inów. Pierwszy zajmie kilka sekund.';
+
+  @override
+  String checkInSummary(int energy, int focus, int overload) {
+    return 'Energia $energy · Skupienie $focus · Przeciążenie $overload';
+  }
+
+  @override
+  String get checkInWaitingForUpload => 'Czeka na wysłanie';
+
+  @override
+  String get checkInUploaded => 'Wysłany';
+
+  @override
+  String todayLastCheckIn(String time) {
+    return 'Ostatni check-in: $time';
+  }
+
+  @override
+  String get todayNoCheckIn => 'Dziś nie było jeszcze check-inu.';
 }
