@@ -89,6 +89,8 @@ jobs:
           flutter gen-l10n
           dart format lib test
           dart run drift_dev schema dump lib/src/core/database/app_database.dart drift_schemas/
+          dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
+          dart format test/generated_migrations
           git diff --exit-code -- .
           test -z "$(git status --porcelain -- .)"
       - run: dart format --output=none --set-exit-if-changed lib test

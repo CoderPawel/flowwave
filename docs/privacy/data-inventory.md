@@ -269,7 +269,7 @@ Decision [0014](../architecture/0014-consent-types-export-and-deletion.md):
 | --- | --- | --- |
 | `health_data` | One external source (`health_connect`, `apple_health`) with scopes `sleep_duration`, `steps`, `heart_rate`, `resting_heart_rate` | Imported health records |
 | `device_usage` | Usage aggregates from the phone | `device_usage_buckets` |
-| `notifications` | Reminders and suggestions as notifications | Nothing |
+| `notifications` | Reminders and suggestions as notifications | Nothing; the phone keeps the reminder times in `local_settings` |
 | `analytics` | Product analytics (none is collected yet) | Nothing |
 
 The import repositories refuse new data the moment the matching consent is

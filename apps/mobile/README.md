@@ -15,7 +15,10 @@ flutter build apk --debug
 ```
 
 `minSdk` is 28 (Android 9) because Health Connect and the screen-session
-events used in later steps require it. Android auto-backup is disabled so
+events used in later steps require it. `compileSdk` is at least 37 and core
+library desugaring is on, both required by `flutter_local_notifications`.
+Building needs the Android SDK platform 37 (`sdkmanager "platforms;android-37.0"`;
+Gradle downloads it when the SDK licenses are accepted). Android auto-backup is disabled so
 locally stored rhythm data never leaves the device without an explicit sync.
 
 ## Structure
@@ -35,8 +38,8 @@ lib/
 ```
 
 Features: `startup`, `auth`, `privacy`, `consent`, `onboarding`, `today`,
-`check_in`, `timeline`, `insights` (the last four are placeholders), and
-`settings`. Screens read data through repository interfaces; tests override
+`check_in`, `reminders`, `timeline`, `insights` (the last two are
+placeholders), and `settings`. Screens read data through repository interfaces; tests override
 the providers in `lib/src/app/providers.dart`.
 
 ## Generated code
@@ -49,11 +52,15 @@ dart run build_runner build
 flutter gen-l10n
 dart format lib test
 dart run drift_dev schema dump lib/src/core/database/app_database.dart drift_schemas/
+dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
+dart format test/generated_migrations
 ```
 
 CI runs the same commands and fails if anything changes. A new database
 schema version needs a migration in `AppDatabase.migration`, a new schema dump
-in `drift_schemas/`, and a row per new column in the
+in `drift_schemas/`, the generated schema classes in
+`test/generated_migrations/` (used by `test/core/database/migration_test.dart`
+to upgrade a database from each earlier version), and a row per new column in the
 [data inventory](../../docs/privacy/data-inventory.md#on-the-phone)
 (`test/core/database/data_inventory_test.dart` checks it).
 
@@ -102,6 +109,25 @@ Debug builds may use plain HTTP to `10.0.2.2` and `localhost` only
 (`android/app/src/debug/res/xml/network_security_config.xml`); release builds
 use HTTPS only.
 
+## Check-ins and reminders
+
+See [decision 0016](../../docs/architecture/0016-self-check-in.md).
+
+- Today and the Check-in tab open the form with one tap. Energy, focus and
+  overload (1–10) plus Save are the whole check-in; mood, sleepiness, stress
+  (1–5) and the note are behind "More". Nothing is preselected.
+- `DriftCheckInRepository` saves offline first. The check-in ID is created
+  when the form opens and each saved edit raises the version, so a double tap
+  or a retried upload cannot create a duplicate; a check-in can be edited for
+  15 minutes. While signed in, the queued upload is replaced by each new
+  version and sent with `PUT /v1/check-ins/{id}`.
+- Reminders are off by default. Settings turns them on after asking for the
+  `notifications` consent and Android's permission; up to four daily times.
+  `ReminderService` keeps the scheduled notifications equal to the settings
+  and the consent, at startup, on return to the foreground and after every
+  change. A reminder carries only the route `/check-in/new`, which the app
+  opens on top of Today, also when the reminder started the app.
+
 ## Localization and accessibility
 
 English and Polish (`lib/l10n/*.arb`). The phone's language is used unless
@@ -117,4 +143,7 @@ target size, labels, and text contrast on each screen.
   vectors in `packages/core/test-vectors`.
 - `test/widget`: the app with a fake server (`test/support/test_app.dart`):
   first start, sign-in and registration, settings, data and privacy, startup
-  failures, and accessibility.
+  failures, check-ins (four taps, offline save, retry, duplicates, the edit
+  window, Polish labels), reminders and opening the form from a reminder,
+  and accessibility. Notifications are replaced by
+  `test/support/fake_reminder_notifications.dart`.
