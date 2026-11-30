@@ -1320,6 +1320,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders at the times you chose in FlowWave.'**
   String get reminderChannelDescription;
+
+  /// Title of the quick-log card on Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick log'**
+  String get quickLogTitle;
+
+  /// Explains quick logging.
+  ///
+  /// In en, this message translates to:
+  /// **'Two taps: choose what, then which. The time is now.'**
+  String get quickLogHint;
+
+  /// Heading of the recent choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get quickLogRecent;
+
+  /// Screen reader label of a recent choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Log again: {event}'**
+  String quickLogAgain(String event);
+
+  /// Event type button.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get lifeEventTypeMeal;
+
+  /// Event type button.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get lifeEventTypeCaffeine;
+
+  /// Event type button.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get lifeEventTypeExercise;
+
+  /// Event type button.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get lifeEventTypeRest;
+
+  /// Event type and title of a focus session.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus session'**
+  String get lifeEventTypeFocus;
+
+  /// Meal size small.
+  ///
+  /// In en, this message translates to:
+  /// **'Light meal'**
+  String get lifeEventMealSmall;
+
+  /// Meal size medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal meal'**
+  String get lifeEventMealMedium;
+
+  /// Meal size large.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy meal'**
+  String get lifeEventMealLarge;
+
+  /// Caffeine drink.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get lifeEventCoffee;
+
+  /// Caffeine drink.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea'**
+  String get lifeEventTea;
+
+  /// Caffeine drink.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy drink'**
+  String get lifeEventEnergyDrink;
+
+  /// Caffeine drink: other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other caffeine'**
+  String get lifeEventOtherCaffeine;
+
+  /// Exercise intensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Light exercise'**
+  String get lifeEventExerciseLight;
+
+  /// Exercise intensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate exercise'**
+  String get lifeEventExerciseModerate;
+
+  /// Exercise intensity hard.
+  ///
+  /// In en, this message translates to:
+  /// **'Intense exercise'**
+  String get lifeEventExerciseHard;
+
+  /// Kind of rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Short break'**
+  String get lifeEventShortBreak;
+
+  /// Kind of rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get lifeEventWalk;
+
+  /// Kind of rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nap'**
+  String get lifeEventNap;
+
+  /// Kind of rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen-free rest'**
+  String get lifeEventScreenFree;
+
+  /// Caffeine amount selector.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (optional)'**
+  String get lifeEventAmount;
+
+  /// Caffeine amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get lifeEventAmountSmall;
+
+  /// Caffeine amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get lifeEventAmountMedium;
+
+  /// Caffeine amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get lifeEventAmountLarge;
+
+  /// No caffeine amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given'**
+  String get lifeEventAmountNotGiven;
+
+  /// A duration.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String lifeEventMinutes(int minutes);
+
+  /// Title of the meal choices.
+  ///
+  /// In en, this message translates to:
+  /// **'How big was the meal?'**
+  String get lifeEventSheetMeal;
+
+  /// Title of the caffeine choices.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you drink?'**
+  String get lifeEventSheetCaffeine;
+
+  /// Title of the exercise choices.
+  ///
+  /// In en, this message translates to:
+  /// **'How intense was it?'**
+  String get lifeEventSheetExercise;
+
+  /// Title of the rest choices.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of rest?'**
+  String get lifeEventSheetRest;
+
+  /// Under exercise and rest choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as just finished. You can change the time and duration later.'**
+  String get lifeEventSheetDurationHint;
+
+  /// Confirmation after a quick log.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {event}'**
+  String lifeEventLogged(String event);
+
+  /// Confirmation after deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted: {event}'**
+  String lifeEventDeleted(String event);
+
+  /// Undoes the last log or deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get lifeEventUndo;
+
+  /// Starts a focus session.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus session'**
+  String get focusStart;
+
+  /// Stops the running focus session.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop focus session'**
+  String get focusStop;
+
+  /// Shown while a focus session runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus session since {time}'**
+  String focusRunningSince(String time);
+
+  /// Confirmation after starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus session started.'**
+  String get focusStarted;
+
+  /// Confirmation after stopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus session saved: {duration}.'**
+  String focusStopped(String duration);
+
+  /// Heading of today's events.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s events'**
+  String get todayEventsTitle;
+
+  /// When no events today.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged yet today.'**
+  String get todayEventsEmpty;
+
+  /// A focus session that has not ended.
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get lifeEventRunning;
+
+  /// Title of the event editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get lifeEventEditTitle;
+
+  /// Time of a meal or caffeine.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get lifeEventTime;
+
+  /// End of exercise or rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished at'**
+  String get lifeEventFinishedAt;
+
+  /// Start of a focus session.
+  ///
+  /// In en, this message translates to:
+  /// **'Started at'**
+  String get lifeEventStartedAt;
+
+  /// End of a focus session.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended at'**
+  String get lifeEventEndedAt;
+
+  /// Screen reader label of the date button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date, now {date}'**
+  String lifeEventChangeDate(String date);
+
+  /// Screen reader label of the time button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time, now {time}'**
+  String lifeEventChangeTime(String time);
+
+  /// Duration of exercise or rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get lifeEventDuration;
+
+  /// Makes the duration shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes shorter'**
+  String get lifeEventShorter;
+
+  /// Makes the duration longer.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes longer'**
+  String get lifeEventLonger;
+
+  /// Saves the edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get lifeEventSave;
+
+  /// Deletes the event.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get lifeEventDelete;
+
+  /// Confirmation after an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get lifeEventUpdated;
+
+  /// Saved without changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed.'**
+  String get lifeEventUnchanged;
+
+  /// Editor of a deleted event.
+  ///
+  /// In en, this message translates to:
+  /// **'This event no longer exists.'**
+  String get lifeEventNotFound;
+
+  /// Edit refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The time can\'t be in the future.'**
+  String get lifeEventInFuture;
+
+  /// Edit refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start and within the allowed length.'**
+  String get lifeEventInvalidEnd;
 }
 
 class _AppLocalizationsDelegate
