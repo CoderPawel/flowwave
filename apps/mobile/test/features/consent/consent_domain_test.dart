@@ -73,7 +73,7 @@ void main() {
         'sourceId': 'health_connect',
         'state': 'granted',
         'scopes': ['heart_rate', 'steps'],
-        'policyVersion': '2026-11-26',
+        'policyVersion': '2026-11-30',
         'decidedAt': {
           'utc': '2026-11-28T09:00:00.000Z',
           'timeZone': 'Europe/Warsaw',

@@ -21,9 +21,13 @@ export const EXTERNAL_DATA_SOURCES = {
     displayName: 'Apple Health',
     scopes: ['sleep_duration', 'steps', 'heart_rate', 'resting_heart_rate'],
   },
+  /**
+   * `sleep_duration` covers sleep sessions with their stages; the name is
+   * kept from step 0 (decision 0018).
+   */
   health_connect: {
     displayName: 'Health Connect',
-    scopes: ['sleep_duration', 'steps', 'heart_rate', 'resting_heart_rate'],
+    scopes: ['sleep_duration', 'steps', 'heart_rate', 'resting_heart_rate', 'exercise_sessions'],
   },
 } as const satisfies Record<string, ExternalDataSourceDefinition>;
 

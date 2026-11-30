@@ -6,10 +6,11 @@ import { parseZonedTimestamp, type ZonedTimestamp } from '../time/zonedTimestamp
 /**
  * Lifestyle event rules shared by the API and, through
  * `test-vectors/life-events.json`, the phone. See
- * docs/architecture/0017-lifestyle-events.md.
+ * docs/architecture/0017-lifestyle-events.md and, for `sleep`,
+ * docs/architecture/0018-health-connect-import.md.
  */
 
-export const LIFE_EVENT_TYPES = ['meal', 'caffeine', 'exercise', 'rest', 'focus'] as const;
+export const LIFE_EVENT_TYPES = ['meal', 'caffeine', 'exercise', 'rest', 'focus', 'sleep'] as const;
 export type LifeEventType = (typeof LIFE_EVENT_TYPES)[number];
 
 /**
@@ -22,6 +23,7 @@ export const LIFE_EVENT_CHOICES = {
   exercise: ['light', 'moderate', 'hard'],
   rest: ['short_break', 'walk', 'nap', 'screen_free'],
   focus: [],
+  sleep: [],
 } as const satisfies Record<LifeEventType, readonly string[]>;
 
 export type MealSize = (typeof LIFE_EVENT_CHOICES.meal)[number];
@@ -38,6 +40,8 @@ export const LIFE_EVENT_DURATION_MINUTES = {
   rest: { min: 1, max: 720 },
   /** A focus session may be shorter than a minute; it must just end after it starts. */
   focus: { min: 0, max: 1440 },
+  /** A night entered by hand: bedtime to wake time. */
+  sleep: { min: 30, max: 1080 },
 } as const;
 
 /** Events are saved offline, but not dated in the future beyond clock drift. */
@@ -55,7 +59,7 @@ export interface LifeEventVersion {
   readonly startAt: ZonedTimestamp;
   /** `null` for meals and caffeine, and for a focus session still running. */
   readonly endAt: ZonedTimestamp | null;
-  /** One of `LIFE_EVENT_CHOICES[type]`; `null` for a focus session. */
+  /** One of `LIFE_EVENT_CHOICES[type]`; `null` for a focus session and sleep. */
   readonly choice: string | null;
   /** Caffeine only; `null` when the user left it out. */
   readonly amount: CaffeineAmount | null;
