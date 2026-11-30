@@ -15,6 +15,7 @@ abstract final class Routes {
   static const String editCheckInPattern = '/check-in/:id/edit';
   static String editCheckIn(String id) =>
       '/check-in/${Uri.encodeComponent(id)}/edit';
+  static const String newSleep = '/events/sleep/new';
   static const String editLifeEventPattern = '/events/:id/edit';
   static String editLifeEvent(String id) =>
       '/events/${Uri.encodeComponent(id)}/edit';
@@ -23,6 +24,10 @@ abstract final class Routes {
 
   static const String settings = '/settings';
   static const String dataPrivacy = '/settings/data-privacy';
+  static const String healthConnect = '/settings/health-connect';
+  static const String healthConnectDiagnostics =
+      '/settings/health-connect/diagnostics';
+  static const String healthConnectRationale = '/health-connect/rationale';
   static const String settingsLogin = '/settings/login';
   static const String settingsRegister = '/settings/register';
 }

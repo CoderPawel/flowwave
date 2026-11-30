@@ -25,6 +25,10 @@ abstract class ConsentDecision with _$ConsentDecision {
     @Default(<String>[]) List<String> scopes,
     required String policyVersion,
     required ZonedTimestamp decidedAt,
+
+    /// `true` on a withdrawal that also asks the server to delete the data
+    /// collected under the consent; otherwise `null` and not sent.
+    @JsonKey(includeIfNull: false) bool? deleteCollectedData,
   }) = _ConsentDecision;
 
   factory ConsentDecision.fromJson(Map<String, Object?> json) =>
@@ -39,6 +43,7 @@ abstract class ConsentDecision with _$ConsentDecision {
     required ConsentState state,
     Iterable<String> scopes = const [],
     required ZonedTimestamp decidedAt,
+    bool deleteCollectedData = false,
   }) {
     if ((type == ConsentType.healthData) != (sourceId != null)) {
       throw ArgumentError.value(
@@ -50,6 +55,16 @@ abstract class ConsentDecision with _$ConsentDecision {
     final sorted = {...scopes}.toList()..sort();
     if (state == ConsentState.revoked && sorted.isNotEmpty) {
       throw ArgumentError.value(sorted, 'scopes', 'A withdrawal lists none');
+    }
+    if (deleteCollectedData &&
+        (state != ConsentState.revoked ||
+            (type != ConsentType.healthData &&
+                type != ConsentType.deviceUsage))) {
+      throw ArgumentError.value(
+        deleteCollectedData,
+        'deleteCollectedData',
+        'Only a withdrawal of health data or device usage deletes data',
+      );
     }
     if (type == ConsentType.healthData) {
       final allowed = healthDataSourceScopes[sourceId];
@@ -74,6 +89,7 @@ abstract class ConsentDecision with _$ConsentDecision {
       scopes: sorted,
       policyVersion: currentConsentPolicyVersions[type]!,
       decidedAt: decidedAt,
+      deleteCollectedData: deleteCollectedData ? true : null,
     );
   }
 }

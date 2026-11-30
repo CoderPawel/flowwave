@@ -20,11 +20,11 @@ and get explained suggestions for planning the day. Product context:
 | --- | --- | --- |
 | F1 | Check-in in under 8 seconds: energy, focus, and overload (1–10); optional mood, sleepiness, stress (1–5) and a short note; from the dashboard, a notification, or a widget | 6 |
 | F2 | Quick logs for meals (light / normal / heavy), caffeine (type, optional amount), exercise (intensity, duration), rest (type, duration), and focus sessions (start, stop) | 7 |
-| F3 | Manual sleep entry when no wearable data is available | 8 (moved from 7, [0017](../architecture/0017-lifestyle-events.md)) |
+| F3 | Manual sleep entry when no wearable data is available: bedtime and wake time in two taps from Today | 8 (moved from 7, [0017](../architecture/0017-lifestyle-events.md), [0018](../architecture/0018-health-connect-import.md)) |
 | F4 | Day timeline showing all inputs, with missing inputs marked as missing | 5, 13 |
 | F5 | Energy Score (0–100) with confidence, factors, missing inputs, and disclaimer | 12 |
 | F6 | Separate consent for health data, device usage, notifications, and analytics, with withdrawal | 4 |
-| F7 | Health Connect import: sleep sessions and stages, steps, heart rate, resting heart rate, exercise sessions | 8 |
+| F7 | Health Connect import: sleep sessions and stages, steps, heart rate, resting heart rate, exercise sessions | 8 ([0018](../architecture/0018-health-connect-import.md)) |
 | F8 | Device usage per 30 minutes: screen-active time, unlocks, app switches, and time per broad app category | 9 |
 | F9 | Account, offline-first sync, export, and account deletion | 4, 10 |
 | F10 | Rhythm curves for energy, focus, and overload by 30-minute bucket, with READY, FLOW, and recovery windows | 11 |

@@ -309,8 +309,8 @@ encrypted with SQLite3MultipleCiphers (ChaCha20-Poly1305); Android backup is
 disabled, so neither the database nor its key leaves the phone. "Delete data
 on this phone" in the app signs out and empties every table below; the
 database key, which protects nothing once the tables are empty, stays. Signing
-out removes the account data (consent decisions, check-ins, lifestyle events
-and the write queue) and keeps the preferences.
+out removes the account data (consent decisions, check-ins, lifestyle events,
+Health Connect imports and the write queue) and keeps the preferences.
 `apps/mobile/test/core/database/data_inventory_test.dart` fails if a local
 column is missing here.
 
@@ -339,15 +339,15 @@ Account data: removed at sign-out. Decision [0016](../architecture/0016-self-che
 
 ### Phone table `life_events`
 
-Account data: removed at sign-out. Decision [0017](../architecture/0017-lifestyle-events.md). One table for all five event
-types; the server stores each type in its own table.
+Account data: removed at sign-out. Decisions [0017](../architecture/0017-lifestyle-events.md) and [0018](../architecture/0018-health-connect-import.md) (sleep). One table
+for all six event types; the server stores each type in its own table.
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
 | `id`, `version` | Low | App | Lifestyle events, sync | Collected | Created when the event is logged; the version counts saved changes so the server keeps the latest. |
-| `type`, `choice`, `amount` | Health (lifestyle) | User | Lifestyle events | Collected | What was logged: meal size, drink and optional amount, exercise intensity, kind of rest, or a focus session. Also used to show recent choices first. |
+| `type`, `choice`, `amount` | Health (lifestyle) | User | Lifestyle events | Collected | What was logged: meal size, drink and optional amount, exercise intensity, kind of rest, a focus session, or sleep entered by hand. Also used to show recent choices first. |
 | `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes` | Behavior | Device clock and time zone | Lifestyle events | Collected | When it happened or started (rule 9). |
-| `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | Device clock and time zone | Lifestyle events | Collected | End of exercise, rest and stopped focus sessions; empty for meals, caffeine and a running session. |
+| `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | Device clock and time zone | Lifestyle events | Collected | End of exercise, rest, sleep (wake time) and stopped focus sessions; empty for meals, caffeine and a running session. |
 | `note` | Sensitive (free text) | User, optional | Event history | Collected | At most 280 characters; never logged and never sent anywhere except the user's own account. |
 | `deleted` | Low | User | Undo and delete | Collected | A deleted event stays until the server has the deletion, so undo and sync work offline. |
 | `synced_version` | Low | App | Sync | Collected | The latest version the server confirmed. |
@@ -358,13 +358,49 @@ types; the server stores each type in its own table.
 | --- | --- | --- | --- | --- | --- |
 | `id`, `consent_type`, `source_id`, `state`, `scopes`, `policy_version` | Consent record | User | Consent | Collected | The user's decisions, applied on the phone at once and uploaded when signed in. Same fields as the server table. |
 | `decided_at_utc`, `decided_time_zone`, `decided_utc_offset_minutes` | Low | Device clock and time zone | Consent | Collected | When the decision was made (rule 9). |
+| `delete_collected_data` | Low | User | Disconnecting Health Connect | Collected | A withdrawal that also asks the server to delete the data collected under the consent. |
 | `synced_at_utc` | Low | App | Sync | Collected | Whether the server has the decision. |
+
+### Phone table `health_records`
+
+Account data: removed at sign-out. Decision [0018](../architecture/0018-health-connect-import.md). Data read from Health
+Connect after both the consent scope and the Health Connect permission are
+granted, stored before any upload. A missing hour or night has no row; it is
+never stored as zero.
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `key`, `kind`, `source_key` | Low | App | Health Connect import, sync | Collected | Idempotency key of the upload, the record kind, and the source: `health_connect:aggregate` for buckets or `health_connect:<package>` of the app that wrote the record. |
+| `source_record_id` | Low | Health Connect | Health Connect import | Collected | Health Connect's record ID, to apply changes and deletions; never shown or logged. |
+| `source_updated_at_utc` | Low | Health Connect | Sync | Collected | When the source last changed the record, or when a bucket was aggregated; orders versions on the server. |
+| `deleted` | Low | Health Connect | Sync | Collected | Deleted in Health Connect; kept until the server has the deletion. |
+| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | Health Connect | Health Connect import | Collected | When the bucket, session or measurement happened, with the recorded offset (rule 9). |
+| `step_count` | Health | Health Connect | Rhythm inputs | Collected | Steps per UTC hour from Health Connect's aggregate, which counts steps written by several apps once. |
+| `min_bpm`, `avg_bpm`, `max_bpm`, `sample_count` | Health | Health Connect | Rhythm inputs | Collected | Heart rate pooled over every app per 5 minutes. |
+| `bpm` | Health | Health Connect | Rhythm inputs | Collected | Resting heart rate. |
+| `data_origins` | Low | Health Connect | Duplicates and diagnostics | Collected | Packages that contributed to a bucket. |
+| `deep_minutes`, `light_minutes`, `rem_minutes`, `awake_minutes`, `stages_missing_reason` | Health | Health Connect | Sleep | Collected | Sleep stages in minutes, each `null` when not recorded; the reason says why stages are missing. |
+| `activity_type` | Health (lifestyle) | Health Connect | Exercise | Collected | The exercise type mapped to walking, running, cycling, strength training, sports or other. Titles, notes and routes are never read. |
+| `version`, `synced_version` | Low | App | Sync | Collected | Changes since import and the latest version the server confirmed. |
+| `rejected_version`, `rejected_code` | Low | App | Sync and diagnostics | Collected | The version the server refused for good and its stable error code; not sent again until the record changes. |
+
+### Phone table `health_sync_states`
+
+Account data: removed at sign-out. One row per Health Connect data type.
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `metric` | Low | App | Health Connect import | Collected | The data type. |
+| `changes_token` | Low | Health Connect | Incremental import | Collected | Health Connect's changes token, to read only what changed; never shown or logged. |
+| `oldest_imported_at_utc` | Low | App | Incremental import | Collected | The earliest time read, for re-aggregation and the history import. |
+| `last_attempt_at_utc`, `last_success_at_utc`, `last_error_code` | Low | App | Diagnostics | Collected | When the import ran and succeeded, and the stable code of the last failure. |
+| `skipped_count` | Low | App | Diagnostics | Collected | Values outside the allowed ranges skipped by the last import (never clamped). |
 
 ### Phone table `outbox_operations`
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions, check-ins and lifestyle events are queued; for a check-in or an event only its latest version waits. |
+| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions, check-ins and lifestyle events are queued; for a check-in or an event only its latest version waits. Health Connect rows wait in `health_records`; one operation (`health-upload`, payload only an import-run marker) uploads them in batches. |
 | `created_at_utc`, `attempts`, `next_attempt_at_utc`, `status` | Low | App | Offline write queue | Collected | Order, retry with backoff, and refused changes. |
 | `last_error` | Low | App | Offline write queue | Collected | A stable error code such as `validation_failed:scopes`; never a server message or record content. |
 

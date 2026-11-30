@@ -38,8 +38,8 @@ lib/
 ```
 
 Features: `startup`, `auth`, `privacy`, `consent`, `onboarding`, `today`,
-`check_in`, `life_events`, `reminders`, `timeline`, `insights` (the last two are
-placeholders), and `settings`. Screens read data through repository interfaces; tests override
+`check_in`, `life_events`, `reminders`, `health_connect`, `timeline`,
+`insights` (the last two are placeholders), and `settings`. Screens read data through repository interfaces; tests override
 the providers in `lib/src/app/providers.dart`.
 
 ## Generated code
@@ -150,6 +150,39 @@ See [decision 0017](../../docs/architecture/0017-lifestyle-events.md).
 - Times are shown as wall-clock times in the zone they were recorded in.
   Times computed or edited on the phone get the offset of their own moment
   from the `timezone` database (`core/time/zone_rules.dart`).
+- Sleep is entered by hand from Today in two taps: "Sleep" opens the editor
+  with last night prefilled (the last entry's bedtime and length, or 23:00 to
+  07:00), and Save stores it as a `sleep` event with bedtime and wake time
+  ([decision 0018](../../docs/architecture/0018-health-connect-import.md)).
+
+## Health Connect
+
+See [decision 0018](../../docs/architecture/0018-health-connect-import.md).
+
+- Settings → Health Connect shows availability (install or update from
+  Google Play), connects, opens Health Connect's permissions, disconnects
+  (optionally deleting the imported data), shows the last successful sync,
+  "Sync now", "Import older history" and each data type's state. Diagnostics
+  show the import state without values, tokens or record IDs.
+- `android/app/src/main/kotlin/.../HealthConnectPlugin.kt` is the only native
+  code: a method channel (`eu.flowwave/health_connect`) over Google's
+  `connect-client`. Dart uses it through `HealthConnectPlatform`, which tests
+  replace with `test/support/fake_health_connect.dart`.
+- `HealthImportService` reads only types with both the consent scope and the
+  Health Connect permission, mirrors permissions switched off in Health
+  Connect into the consent log, and imports incrementally with a changes token
+  per type. Steps (per UTC hour) and heart rate (per 5 minutes) come from the
+  aggregate API; sleep, exercise and resting heart rate are stored by record
+  ID with the writing app's package. Rows are validated with the server's
+  rules and stored in `health_records` before upload; nothing missing is
+  stored as zero.
+- Imports run at app start, on return to the foreground (at most every 15
+  minutes) and on "Sync now"; background imports come with step 10.
+- While signed in, `HealthUploadSyncHandler` keeps one queued operation
+  (`health-upload`) that sends waiting rows to `POST /v1/health-imports` in
+  batches of up to 200 and marks each row by the server's per-record result.
+- Testing on a phone with Mi Fitness:
+  [checklist](../../docs/testing/health-connect-device-testing.md).
 
 ## Localization and accessibility
 
@@ -162,13 +195,20 @@ target size, labels, and text contrast on each screen.
 
 - `test/core`, `test/features/*`: repositories against an in-memory Drift
   database, the sync service, error mapping, the encrypted database (a real
-  SQLite3MultipleCiphers file), and the consent, check-in and lifestyle event
-  rules against the shared vectors in `packages/core/test-vectors`.
+  SQLite3MultipleCiphers file), and the consent, check-in, lifestyle event and
+  Health Connect upload rules against the shared vectors in
+  `packages/core/test-vectors`. `test/features/health_connect` runs the import
+  and upload against the fake Health Connect: first import, changes,
+  deletions, token expiry, revocation, consent missing, duplicates across
+  apps, missing values, out-of-range values, history, time zones, batches,
+  retries and rejections.
 - `test/widget`: the app with a fake server (`test/support/test_app.dart`):
   first start, sign-in and registration, settings, data and privacy, startup
   failures, check-ins (four taps, offline save, retry, duplicates, the edit
   window, Polish labels), lifestyle events (two taps per type, recent first,
   focus start and stop, editing, delete and undo, offline save, retry, sign-out,
-  Polish labels), reminders and opening the form from a reminder, and
+  Polish labels), manual sleep entry, Health Connect (availability, connect,
+  revocation, metrics, sync now, diagnostics without values, disconnect, the
+  rationale link), reminders and opening the form from a reminder, and
   accessibility. Notifications are replaced by
   `test/support/fake_reminder_notifications.dart`.

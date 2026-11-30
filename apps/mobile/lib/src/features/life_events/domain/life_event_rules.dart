@@ -13,6 +13,7 @@ const Map<LifeEventType, List<String>> lifeEventChoices = {
   LifeEventType.exercise: ['light', 'moderate', 'hard'],
   LifeEventType.rest: ['short_break', 'walk', 'nap', 'screen_free'],
   LifeEventType.focus: [],
+  LifeEventType.sleep: [],
 };
 
 const List<String> caffeineAmounts = ['small', 'medium', 'large'];
@@ -23,6 +24,7 @@ const Map<LifeEventType, ({int min, int max})> lifeEventDurationMinutes = {
   LifeEventType.exercise: (min: 1, max: 600),
   LifeEventType.rest: (min: 1, max: 720),
   LifeEventType.focus: (min: 0, max: 1440),
+  LifeEventType.sleep: (min: 30, max: 1080),
 };
 
 const Duration lifeEventMaxClockSkew = Duration(seconds: 300);

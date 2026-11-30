@@ -15,12 +15,12 @@ and how it is synchronized. Components are described in the
 | Check-in reminder settings (on or off, up to four times) | User | Yes | No | Notification content beyond the fixed text |
 | Meals (time, size: light / normal / heavy; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | Food descriptions, photos, calories, which meal it was |
 | Caffeine (time, drink: coffee / tea / energy drink / other, optional rough amount: small / medium / large; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | Product names |
-| Exercise (start, end, intensity: light / moderate / intense; optional note) ([0017](0017-lifestyle-events.md); Health Connect in step 8) | User or Health Connect | Yes | Yes | GPS routes, activity type for logged exercise |
+| Exercise (start, end, intensity: light / moderate / intense; optional note) ([0017](0017-lifestyle-events.md)); from Health Connect: start, end, activity type ([0018](0018-health-connect-import.md)) | User or Health Connect | Yes | Yes | GPS routes, exercise titles and notes from Health Connect, activity type for logged exercise |
 | Rest and breaks (start, end, kind: short break / walk / nap / screen-free; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | |
 | Focus sessions (start, end once stopped; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | Task names, documents, app names |
-| Sleep sessions (start, end, stages if available) | Health Connect or user | Yes | Yes | |
-| Steps | Health Connect | Hourly totals | Hourly totals | Per-step samples |
-| Heart rate | Health Connect | 5-minute min / average / max; daily resting value | Same | Raw beat-level samples |
+| Sleep sessions (start, end, stage minutes if available; manual entry: bedtime, wake time, optional note) ([0018](0018-health-connect-import.md)) | Health Connect or user | Yes | Yes | Sleep session titles and notes from Health Connect |
+| Steps | Health Connect | Hourly totals with contributing apps | Same | Per-step samples, individual step records |
+| Heart rate | Health Connect | 5-minute min / average / max and count with contributing apps; resting value as measured | Same | Raw beat-level samples |
 | Screen use | `UsageStatsManager` | Per 30 minutes: screen-on time, unlocks, app switches, time per app category | Same | Package names, app names, raw events |
 | Consent decisions | User | Yes | Yes | |
 | Estimates and suggestions | Computed on device | Recomputed on demand; cached | No (recomputed from inputs) | |
@@ -76,44 +76,62 @@ represented as missing with reason `user_skipped` or `not_recorded`
 
 ## Health Connect import
 
+Implemented in step 8 ([0018](0018-health-connect-import.md)).
+
 ```mermaid
 sequenceDiagram
-    participant W as Import worker (hourly, WorkManager)
-    participant HC as Health Connect
-    participant M as Mapper and validator
+    participant T as Trigger (app start, resume at most every 15 min, Sync now)
+    participant S as Import service (Dart)
+    participant HC as Health Connect (Kotlin channel)
     participant DB as On-device database
+    participant Q as Outbox (one health_upload operation)
+    participant API as POST /v1/health-imports
 
-    W->>W: Check consent log and granted HC permissions per data type
-    alt permission missing or consent revoked
-        W->>DB: Record data type as missing (no_consent), skip this type
-    else permitted
-        W->>HC: getChanges(token for this data type)
-        alt token valid
-            HC-->>W: inserted / updated / deleted records, next token
-        else token expired (unused for 30 days)
-            W->>HC: readRecords(from last imported time, max 30 days, paged)
-            HC-->>W: records
-        end
-        W->>M: Records with HC id, data origin, zone offset
-        M->>M: Validate ranges, aggregate steps per hour and heart rate per 5 min
-        M->>DB: Upsert by (data type, HC record id), apply deletions
-        W->>DB: Store next token and last imported time
+    T->>S: importNow()
+    S->>HC: Granted permissions
+    S->>DB: Consent log: which scopes are allowed
+    alt consent without permission (switched off in Health Connect)
+        S->>DB: New consent decision without that scope; clear its token
     end
+    loop each type with consent and permission
+        alt no token yet (first import or history)
+            S->>HC: getChangesToken, then readRecords / aggregate over 30 (or 90) days
+        else token
+            S->>HC: getChanges (paged)
+            alt token expired
+                S->>HC: New token, read again from last success minus 1 day (at most 30 days)
+            end
+        end
+        S->>S: Validate (shared rules), map zone, aggregate steps per hour and heart rate per 5 min
+        S->>DB: Upsert by record key, tombstone deletions, state row (last success, error code)
+    end
+    S->>Q: Queue health_upload (only when signed in and rows are waiting)
+    Q->>API: Waiting rows in batches of up to 200, with their sources
+    API-->>Q: Result per record
+    Q->>DB: Mark uploaded or rejected per record
 ```
 
 Rules:
 
-- One changes token per data type, so revoking one permission does not break
-  the others.
-- Records are keyed by Health Connect record ID, so re-reading after token
-  expiry creates no duplicates.
-- Steps are read through the Health Connect aggregate API, which applies the
-  user's data-source priority, so phone and band steps are not double counted.
-- A night without a sleep record is stored as missing (`not_recorded` or
-  `source_unavailable`), never as zero sleep.
-- Health Connect records include a zone offset; FlowWave stores the UTC instant,
-  that offset, and the device's IANA time zone at import time.
-- FlowWave never writes to Health Connect in the MVP.
+- Reading a type needs both its consent scope and its Health Connect
+  permission. One changes token per type, so revoking one permission does not
+  break the others; tokens are never shown or logged.
+- Sleep, exercise and resting heart rate are keyed by Health Connect record
+  ID and keep the writing app's package as their source
+  (`health_connect:<package>`), so reading again creates no duplicates.
+- Steps come from the aggregate API, which applies the user's app priority,
+  so phone and band steps are counted once. Heart rate buckets pool every
+  measurement of 5 minutes. Both belong to `health_connect:aggregate` and
+  list the contributing packages in `data_origins`.
+- An hour, 5 minutes or night without data has no row: it is missing, never
+  zero. Sleep without detailed stages stores its stages as missing
+  (`source_unavailable`). Values outside the allowed ranges are skipped and
+  counted, never clamped.
+- Times keep the recorded offset with a zone that has it at that instant: the
+  phone's zone when it matches, otherwise `Etc/GMT∓h` or the first matching
+  zone; no offset means the phone's zone.
+- Imports work offline and without an account; the rows wait on the phone.
+- FlowWave never writes to Health Connect.
 
 ## Screen-use aggregation
 

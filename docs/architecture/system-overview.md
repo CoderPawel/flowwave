@@ -46,7 +46,7 @@ Dashed components are not part of the MVP.
 | Component | Responsibility | Technology | Decision |
 | --- | --- | --- | --- |
 | Android app | All user-facing features; data capture works fully offline; owns the user's primary copy of the data | Flutter, with Kotlin platform channels where needed | [0009](0009-flutter-mobile-app.md), [0007](0007-android-offline-first-storage.md) |
-| Health Connect adapter (in app) | Reads sleep, steps, heart rate, and exercise sessions written by Mi Fitness or other apps | Health Connect Jetpack client | [0006](0006-health-connect-wearable-gateway.md) |
+| Health Connect adapter (in app) | Reads sleep, steps, heart rate, and exercise sessions written by Mi Fitness or other apps | Health Connect Jetpack client behind a Kotlin method channel; import in Dart | [0006](0006-health-connect-wearable-gateway.md), [0018](0018-health-connect-import.md) |
 | Screen-use collector (in app) | Turns screen on/off and unlock events into per-hour totals | Android `UsageStatsManager` | [data flow](data-flow.md#screen-use-aggregation) |
 | Domain rules | Time handling, explicit missing data, consent, privacy guard, idempotent sync, explained estimates | `@flowwave/core` (TypeScript), mirrored in Dart with shared test vectors | [0001](0001-monorepo-and-shared-core.md)–[0004](0004-offline-first-idempotent-sync.md) |
 | Sync API | Optional backup and sync; idempotent operation intake; export and account deletion | NestJS on Node.js | [0008](0008-nestjs-sync-api.md) |

@@ -71,6 +71,14 @@ class SettingsScreen extends ConsumerWidget {
             const _AccountSection(),
             const Divider(),
             ListTile(
+              key: const ValueKey('settings-health-connect'),
+              leading: const Icon(Icons.monitor_heart_outlined),
+              title: Text(l10n.healthConnectTitle),
+              subtitle: Text(l10n.settingsHealthConnectSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Routes.healthConnect),
+            ),
+            ListTile(
               leading: const Icon(Icons.shield_outlined),
               title: Text(l10n.settingsDataPrivacy),
               subtitle: Text(l10n.settingsDataPrivacySubtitle),

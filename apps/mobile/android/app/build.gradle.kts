@@ -53,4 +53,10 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Health Connect import (decision 0018): the official client; the Flutter
+    // health package has no changes tokens.
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    // The client's suspend API is called from the platform channel; this is
+    // the coroutines version the client itself depends on.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 }

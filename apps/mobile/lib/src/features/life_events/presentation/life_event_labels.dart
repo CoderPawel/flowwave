@@ -13,6 +13,7 @@ String lifeEventTypeLabel(AppLocalizations l10n, LifeEventType type) =>
       LifeEventType.exercise => l10n.lifeEventTypeExercise,
       LifeEventType.rest => l10n.lifeEventTypeRest,
       LifeEventType.focus => l10n.lifeEventTypeFocus,
+      LifeEventType.sleep => l10n.lifeEventTypeSleep,
     };
 
 IconData lifeEventIcon(LifeEventType type) => switch (type) {
@@ -21,6 +22,7 @@ IconData lifeEventIcon(LifeEventType type) => switch (type) {
   LifeEventType.exercise => Icons.directions_run,
   LifeEventType.rest => Icons.self_improvement,
   LifeEventType.focus => Icons.center_focus_strong_outlined,
+  LifeEventType.sleep => Icons.bedtime_outlined,
 };
 
 /// The name of an event, such as "Light meal" or "Walk". Stored values are

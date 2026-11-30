@@ -16,8 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$LifeEventDetails {
 
  LifeEventType get type;/// When it happened, or started.
- ZonedTimestamp get startAt;/// `null` for meals and caffeine, and while a focus session runs.
- ZonedTimestamp? get endAt;/// One of `lifeEventChoices[type]`; `null` for a focus session.
+ ZonedTimestamp get startAt;/// `null` for meals and caffeine, and while a focus session runs. Sleep
+/// starts at bedtime and ends at wake time.
+ ZonedTimestamp? get endAt;/// One of `lifeEventChoices[type]`; `null` for focus and sleep.
  String? get choice;/// Caffeine only; `null` when left out.
  String? get amount; String? get note;/// A deletion is a version too, so it synchronizes and can be undone.
  bool get deleted;
@@ -250,9 +251,10 @@ class _LifeEventDetails extends LifeEventDetails {
 @override final  LifeEventType type;
 /// When it happened, or started.
 @override final  ZonedTimestamp startAt;
-/// `null` for meals and caffeine, and while a focus session runs.
+/// `null` for meals and caffeine, and while a focus session runs. Sleep
+/// starts at bedtime and ends at wake time.
 @override final  ZonedTimestamp? endAt;
-/// One of `lifeEventChoices[type]`; `null` for a focus session.
+/// One of `lifeEventChoices[type]`; `null` for focus and sleep.
 @override final  String? choice;
 /// Caffeine only; `null` when left out.
 @override final  String? amount;

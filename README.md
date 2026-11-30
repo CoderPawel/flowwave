@@ -15,7 +15,8 @@ and where each one is enforced. The product direction is in
 ```text
 apps/api/             NestJS API: config validation, structured logs, health, Swagger
   prisma/             Prisma schema and migrations (each with a hand-written down.sql)
-  src/importedRecords/  Idempotent imports of health samples, sleep, and usage buckets
+  src/importedRecords/  Idempotent imports of health samples, sleep, activity, and usage buckets
+  src/healthImports/  POST /v1/health-imports: Health Connect uploads from the phone
   src/seed/           Clearly marked synthetic records for development
 apps/web/             Next.js web panel with Tailwind (scaffold until step 15)
 apps/mobile/          Flutter Android app, offline-first (outside npm workspaces)
@@ -25,6 +26,7 @@ packages/core/        Shared domain rules (zero runtime dependencies)
   src/consent/        External data sources and the append-only consent log
   src/privacy/        Guard against data FlowWave must never collect
   src/sync/           Idempotent sync operations and the offline outbox
+  src/healthImport/   Health Connect upload validation and duplicate session selection
   src/scoring/        Energy estimate with per-factor explanations
 packages/analytics-engine/  Rhythm and score calculations with calculation metadata
 packages/contracts/   OpenAPI document generated from the API, plus TypeScript types
@@ -34,6 +36,7 @@ docs/architecture/    Decision notes; write one before changing architecture
 docs/data/            Data dictionary and ER diagram
 docs/privacy/         Data inventory: every collected field and why
 docs/product/         Product vision and MVP scope
+docs/testing/         Manual testing on physical devices
 docs/roadmap.md       Phased plan of record
 scripts/              Developer and CI scripts
 ```
@@ -174,8 +177,16 @@ The app works without an account; see [`apps/mobile/README.md`](apps/mobile/READ
 - **Check-ins** take four taps, are saved on the phone first, and can be
   edited for 15 minutes. Optional reminders need the notifications consent
   and only open the form; their text never contains data.
-- **Lifestyle events** (meal, caffeine, exercise, rest, focus session) are
-  logged from Today in two taps, recent choices first, offline, with the
-  current time zone. They can be edited or deleted at any time, with Undo.
+- **Lifestyle events** (meal, caffeine, exercise, rest, focus session, and
+  sleep entered by hand) are logged from Today in two taps, recent choices
+  first, offline, with the current time zone. They can be edited or deleted
+  at any time, with Undo.
+- **Health Connect** (Android) is read only, per data type, with both the
+  in-app consent and the Health Connect permission: steps, heart rate,
+  resting heart rate, sleep with stages, and exercise sessions. Imports are
+  incremental, keep the writing app as the source, count steps from several
+  apps once, store missing data as missing (never zero), and work offline;
+  signed in, they are uploaded idempotently. See the
+  [device testing checklist](docs/testing/health-connect-device-testing.md).
 - **Recommendations** always include an explanation built from the inputs and a
   disclaimer that the estimate is not a medical assessment.

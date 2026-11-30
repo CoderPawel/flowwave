@@ -2,6 +2,9 @@
 
 - Status: Accepted
 - Date: 2026-11-27
+- Refined by: [0018](0018-health-connect-import.md) (step 8: the sleep scope
+  keeps its stored name `sleep_duration`, background reading moves to step 10,
+  and the import details)
 
 ## Context
 
@@ -42,6 +45,9 @@ Findings as of 2026-11-27:
 - `READ_HEALTH_DATA_IN_BACKGROUND` is requested for hourly imports; without it,
   imports run when the app is opened. `READ_HEALTH_DATA_HISTORY` is requested
   only if the user chooses to import older history.
+  *Step 8 ([0018](0018-health-connect-import.md)): the background permission
+  is not declared until step 10 adds the background worker; imports run on
+  app start, on return to the foreground and on request.*
 - Each scope has its own consent decision in the core consent log, mirroring
   the Health Connect permission. If a permission is revoked in system settings,
   the next import records a revocation and stops reading that type.

@@ -85,6 +85,7 @@ void main() {
     final log = await app.container.read(consentRepositoryProvider).log();
     expect(log, hasLength(2));
     expect(log.last.scopes, [
+      'exercise_sessions',
       'heart_rate',
       'resting_heart_rate',
       'sleep_duration',

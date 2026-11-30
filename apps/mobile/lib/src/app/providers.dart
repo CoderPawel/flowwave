@@ -34,6 +34,15 @@ import '../features/consent/domain/consent_catalog.dart';
 import '../features/consent/domain/consent_decision.dart';
 import '../features/consent/domain/consent_repository.dart';
 import '../features/consent/domain/consent_status.dart';
+import '../features/health_connect/data/dio_health_import_remote_data_source.dart';
+import '../features/health_connect/data/drift_health_store.dart';
+import '../features/health_connect/data/health_upload_sync_handler.dart';
+import '../features/health_connect/data/method_channel_health_connect_platform.dart';
+import '../features/health_connect/domain/health_auto_import.dart';
+import '../features/health_connect/domain/health_connect_platform.dart';
+import '../features/health_connect/domain/health_import_service.dart';
+import '../features/health_connect/domain/health_record.dart';
+import '../features/health_connect/domain/health_store.dart';
 import '../features/life_events/data/dio_life_event_remote_data_source.dart';
 import '../features/life_events/data/drift_life_event_repository.dart';
 import '../features/life_events/data/life_event_sync_handler.dart';
@@ -148,6 +157,10 @@ final Provider<LogoutCleanup> logoutCleanupProvider = Provider<LogoutCleanup>(
     ..register(
       'life_events',
       () => ref.read(lifeEventRepositoryProvider).deleteAll(),
+    )
+    ..register(
+      'health_records, health_sync_states',
+      () => ref.read(healthStoreProvider).deleteAll(),
     ),
 );
 
@@ -296,22 +309,84 @@ final lifeEventSyncHandlerProvider = Provider<LifeEventSyncHandler>(
   ),
 );
 
+/// Replaced in tests with a fake Health Connect.
+final healthConnectPlatformProvider = Provider<HealthConnectPlatform>(
+  (ref) => MethodChannelHealthConnectPlatform(),
+);
+
+final Provider<HealthStore> healthStoreProvider = Provider<HealthStore>(
+  (ref) => DriftHealthStore(
+    db: ref.watch(databaseProvider),
+    // Read lazily, as for consent: sign-out cleanup uses this store.
+    isSyncEnabled: () => ref.read(authSessionProvider).isSignedIn,
+  ),
+);
+
+final healthImportRemoteProvider = Provider<HealthImportRemoteDataSource>((
+  ref,
+) {
+  final dio = ref.watch(authenticatedDioProvider);
+  return dio == null
+      ? const UnconfiguredHealthImportRemoteDataSource()
+      : DioHealthImportRemoteDataSource(dio);
+});
+
+final healthUploadSyncHandlerProvider = Provider<HealthUploadSyncHandler>(
+  (ref) => HealthUploadSyncHandler(
+    store: ref.watch(healthStoreProvider),
+    remote: ref.watch(healthImportRemoteProvider),
+    outbox: ref.watch(outboxRepositoryProvider),
+    consent: ref.watch(consentRepositoryProvider),
+    isSyncEnabled: () => ref.read(authSessionProvider).isSignedIn,
+    now: ref.watch(zonedClockProvider).nowUtc,
+  ),
+);
+
+final healthImportServiceProvider = Provider<HealthImportService>(
+  (ref) => HealthImportService(
+    platform: ref.watch(healthConnectPlatformProvider),
+    store: ref.watch(healthStoreProvider),
+    consent: ref.watch(consentRepositoryProvider),
+    clock: ref.watch(zonedClockProvider),
+    uploads: ref.watch(healthUploadSyncHandlerProvider),
+  ),
+);
+
+/// Imports at startup and when the app returns, at most every 15 minutes.
+final healthAutoImportProvider = Provider<HealthAutoImport>(
+  (ref) => HealthAutoImport(
+    service: ref.watch(healthImportServiceProvider),
+    consent: ref.watch(consentRepositoryProvider),
+    now: ref.watch(zonedClockProvider).nowUtc,
+  ),
+);
+
+final healthSyncStatesProvider = StreamProvider<List<HealthSyncState>>(
+  (ref) => ref.watch(healthStoreProvider).watchStates(),
+);
+
+final healthSummariesProvider = StreamProvider<List<HealthKindSummary>>(
+  (ref) => ref.watch(healthStoreProvider).watchSummaries(),
+);
+
 final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
   final session = ref.watch(authSessionProvider);
   final outbox = ref.watch(outboxRepositoryProvider);
   final consent = ref.watch(consentSyncHandlerProvider);
   final checkIns = ref.watch(checkInSyncHandlerProvider);
   final lifeEvents = ref.watch(lifeEventSyncHandlerProvider);
+  final health = ref.watch(healthUploadSyncHandlerProvider);
   final now = ref.watch(zonedClockProvider).nowUtc;
   final scheduler = SyncScheduler(
     service: SyncService(
       outbox: outbox,
-      handlers: [consent, checkIns, lifeEvents],
+      handlers: [consent, checkIns, lifeEvents, health],
       isEnabled: () => session.isSignedIn,
       now: now,
     ),
     outbox: outbox,
-    participants: [consent, checkIns, lifeEvents],
+    // Consent first: the server needs the grant before health uploads.
+    participants: [consent, checkIns, lifeEvents, health],
     now: now,
   );
   var signedIn = session.isSignedIn;
@@ -379,8 +454,31 @@ final startupProvider = FutureProvider<AppSettings>((ref) async {
   final pendingRoute = ref.read(pendingNotificationRouteProvider.notifier);
   await reminders.initialize(pendingRoute.open);
   pendingRoute.open(await reminders.launchPayload());
+  await _openHealthConnectRationale(ref, pendingRoute.open);
+  unawaited(ref.read(healthAutoImportProvider).onAppStarted());
   return settings;
 }, retry: _noRetry);
+
+/// Health Connect opens FlowWave with a rationale action from its permission
+/// screen, at launch or while the app runs.
+Future<void> _openHealthConnectRationale(
+  Ref ref,
+  void Function(String? route) open,
+) async {
+  final platform = ref.read(healthConnectPlatformProvider);
+  String? routeFor(String? action) => action == 'show_permissions_rationale'
+      ? Routes.healthConnectRationale
+      : null;
+  final subscription = platform.launchActions.listen(
+    (action) => open(routeFor(action)),
+  );
+  ref.onDispose(subscription.cancel);
+  try {
+    open(routeFor(await platform.takeLaunchAction()));
+  } on HealthConnectException {
+    // No Health Connect: nothing opened FlowWave from it.
+  }
+}
 
 /// `null` while starting; then whether onboarding is complete.
 final onboardingCompletedProvider = Provider<bool?>((ref) {

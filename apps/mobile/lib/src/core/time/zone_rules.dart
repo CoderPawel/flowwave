@@ -22,6 +22,20 @@ tz.Location? _location(String timeZone) {
   }
 }
 
+/// The offset of [timeZone] at [instant], or `null` for a zone the database
+/// does not know.
+int? offsetMinutesAt(String timeZone, DateTime instant) =>
+    _location(timeZone)
+        ?.timeZone(instant.millisecondsSinceEpoch)
+        .offset
+        .inMinutes;
+
+/// Every zone in the bundled database, sorted by name.
+List<String> knownTimeZones() {
+  _location('UTC');
+  return tz.timeZoneDatabase.locations.keys.toList()..sort();
+}
+
 /// [instant] in [timeZone]. A zone the database does not know keeps
 /// [fallbackOffsetMinutes].
 ZonedTimestamp zonedTimestampIn(

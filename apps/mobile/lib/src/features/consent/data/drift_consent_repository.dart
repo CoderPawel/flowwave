@@ -127,6 +127,7 @@ class DriftConsentRepository implements ConsentRepository {
     decidedAtUtc: decision.decidedAt.instant,
     decidedTimeZone: decision.decidedAt.timeZone,
     decidedUtcOffsetMinutes: decision.decidedAt.utcOffsetMinutes,
+    deleteCollectedData: Value(decision.deleteCollectedData ?? false),
     syncedAtUtc: Value(syncedAt?.toUtc()),
   );
 
@@ -147,6 +148,7 @@ class DriftConsentRepository implements ConsentRepository {
         timeZone: row.decidedTimeZone,
         utcOffsetMinutes: row.decidedUtcOffsetMinutes,
       ),
+      deleteCollectedData: row.deleteCollectedData ? true : null,
     );
   }
 }

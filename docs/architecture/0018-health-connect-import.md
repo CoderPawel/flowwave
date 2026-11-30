@@ -55,12 +55,19 @@ the phone, the consent log with Health Connect scopes and the upload queue
 
 - No Flutter package supports changes tokens, feature checks for history
   and background reading, and data origins together, so the app gets a small
-  Kotlin channel (`eu.flowwave/health_connect`) in its own Android module,
-  registered by `MainActivity`. The rest of the app is unchanged: Dart talks
-  to an interface (`HealthConnectPlatform`) that tests replace with a fake.
-- New dependency: `androidx.health.connect:connect-client` 1.1.0 (rule 13),
-  Google's official client and the only supported way to read Health
-  Connect.
+  Kotlin channel (`eu.flowwave/health_connect`): one file in the app module
+  (`HealthConnectPlugin.kt`), registered by `MainActivity`. The rest of the
+  app is unchanged: Dart talks to an interface (`HealthConnectPlatform`)
+  that tests replace with a fake.
+- New dependencies (rule 13): `androidx.health.connect:connect-client`
+  1.1.0, Google's official client and the only supported way to read Health
+  Connect, and `org.jetbrains.kotlinx:kotlinx-coroutines-android` 1.7.3,
+  because the client's API is made of suspend functions. The coroutines
+  version is the one the client already depends on, so no new code is added
+  to the app.
+- Errors cross the channel as codes only (`permission_denied`,
+  `rate_limited`, `unavailable`, `invalid_argument`, …), never with
+  messages that could contain values.
 - The channel returns plain maps with record IDs, origins, times, offsets
   and the values in the table. For changed steps and heart rate records it
   returns only their time window: the values come from the aggregate API.
@@ -94,7 +101,9 @@ the phone, the consent log with Health Connect scopes and the upload queue
 - **Disconnecting** in FlowWave records a withdrawal, asks Health Connect to
   revoke FlowWave's permissions, and offers deleting the imported data on
   the phone and, through the withdrawal's `deleteCollectedData`, on the
-  server (0014).
+  server (0014). The phone's consent log stores that flag
+  (`consent_decisions.delete_collected_data`), so the withdrawal sends it
+  even when it is uploaded later.
 - **History:** Health Connect lets an app read 30 days before its first
   permission grant. The first import reads those 30 days. "Import older
   history" appears only when Health Connect supports the history feature; it
@@ -131,7 +140,12 @@ the last error code.
 
 Aggregated buckets are compared with the stored ones: only new, changed or
 emptied buckets are written. An emptied bucket (its data was deleted in
-Health Connect) is removed and its deletion uploaded.
+Health Connect) gets a tombstone that uploads the deletion.
+
+A deleted record or bucket becomes a tombstone while signed in, even if it
+was never uploaded, because an upload may already be on its way; the
+tombstone is removed once the server confirms it. Without an account the row
+is removed at once.
 
 ### Data origins and duplicates
 
@@ -183,6 +197,11 @@ its start.
 
 - Imported rows are written to the phone's database first, in the same
   transaction that marks them as not uploaded (rule 8).
+- The phone checks every record with the same rules as the server (a Dart
+  port of the core upload validation, checked by the shared vectors) when
+  it is imported and again before upload. A record that fails is skipped at
+  import, or marked rejected with `validation_failed` before upload, so it
+  never blocks a batch.
 - While signed in, one queued operation (`health_upload`) sends the waiting
   rows in batches of up to 200 (within the API's 100 KB request limit) with
   `POST /v1/health-imports`: the data

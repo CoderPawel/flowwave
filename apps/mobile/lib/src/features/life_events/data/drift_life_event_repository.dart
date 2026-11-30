@@ -44,7 +44,10 @@ class DriftLifeEventRepository implements LifeEventRepository {
             ((t.startAtUtc.isBiggerOrEqualValue(fromUtc.toUtc()) &
                     t.startAtUtc.isSmallerThanValue(toUtc.toUtc())) |
                 (t.type.equals(LifeEventType.focus.name) &
-                    t.endAtUtc.isNull())),
+                    t.endAtUtc.isNull()) |
+                (t.type.equals(LifeEventType.sleep.name) &
+                    t.endAtUtc.isBiggerOrEqualValue(fromUtc.toUtc()) &
+                    t.endAtUtc.isSmallerThanValue(toUtc.toUtc()))),
       )
       ..orderBy([
         (t) => OrderingTerm.desc(t.startAtUtc),
@@ -125,6 +128,29 @@ class DriftLifeEventRepository implements LifeEventRepository {
       );
       return _write(LifeEvent(id: newUuid(), version: 1, details: details));
     });
+  }
+
+  @override
+  Future<LifeEvent> create(LifeEventDetails details) async {
+    final now = _clock.nowUtc();
+    return _db.transaction(() async {
+      final valid = validateLifeEventDetails(
+        details.copyWith(deleted: false),
+        now,
+      );
+      return _write(LifeEvent(id: newUuid(), version: 1, details: valid));
+    });
+  }
+
+  @override
+  Future<LifeEvent?> latestOfType(LifeEventType type) async {
+    final row =
+        await (_db.select(_table)
+              ..where((t) => t.deleted.equals(false) & t.type.equals(type.name))
+              ..orderBy([(t) => OrderingTerm.desc(t.startAtUtc)])
+              ..limit(1))
+            .getSingleOrNull();
+    return row == null ? null : _toDomain(row);
   }
 
   @override

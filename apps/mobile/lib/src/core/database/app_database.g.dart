@@ -552,6 +552,20 @@ class $ConsentDecisionsTable extends ConsentDecisions
         type: DriftSqlType.int,
         requiredDuringInsert: true,
       );
+  static const VerificationMeta _deleteCollectedDataMeta =
+      const VerificationMeta('deleteCollectedData');
+  @override
+  late final GeneratedColumn<bool> deleteCollectedData = GeneratedColumn<bool>(
+    'delete_collected_data',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("delete_collected_data" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _syncedAtUtcMeta = const VerificationMeta(
     'syncedAtUtc',
   );
@@ -574,6 +588,7 @@ class $ConsentDecisionsTable extends ConsentDecisions
     decidedAtUtc,
     decidedTimeZone,
     decidedUtcOffsetMinutes,
+    deleteCollectedData,
     syncedAtUtc,
   ];
   @override
@@ -662,6 +677,15 @@ class $ConsentDecisionsTable extends ConsentDecisions
     } else if (isInserting) {
       context.missing(_decidedUtcOffsetMinutesMeta);
     }
+    if (data.containsKey('delete_collected_data')) {
+      context.handle(
+        _deleteCollectedDataMeta,
+        deleteCollectedData.isAcceptableOrUnknown(
+          data['delete_collected_data']!,
+          _deleteCollectedDataMeta,
+        ),
+      );
+    }
     if (data.containsKey('synced_at_utc')) {
       context.handle(
         _syncedAtUtcMeta,
@@ -718,6 +742,10 @@ class $ConsentDecisionsTable extends ConsentDecisions
         DriftSqlType.int,
         data['${effectivePrefix}decided_utc_offset_minutes'],
       )!,
+      deleteCollectedData: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}delete_collected_data'],
+      )!,
       syncedAtUtc: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}synced_at_utc'],
@@ -755,6 +783,10 @@ class ConsentDecisionRow extends DataClass
   final String decidedTimeZone;
   final int decidedUtcOffsetMinutes;
 
+  /// A withdrawal that also asks the server to delete the data collected
+  /// under the consent (decision 0018, disconnecting Health Connect).
+  final bool deleteCollectedData;
+
   /// When the server confirmed the decision; `null` while only on the phone.
   final DateTime? syncedAtUtc;
   const ConsentDecisionRow({
@@ -767,6 +799,7 @@ class ConsentDecisionRow extends DataClass
     required this.decidedAtUtc,
     required this.decidedTimeZone,
     required this.decidedUtcOffsetMinutes,
+    required this.deleteCollectedData,
     this.syncedAtUtc,
   });
   @override
@@ -787,6 +820,7 @@ class ConsentDecisionRow extends DataClass
     map['decided_at_utc'] = Variable<DateTime>(decidedAtUtc);
     map['decided_time_zone'] = Variable<String>(decidedTimeZone);
     map['decided_utc_offset_minutes'] = Variable<int>(decidedUtcOffsetMinutes);
+    map['delete_collected_data'] = Variable<bool>(deleteCollectedData);
     if (!nullToAbsent || syncedAtUtc != null) {
       map['synced_at_utc'] = Variable<DateTime>(syncedAtUtc);
     }
@@ -806,6 +840,7 @@ class ConsentDecisionRow extends DataClass
       decidedAtUtc: Value(decidedAtUtc),
       decidedTimeZone: Value(decidedTimeZone),
       decidedUtcOffsetMinutes: Value(decidedUtcOffsetMinutes),
+      deleteCollectedData: Value(deleteCollectedData),
       syncedAtUtc: syncedAtUtc == null && nullToAbsent
           ? const Value.absent()
           : Value(syncedAtUtc),
@@ -829,6 +864,9 @@ class ConsentDecisionRow extends DataClass
       decidedUtcOffsetMinutes: serializer.fromJson<int>(
         json['decidedUtcOffsetMinutes'],
       ),
+      deleteCollectedData: serializer.fromJson<bool>(
+        json['deleteCollectedData'],
+      ),
       syncedAtUtc: serializer.fromJson<DateTime?>(json['syncedAtUtc']),
     );
   }
@@ -847,6 +885,7 @@ class ConsentDecisionRow extends DataClass
       'decidedUtcOffsetMinutes': serializer.toJson<int>(
         decidedUtcOffsetMinutes,
       ),
+      'deleteCollectedData': serializer.toJson<bool>(deleteCollectedData),
       'syncedAtUtc': serializer.toJson<DateTime?>(syncedAtUtc),
     };
   }
@@ -861,6 +900,7 @@ class ConsentDecisionRow extends DataClass
     DateTime? decidedAtUtc,
     String? decidedTimeZone,
     int? decidedUtcOffsetMinutes,
+    bool? deleteCollectedData,
     Value<DateTime?> syncedAtUtc = const Value.absent(),
   }) => ConsentDecisionRow(
     id: id ?? this.id,
@@ -873,6 +913,7 @@ class ConsentDecisionRow extends DataClass
     decidedTimeZone: decidedTimeZone ?? this.decidedTimeZone,
     decidedUtcOffsetMinutes:
         decidedUtcOffsetMinutes ?? this.decidedUtcOffsetMinutes,
+    deleteCollectedData: deleteCollectedData ?? this.deleteCollectedData,
     syncedAtUtc: syncedAtUtc.present ? syncedAtUtc.value : this.syncedAtUtc,
   );
   ConsentDecisionRow copyWithCompanion(ConsentDecisionsCompanion data) {
@@ -896,6 +937,9 @@ class ConsentDecisionRow extends DataClass
       decidedUtcOffsetMinutes: data.decidedUtcOffsetMinutes.present
           ? data.decidedUtcOffsetMinutes.value
           : this.decidedUtcOffsetMinutes,
+      deleteCollectedData: data.deleteCollectedData.present
+          ? data.deleteCollectedData.value
+          : this.deleteCollectedData,
       syncedAtUtc: data.syncedAtUtc.present
           ? data.syncedAtUtc.value
           : this.syncedAtUtc,
@@ -914,6 +958,7 @@ class ConsentDecisionRow extends DataClass
           ..write('decidedAtUtc: $decidedAtUtc, ')
           ..write('decidedTimeZone: $decidedTimeZone, ')
           ..write('decidedUtcOffsetMinutes: $decidedUtcOffsetMinutes, ')
+          ..write('deleteCollectedData: $deleteCollectedData, ')
           ..write('syncedAtUtc: $syncedAtUtc')
           ..write(')'))
         .toString();
@@ -930,6 +975,7 @@ class ConsentDecisionRow extends DataClass
     decidedAtUtc,
     decidedTimeZone,
     decidedUtcOffsetMinutes,
+    deleteCollectedData,
     syncedAtUtc,
   );
   @override
@@ -945,6 +991,7 @@ class ConsentDecisionRow extends DataClass
           other.decidedAtUtc == this.decidedAtUtc &&
           other.decidedTimeZone == this.decidedTimeZone &&
           other.decidedUtcOffsetMinutes == this.decidedUtcOffsetMinutes &&
+          other.deleteCollectedData == this.deleteCollectedData &&
           other.syncedAtUtc == this.syncedAtUtc);
 }
 
@@ -958,6 +1005,7 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
   final Value<DateTime> decidedAtUtc;
   final Value<String> decidedTimeZone;
   final Value<int> decidedUtcOffsetMinutes;
+  final Value<bool> deleteCollectedData;
   final Value<DateTime?> syncedAtUtc;
   final Value<int> rowid;
   const ConsentDecisionsCompanion({
@@ -970,6 +1018,7 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
     this.decidedAtUtc = const Value.absent(),
     this.decidedTimeZone = const Value.absent(),
     this.decidedUtcOffsetMinutes = const Value.absent(),
+    this.deleteCollectedData = const Value.absent(),
     this.syncedAtUtc = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -983,6 +1032,7 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
     required DateTime decidedAtUtc,
     required String decidedTimeZone,
     required int decidedUtcOffsetMinutes,
+    this.deleteCollectedData = const Value.absent(),
     this.syncedAtUtc = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1003,6 +1053,7 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
     Expression<DateTime>? decidedAtUtc,
     Expression<String>? decidedTimeZone,
     Expression<int>? decidedUtcOffsetMinutes,
+    Expression<bool>? deleteCollectedData,
     Expression<DateTime>? syncedAtUtc,
     Expression<int>? rowid,
   }) {
@@ -1017,6 +1068,8 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
       if (decidedTimeZone != null) 'decided_time_zone': decidedTimeZone,
       if (decidedUtcOffsetMinutes != null)
         'decided_utc_offset_minutes': decidedUtcOffsetMinutes,
+      if (deleteCollectedData != null)
+        'delete_collected_data': deleteCollectedData,
       if (syncedAtUtc != null) 'synced_at_utc': syncedAtUtc,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1032,6 +1085,7 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
     Value<DateTime>? decidedAtUtc,
     Value<String>? decidedTimeZone,
     Value<int>? decidedUtcOffsetMinutes,
+    Value<bool>? deleteCollectedData,
     Value<DateTime?>? syncedAtUtc,
     Value<int>? rowid,
   }) {
@@ -1046,6 +1100,7 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
       decidedTimeZone: decidedTimeZone ?? this.decidedTimeZone,
       decidedUtcOffsetMinutes:
           decidedUtcOffsetMinutes ?? this.decidedUtcOffsetMinutes,
+      deleteCollectedData: deleteCollectedData ?? this.deleteCollectedData,
       syncedAtUtc: syncedAtUtc ?? this.syncedAtUtc,
       rowid: rowid ?? this.rowid,
     );
@@ -1085,6 +1140,9 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
         decidedUtcOffsetMinutes.value,
       );
     }
+    if (deleteCollectedData.present) {
+      map['delete_collected_data'] = Variable<bool>(deleteCollectedData.value);
+    }
     if (syncedAtUtc.present) {
       map['synced_at_utc'] = Variable<DateTime>(syncedAtUtc.value);
     }
@@ -1106,6 +1164,7 @@ class ConsentDecisionsCompanion extends UpdateCompanion<ConsentDecisionRow> {
           ..write('decidedAtUtc: $decidedAtUtc, ')
           ..write('decidedTimeZone: $decidedTimeZone, ')
           ..write('decidedUtcOffsetMinutes: $decidedUtcOffsetMinutes, ')
+          ..write('deleteCollectedData: $deleteCollectedData, ')
           ..write('syncedAtUtc: $syncedAtUtc, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3002,10 +3061,12 @@ class LifeEventRow extends DataClass implements Insertable<LifeEventRow> {
   /// UUID generated when the event is logged; also the outbox operation ID.
   final String id;
 
-  /// `meal`, `caffeine`, `exercise`, `rest` or `focus`. Never changes.
+  /// `meal`, `caffeine`, `exercise`, `rest`, `focus` or `sleep`. Never
+  /// changes.
   final String type;
 
-  /// Meal size, drink, exercise intensity or kind of rest; `null` for focus.
+  /// Meal size, drink, exercise intensity or kind of rest; `null` for focus
+  /// and sleep.
   final String? choice;
 
   /// Caffeine only; `null` when left out.
@@ -3016,7 +3077,7 @@ class LifeEventRow extends DataClass implements Insertable<LifeEventRow> {
   final String startTimeZone;
   final int startUtcOffsetMinutes;
 
-  /// End of exercise, rest and a stopped focus session.
+  /// End of exercise, rest, sleep and a stopped focus session.
   final DateTime? endAtUtc;
   final String? endTimeZone;
   final int? endUtcOffsetMinutes;
@@ -3490,6 +3551,2214 @@ class LifeEventsCompanion extends UpdateCompanion<LifeEventRow> {
   }
 }
 
+class $HealthRecordsTable extends HealthRecords
+    with TableInfo<$HealthRecordsTable, HealthRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HealthRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceKeyMeta = const VerificationMeta(
+    'sourceKey',
+  );
+  @override
+  late final GeneratedColumn<String> sourceKey = GeneratedColumn<String>(
+    'source_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceRecordIdMeta = const VerificationMeta(
+    'sourceRecordId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceRecordId = GeneratedColumn<String>(
+    'source_record_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceUpdatedAtUtcMeta =
+      const VerificationMeta('sourceUpdatedAtUtc');
+  @override
+  late final GeneratedColumn<DateTime> sourceUpdatedAtUtc =
+      GeneratedColumn<DateTime>(
+        'source_updated_at_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _startAtUtcMeta = const VerificationMeta(
+    'startAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startAtUtc = GeneratedColumn<DateTime>(
+    'start_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startTimeZoneMeta = const VerificationMeta(
+    'startTimeZone',
+  );
+  @override
+  late final GeneratedColumn<String> startTimeZone = GeneratedColumn<String>(
+    'start_time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startUtcOffsetMinutesMeta =
+      const VerificationMeta('startUtcOffsetMinutes');
+  @override
+  late final GeneratedColumn<int> startUtcOffsetMinutes = GeneratedColumn<int>(
+    'start_utc_offset_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endAtUtcMeta = const VerificationMeta(
+    'endAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endAtUtc = GeneratedColumn<DateTime>(
+    'end_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endTimeZoneMeta = const VerificationMeta(
+    'endTimeZone',
+  );
+  @override
+  late final GeneratedColumn<String> endTimeZone = GeneratedColumn<String>(
+    'end_time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endUtcOffsetMinutesMeta =
+      const VerificationMeta('endUtcOffsetMinutes');
+  @override
+  late final GeneratedColumn<int> endUtcOffsetMinutes = GeneratedColumn<int>(
+    'end_utc_offset_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepCountMeta = const VerificationMeta(
+    'stepCount',
+  );
+  @override
+  late final GeneratedColumn<int> stepCount = GeneratedColumn<int>(
+    'step_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _minBpmMeta = const VerificationMeta('minBpm');
+  @override
+  late final GeneratedColumn<double> minBpm = GeneratedColumn<double>(
+    'min_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _avgBpmMeta = const VerificationMeta('avgBpm');
+  @override
+  late final GeneratedColumn<double> avgBpm = GeneratedColumn<double>(
+    'avg_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxBpmMeta = const VerificationMeta('maxBpm');
+  @override
+  late final GeneratedColumn<double> maxBpm = GeneratedColumn<double>(
+    'max_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sampleCountMeta = const VerificationMeta(
+    'sampleCount',
+  );
+  @override
+  late final GeneratedColumn<int> sampleCount = GeneratedColumn<int>(
+    'sample_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bpmMeta = const VerificationMeta('bpm');
+  @override
+  late final GeneratedColumn<double> bpm = GeneratedColumn<double>(
+    'bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  dataOrigins = GeneratedColumn<String>(
+    'data_origins',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<String>>($HealthRecordsTable.$converterdataOrigins);
+  static const VerificationMeta _deepMinutesMeta = const VerificationMeta(
+    'deepMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> deepMinutes = GeneratedColumn<int>(
+    'deep_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lightMinutesMeta = const VerificationMeta(
+    'lightMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> lightMinutes = GeneratedColumn<int>(
+    'light_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remMinutesMeta = const VerificationMeta(
+    'remMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> remMinutes = GeneratedColumn<int>(
+    'rem_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _awakeMinutesMeta = const VerificationMeta(
+    'awakeMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> awakeMinutes = GeneratedColumn<int>(
+    'awake_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stagesMissingReasonMeta =
+      const VerificationMeta('stagesMissingReason');
+  @override
+  late final GeneratedColumn<String> stagesMissingReason =
+      GeneratedColumn<String>(
+        'stages_missing_reason',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _activityTypeMeta = const VerificationMeta(
+    'activityType',
+  );
+  @override
+  late final GeneratedColumn<String> activityType = GeneratedColumn<String>(
+    'activity_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedVersionMeta = const VerificationMeta(
+    'syncedVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncedVersion = GeneratedColumn<int>(
+    'synced_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rejectedVersionMeta = const VerificationMeta(
+    'rejectedVersion',
+  );
+  @override
+  late final GeneratedColumn<int> rejectedVersion = GeneratedColumn<int>(
+    'rejected_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rejectedCodeMeta = const VerificationMeta(
+    'rejectedCode',
+  );
+  @override
+  late final GeneratedColumn<String> rejectedCode = GeneratedColumn<String>(
+    'rejected_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    key,
+    kind,
+    sourceKey,
+    sourceRecordId,
+    sourceUpdatedAtUtc,
+    deleted,
+    startAtUtc,
+    startTimeZone,
+    startUtcOffsetMinutes,
+    endAtUtc,
+    endTimeZone,
+    endUtcOffsetMinutes,
+    stepCount,
+    minBpm,
+    avgBpm,
+    maxBpm,
+    sampleCount,
+    bpm,
+    dataOrigins,
+    deepMinutes,
+    lightMinutes,
+    remMinutes,
+    awakeMinutes,
+    stagesMissingReason,
+    activityType,
+    version,
+    syncedVersion,
+    rejectedVersion,
+    rejectedCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'health_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HealthRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('source_key')) {
+      context.handle(
+        _sourceKeyMeta,
+        sourceKey.isAcceptableOrUnknown(data['source_key']!, _sourceKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceKeyMeta);
+    }
+    if (data.containsKey('source_record_id')) {
+      context.handle(
+        _sourceRecordIdMeta,
+        sourceRecordId.isAcceptableOrUnknown(
+          data['source_record_id']!,
+          _sourceRecordIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_updated_at_utc')) {
+      context.handle(
+        _sourceUpdatedAtUtcMeta,
+        sourceUpdatedAtUtc.isAcceptableOrUnknown(
+          data['source_updated_at_utc']!,
+          _sourceUpdatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceUpdatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('start_at_utc')) {
+      context.handle(
+        _startAtUtcMeta,
+        startAtUtc.isAcceptableOrUnknown(
+          data['start_at_utc']!,
+          _startAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startAtUtcMeta);
+    }
+    if (data.containsKey('start_time_zone')) {
+      context.handle(
+        _startTimeZoneMeta,
+        startTimeZone.isAcceptableOrUnknown(
+          data['start_time_zone']!,
+          _startTimeZoneMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startTimeZoneMeta);
+    }
+    if (data.containsKey('start_utc_offset_minutes')) {
+      context.handle(
+        _startUtcOffsetMinutesMeta,
+        startUtcOffsetMinutes.isAcceptableOrUnknown(
+          data['start_utc_offset_minutes']!,
+          _startUtcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startUtcOffsetMinutesMeta);
+    }
+    if (data.containsKey('end_at_utc')) {
+      context.handle(
+        _endAtUtcMeta,
+        endAtUtc.isAcceptableOrUnknown(data['end_at_utc']!, _endAtUtcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endAtUtcMeta);
+    }
+    if (data.containsKey('end_time_zone')) {
+      context.handle(
+        _endTimeZoneMeta,
+        endTimeZone.isAcceptableOrUnknown(
+          data['end_time_zone']!,
+          _endTimeZoneMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_endTimeZoneMeta);
+    }
+    if (data.containsKey('end_utc_offset_minutes')) {
+      context.handle(
+        _endUtcOffsetMinutesMeta,
+        endUtcOffsetMinutes.isAcceptableOrUnknown(
+          data['end_utc_offset_minutes']!,
+          _endUtcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_endUtcOffsetMinutesMeta);
+    }
+    if (data.containsKey('step_count')) {
+      context.handle(
+        _stepCountMeta,
+        stepCount.isAcceptableOrUnknown(data['step_count']!, _stepCountMeta),
+      );
+    }
+    if (data.containsKey('min_bpm')) {
+      context.handle(
+        _minBpmMeta,
+        minBpm.isAcceptableOrUnknown(data['min_bpm']!, _minBpmMeta),
+      );
+    }
+    if (data.containsKey('avg_bpm')) {
+      context.handle(
+        _avgBpmMeta,
+        avgBpm.isAcceptableOrUnknown(data['avg_bpm']!, _avgBpmMeta),
+      );
+    }
+    if (data.containsKey('max_bpm')) {
+      context.handle(
+        _maxBpmMeta,
+        maxBpm.isAcceptableOrUnknown(data['max_bpm']!, _maxBpmMeta),
+      );
+    }
+    if (data.containsKey('sample_count')) {
+      context.handle(
+        _sampleCountMeta,
+        sampleCount.isAcceptableOrUnknown(
+          data['sample_count']!,
+          _sampleCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bpm')) {
+      context.handle(
+        _bpmMeta,
+        bpm.isAcceptableOrUnknown(data['bpm']!, _bpmMeta),
+      );
+    }
+    if (data.containsKey('deep_minutes')) {
+      context.handle(
+        _deepMinutesMeta,
+        deepMinutes.isAcceptableOrUnknown(
+          data['deep_minutes']!,
+          _deepMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('light_minutes')) {
+      context.handle(
+        _lightMinutesMeta,
+        lightMinutes.isAcceptableOrUnknown(
+          data['light_minutes']!,
+          _lightMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rem_minutes')) {
+      context.handle(
+        _remMinutesMeta,
+        remMinutes.isAcceptableOrUnknown(data['rem_minutes']!, _remMinutesMeta),
+      );
+    }
+    if (data.containsKey('awake_minutes')) {
+      context.handle(
+        _awakeMinutesMeta,
+        awakeMinutes.isAcceptableOrUnknown(
+          data['awake_minutes']!,
+          _awakeMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stages_missing_reason')) {
+      context.handle(
+        _stagesMissingReasonMeta,
+        stagesMissingReason.isAcceptableOrUnknown(
+          data['stages_missing_reason']!,
+          _stagesMissingReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('activity_type')) {
+      context.handle(
+        _activityTypeMeta,
+        activityType.isAcceptableOrUnknown(
+          data['activity_type']!,
+          _activityTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('synced_version')) {
+      context.handle(
+        _syncedVersionMeta,
+        syncedVersion.isAcceptableOrUnknown(
+          data['synced_version']!,
+          _syncedVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rejected_version')) {
+      context.handle(
+        _rejectedVersionMeta,
+        rejectedVersion.isAcceptableOrUnknown(
+          data['rejected_version']!,
+          _rejectedVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rejected_code')) {
+      context.handle(
+        _rejectedCodeMeta,
+        rejectedCode.isAcceptableOrUnknown(
+          data['rejected_code']!,
+          _rejectedCodeMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  HealthRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HealthRecordRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      sourceKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_key'],
+      )!,
+      sourceRecordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_record_id'],
+      ),
+      sourceUpdatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}source_updated_at_utc'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      startAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_at_utc'],
+      )!,
+      startTimeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_time_zone'],
+      )!,
+      startUtcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_utc_offset_minutes'],
+      )!,
+      endAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_at_utc'],
+      )!,
+      endTimeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_time_zone'],
+      )!,
+      endUtcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_utc_offset_minutes'],
+      )!,
+      stepCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step_count'],
+      ),
+      minBpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}min_bpm'],
+      ),
+      avgBpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}avg_bpm'],
+      ),
+      maxBpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}max_bpm'],
+      ),
+      sampleCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sample_count'],
+      ),
+      bpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}bpm'],
+      ),
+      dataOrigins: $HealthRecordsTable.$converterdataOrigins.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}data_origins'],
+        )!,
+      ),
+      deepMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deep_minutes'],
+      ),
+      lightMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}light_minutes'],
+      ),
+      remMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rem_minutes'],
+      ),
+      awakeMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}awake_minutes'],
+      ),
+      stagesMissingReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stages_missing_reason'],
+      ),
+      activityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}activity_type'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncedVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_version'],
+      ),
+      rejectedVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rejected_version'],
+      ),
+      rejectedCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rejected_code'],
+      ),
+    );
+  }
+
+  @override
+  $HealthRecordsTable createAlias(String alias) {
+    return $HealthRecordsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $converterdataOrigins =
+      const StringListConverter();
+}
+
+class HealthRecordRow extends DataClass implements Insertable<HealthRecordRow> {
+  /// The upload's idempotency key: `hc:<kind>:<bucket start>` for buckets,
+  /// `hc:<kind>:<record ID>` for records.
+  final String key;
+
+  /// `steps`, `heart_rate`, `resting_heart_rate`, `sleep_session` or
+  /// `exercise_session`.
+  final String kind;
+
+  /// `health_connect:aggregate` for buckets, otherwise
+  /// `health_connect:<package of the app that wrote it>`.
+  final String sourceKey;
+
+  /// Health Connect record ID; `null` for buckets. Never shown or logged.
+  final String? sourceRecordId;
+
+  /// When the source last changed the record, or when a bucket was
+  /// aggregated; orders versions on the server.
+  final DateTime sourceUpdatedAtUtc;
+
+  /// Deleted in Health Connect; kept until the server has the deletion.
+  final bool deleted;
+
+  /// Start of the bucket or session, or the time of a resting heart rate.
+  final DateTime startAtUtc;
+  final String startTimeZone;
+  final int startUtcOffsetMinutes;
+
+  /// End of the bucket or session; equal to the start for resting heart
+  /// rate.
+  final DateTime endAtUtc;
+  final String endTimeZone;
+  final int endUtcOffsetMinutes;
+
+  /// Steps in the hour (0 is a measured value).
+  final int? stepCount;
+
+  /// Heart rate in the 5 minutes, pooled over every app.
+  final double? minBpm;
+  final double? avgBpm;
+  final double? maxBpm;
+  final int? sampleCount;
+
+  /// Resting heart rate.
+  final double? bpm;
+
+  /// Packages that contributed to a bucket, as a JSON array.
+  final List<String> dataOrigins;
+
+  /// Sleep stages in whole minutes; `null` when the stage was not recorded.
+  final int? deepMinutes;
+  final int? lightMinutes;
+  final int? remMinutes;
+  final int? awakeMinutes;
+
+  /// Set when a sleep session has no detailed stages (`source_unavailable`).
+  final String? stagesMissingReason;
+
+  /// Exercise type mapped to FlowWave's activity types.
+  final String? activityType;
+
+  /// 1 when imported, plus one for each change.
+  final int version;
+
+  /// The highest version the server confirmed; `null` until the first.
+  final int? syncedVersion;
+
+  /// The version the server refused for good and its stable error code;
+  /// not uploaded again until the record changes.
+  final int? rejectedVersion;
+  final String? rejectedCode;
+  const HealthRecordRow({
+    required this.key,
+    required this.kind,
+    required this.sourceKey,
+    this.sourceRecordId,
+    required this.sourceUpdatedAtUtc,
+    required this.deleted,
+    required this.startAtUtc,
+    required this.startTimeZone,
+    required this.startUtcOffsetMinutes,
+    required this.endAtUtc,
+    required this.endTimeZone,
+    required this.endUtcOffsetMinutes,
+    this.stepCount,
+    this.minBpm,
+    this.avgBpm,
+    this.maxBpm,
+    this.sampleCount,
+    this.bpm,
+    required this.dataOrigins,
+    this.deepMinutes,
+    this.lightMinutes,
+    this.remMinutes,
+    this.awakeMinutes,
+    this.stagesMissingReason,
+    this.activityType,
+    required this.version,
+    this.syncedVersion,
+    this.rejectedVersion,
+    this.rejectedCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['kind'] = Variable<String>(kind);
+    map['source_key'] = Variable<String>(sourceKey);
+    if (!nullToAbsent || sourceRecordId != null) {
+      map['source_record_id'] = Variable<String>(sourceRecordId);
+    }
+    map['source_updated_at_utc'] = Variable<DateTime>(sourceUpdatedAtUtc);
+    map['deleted'] = Variable<bool>(deleted);
+    map['start_at_utc'] = Variable<DateTime>(startAtUtc);
+    map['start_time_zone'] = Variable<String>(startTimeZone);
+    map['start_utc_offset_minutes'] = Variable<int>(startUtcOffsetMinutes);
+    map['end_at_utc'] = Variable<DateTime>(endAtUtc);
+    map['end_time_zone'] = Variable<String>(endTimeZone);
+    map['end_utc_offset_minutes'] = Variable<int>(endUtcOffsetMinutes);
+    if (!nullToAbsent || stepCount != null) {
+      map['step_count'] = Variable<int>(stepCount);
+    }
+    if (!nullToAbsent || minBpm != null) {
+      map['min_bpm'] = Variable<double>(minBpm);
+    }
+    if (!nullToAbsent || avgBpm != null) {
+      map['avg_bpm'] = Variable<double>(avgBpm);
+    }
+    if (!nullToAbsent || maxBpm != null) {
+      map['max_bpm'] = Variable<double>(maxBpm);
+    }
+    if (!nullToAbsent || sampleCount != null) {
+      map['sample_count'] = Variable<int>(sampleCount);
+    }
+    if (!nullToAbsent || bpm != null) {
+      map['bpm'] = Variable<double>(bpm);
+    }
+    {
+      map['data_origins'] = Variable<String>(
+        $HealthRecordsTable.$converterdataOrigins.toSql(dataOrigins),
+      );
+    }
+    if (!nullToAbsent || deepMinutes != null) {
+      map['deep_minutes'] = Variable<int>(deepMinutes);
+    }
+    if (!nullToAbsent || lightMinutes != null) {
+      map['light_minutes'] = Variable<int>(lightMinutes);
+    }
+    if (!nullToAbsent || remMinutes != null) {
+      map['rem_minutes'] = Variable<int>(remMinutes);
+    }
+    if (!nullToAbsent || awakeMinutes != null) {
+      map['awake_minutes'] = Variable<int>(awakeMinutes);
+    }
+    if (!nullToAbsent || stagesMissingReason != null) {
+      map['stages_missing_reason'] = Variable<String>(stagesMissingReason);
+    }
+    if (!nullToAbsent || activityType != null) {
+      map['activity_type'] = Variable<String>(activityType);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || syncedVersion != null) {
+      map['synced_version'] = Variable<int>(syncedVersion);
+    }
+    if (!nullToAbsent || rejectedVersion != null) {
+      map['rejected_version'] = Variable<int>(rejectedVersion);
+    }
+    if (!nullToAbsent || rejectedCode != null) {
+      map['rejected_code'] = Variable<String>(rejectedCode);
+    }
+    return map;
+  }
+
+  HealthRecordsCompanion toCompanion(bool nullToAbsent) {
+    return HealthRecordsCompanion(
+      key: Value(key),
+      kind: Value(kind),
+      sourceKey: Value(sourceKey),
+      sourceRecordId: sourceRecordId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceRecordId),
+      sourceUpdatedAtUtc: Value(sourceUpdatedAtUtc),
+      deleted: Value(deleted),
+      startAtUtc: Value(startAtUtc),
+      startTimeZone: Value(startTimeZone),
+      startUtcOffsetMinutes: Value(startUtcOffsetMinutes),
+      endAtUtc: Value(endAtUtc),
+      endTimeZone: Value(endTimeZone),
+      endUtcOffsetMinutes: Value(endUtcOffsetMinutes),
+      stepCount: stepCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stepCount),
+      minBpm: minBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minBpm),
+      avgBpm: avgBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avgBpm),
+      maxBpm: maxBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxBpm),
+      sampleCount: sampleCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sampleCount),
+      bpm: bpm == null && nullToAbsent ? const Value.absent() : Value(bpm),
+      dataOrigins: Value(dataOrigins),
+      deepMinutes: deepMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deepMinutes),
+      lightMinutes: lightMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lightMinutes),
+      remMinutes: remMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remMinutes),
+      awakeMinutes: awakeMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(awakeMinutes),
+      stagesMissingReason: stagesMissingReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stagesMissingReason),
+      activityType: activityType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activityType),
+      version: Value(version),
+      syncedVersion: syncedVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedVersion),
+      rejectedVersion: rejectedVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectedVersion),
+      rejectedCode: rejectedCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectedCode),
+    );
+  }
+
+  factory HealthRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HealthRecordRow(
+      key: serializer.fromJson<String>(json['key']),
+      kind: serializer.fromJson<String>(json['kind']),
+      sourceKey: serializer.fromJson<String>(json['sourceKey']),
+      sourceRecordId: serializer.fromJson<String?>(json['sourceRecordId']),
+      sourceUpdatedAtUtc: serializer.fromJson<DateTime>(
+        json['sourceUpdatedAtUtc'],
+      ),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      startAtUtc: serializer.fromJson<DateTime>(json['startAtUtc']),
+      startTimeZone: serializer.fromJson<String>(json['startTimeZone']),
+      startUtcOffsetMinutes: serializer.fromJson<int>(
+        json['startUtcOffsetMinutes'],
+      ),
+      endAtUtc: serializer.fromJson<DateTime>(json['endAtUtc']),
+      endTimeZone: serializer.fromJson<String>(json['endTimeZone']),
+      endUtcOffsetMinutes: serializer.fromJson<int>(
+        json['endUtcOffsetMinutes'],
+      ),
+      stepCount: serializer.fromJson<int?>(json['stepCount']),
+      minBpm: serializer.fromJson<double?>(json['minBpm']),
+      avgBpm: serializer.fromJson<double?>(json['avgBpm']),
+      maxBpm: serializer.fromJson<double?>(json['maxBpm']),
+      sampleCount: serializer.fromJson<int?>(json['sampleCount']),
+      bpm: serializer.fromJson<double?>(json['bpm']),
+      dataOrigins: serializer.fromJson<List<String>>(json['dataOrigins']),
+      deepMinutes: serializer.fromJson<int?>(json['deepMinutes']),
+      lightMinutes: serializer.fromJson<int?>(json['lightMinutes']),
+      remMinutes: serializer.fromJson<int?>(json['remMinutes']),
+      awakeMinutes: serializer.fromJson<int?>(json['awakeMinutes']),
+      stagesMissingReason: serializer.fromJson<String?>(
+        json['stagesMissingReason'],
+      ),
+      activityType: serializer.fromJson<String?>(json['activityType']),
+      version: serializer.fromJson<int>(json['version']),
+      syncedVersion: serializer.fromJson<int?>(json['syncedVersion']),
+      rejectedVersion: serializer.fromJson<int?>(json['rejectedVersion']),
+      rejectedCode: serializer.fromJson<String?>(json['rejectedCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'kind': serializer.toJson<String>(kind),
+      'sourceKey': serializer.toJson<String>(sourceKey),
+      'sourceRecordId': serializer.toJson<String?>(sourceRecordId),
+      'sourceUpdatedAtUtc': serializer.toJson<DateTime>(sourceUpdatedAtUtc),
+      'deleted': serializer.toJson<bool>(deleted),
+      'startAtUtc': serializer.toJson<DateTime>(startAtUtc),
+      'startTimeZone': serializer.toJson<String>(startTimeZone),
+      'startUtcOffsetMinutes': serializer.toJson<int>(startUtcOffsetMinutes),
+      'endAtUtc': serializer.toJson<DateTime>(endAtUtc),
+      'endTimeZone': serializer.toJson<String>(endTimeZone),
+      'endUtcOffsetMinutes': serializer.toJson<int>(endUtcOffsetMinutes),
+      'stepCount': serializer.toJson<int?>(stepCount),
+      'minBpm': serializer.toJson<double?>(minBpm),
+      'avgBpm': serializer.toJson<double?>(avgBpm),
+      'maxBpm': serializer.toJson<double?>(maxBpm),
+      'sampleCount': serializer.toJson<int?>(sampleCount),
+      'bpm': serializer.toJson<double?>(bpm),
+      'dataOrigins': serializer.toJson<List<String>>(dataOrigins),
+      'deepMinutes': serializer.toJson<int?>(deepMinutes),
+      'lightMinutes': serializer.toJson<int?>(lightMinutes),
+      'remMinutes': serializer.toJson<int?>(remMinutes),
+      'awakeMinutes': serializer.toJson<int?>(awakeMinutes),
+      'stagesMissingReason': serializer.toJson<String?>(stagesMissingReason),
+      'activityType': serializer.toJson<String?>(activityType),
+      'version': serializer.toJson<int>(version),
+      'syncedVersion': serializer.toJson<int?>(syncedVersion),
+      'rejectedVersion': serializer.toJson<int?>(rejectedVersion),
+      'rejectedCode': serializer.toJson<String?>(rejectedCode),
+    };
+  }
+
+  HealthRecordRow copyWith({
+    String? key,
+    String? kind,
+    String? sourceKey,
+    Value<String?> sourceRecordId = const Value.absent(),
+    DateTime? sourceUpdatedAtUtc,
+    bool? deleted,
+    DateTime? startAtUtc,
+    String? startTimeZone,
+    int? startUtcOffsetMinutes,
+    DateTime? endAtUtc,
+    String? endTimeZone,
+    int? endUtcOffsetMinutes,
+    Value<int?> stepCount = const Value.absent(),
+    Value<double?> minBpm = const Value.absent(),
+    Value<double?> avgBpm = const Value.absent(),
+    Value<double?> maxBpm = const Value.absent(),
+    Value<int?> sampleCount = const Value.absent(),
+    Value<double?> bpm = const Value.absent(),
+    List<String>? dataOrigins,
+    Value<int?> deepMinutes = const Value.absent(),
+    Value<int?> lightMinutes = const Value.absent(),
+    Value<int?> remMinutes = const Value.absent(),
+    Value<int?> awakeMinutes = const Value.absent(),
+    Value<String?> stagesMissingReason = const Value.absent(),
+    Value<String?> activityType = const Value.absent(),
+    int? version,
+    Value<int?> syncedVersion = const Value.absent(),
+    Value<int?> rejectedVersion = const Value.absent(),
+    Value<String?> rejectedCode = const Value.absent(),
+  }) => HealthRecordRow(
+    key: key ?? this.key,
+    kind: kind ?? this.kind,
+    sourceKey: sourceKey ?? this.sourceKey,
+    sourceRecordId: sourceRecordId.present
+        ? sourceRecordId.value
+        : this.sourceRecordId,
+    sourceUpdatedAtUtc: sourceUpdatedAtUtc ?? this.sourceUpdatedAtUtc,
+    deleted: deleted ?? this.deleted,
+    startAtUtc: startAtUtc ?? this.startAtUtc,
+    startTimeZone: startTimeZone ?? this.startTimeZone,
+    startUtcOffsetMinutes: startUtcOffsetMinutes ?? this.startUtcOffsetMinutes,
+    endAtUtc: endAtUtc ?? this.endAtUtc,
+    endTimeZone: endTimeZone ?? this.endTimeZone,
+    endUtcOffsetMinutes: endUtcOffsetMinutes ?? this.endUtcOffsetMinutes,
+    stepCount: stepCount.present ? stepCount.value : this.stepCount,
+    minBpm: minBpm.present ? minBpm.value : this.minBpm,
+    avgBpm: avgBpm.present ? avgBpm.value : this.avgBpm,
+    maxBpm: maxBpm.present ? maxBpm.value : this.maxBpm,
+    sampleCount: sampleCount.present ? sampleCount.value : this.sampleCount,
+    bpm: bpm.present ? bpm.value : this.bpm,
+    dataOrigins: dataOrigins ?? this.dataOrigins,
+    deepMinutes: deepMinutes.present ? deepMinutes.value : this.deepMinutes,
+    lightMinutes: lightMinutes.present ? lightMinutes.value : this.lightMinutes,
+    remMinutes: remMinutes.present ? remMinutes.value : this.remMinutes,
+    awakeMinutes: awakeMinutes.present ? awakeMinutes.value : this.awakeMinutes,
+    stagesMissingReason: stagesMissingReason.present
+        ? stagesMissingReason.value
+        : this.stagesMissingReason,
+    activityType: activityType.present ? activityType.value : this.activityType,
+    version: version ?? this.version,
+    syncedVersion: syncedVersion.present
+        ? syncedVersion.value
+        : this.syncedVersion,
+    rejectedVersion: rejectedVersion.present
+        ? rejectedVersion.value
+        : this.rejectedVersion,
+    rejectedCode: rejectedCode.present ? rejectedCode.value : this.rejectedCode,
+  );
+  HealthRecordRow copyWithCompanion(HealthRecordsCompanion data) {
+    return HealthRecordRow(
+      key: data.key.present ? data.key.value : this.key,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      sourceKey: data.sourceKey.present ? data.sourceKey.value : this.sourceKey,
+      sourceRecordId: data.sourceRecordId.present
+          ? data.sourceRecordId.value
+          : this.sourceRecordId,
+      sourceUpdatedAtUtc: data.sourceUpdatedAtUtc.present
+          ? data.sourceUpdatedAtUtc.value
+          : this.sourceUpdatedAtUtc,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      startAtUtc: data.startAtUtc.present
+          ? data.startAtUtc.value
+          : this.startAtUtc,
+      startTimeZone: data.startTimeZone.present
+          ? data.startTimeZone.value
+          : this.startTimeZone,
+      startUtcOffsetMinutes: data.startUtcOffsetMinutes.present
+          ? data.startUtcOffsetMinutes.value
+          : this.startUtcOffsetMinutes,
+      endAtUtc: data.endAtUtc.present ? data.endAtUtc.value : this.endAtUtc,
+      endTimeZone: data.endTimeZone.present
+          ? data.endTimeZone.value
+          : this.endTimeZone,
+      endUtcOffsetMinutes: data.endUtcOffsetMinutes.present
+          ? data.endUtcOffsetMinutes.value
+          : this.endUtcOffsetMinutes,
+      stepCount: data.stepCount.present ? data.stepCount.value : this.stepCount,
+      minBpm: data.minBpm.present ? data.minBpm.value : this.minBpm,
+      avgBpm: data.avgBpm.present ? data.avgBpm.value : this.avgBpm,
+      maxBpm: data.maxBpm.present ? data.maxBpm.value : this.maxBpm,
+      sampleCount: data.sampleCount.present
+          ? data.sampleCount.value
+          : this.sampleCount,
+      bpm: data.bpm.present ? data.bpm.value : this.bpm,
+      dataOrigins: data.dataOrigins.present
+          ? data.dataOrigins.value
+          : this.dataOrigins,
+      deepMinutes: data.deepMinutes.present
+          ? data.deepMinutes.value
+          : this.deepMinutes,
+      lightMinutes: data.lightMinutes.present
+          ? data.lightMinutes.value
+          : this.lightMinutes,
+      remMinutes: data.remMinutes.present
+          ? data.remMinutes.value
+          : this.remMinutes,
+      awakeMinutes: data.awakeMinutes.present
+          ? data.awakeMinutes.value
+          : this.awakeMinutes,
+      stagesMissingReason: data.stagesMissingReason.present
+          ? data.stagesMissingReason.value
+          : this.stagesMissingReason,
+      activityType: data.activityType.present
+          ? data.activityType.value
+          : this.activityType,
+      version: data.version.present ? data.version.value : this.version,
+      syncedVersion: data.syncedVersion.present
+          ? data.syncedVersion.value
+          : this.syncedVersion,
+      rejectedVersion: data.rejectedVersion.present
+          ? data.rejectedVersion.value
+          : this.rejectedVersion,
+      rejectedCode: data.rejectedCode.present
+          ? data.rejectedCode.value
+          : this.rejectedCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthRecordRow(')
+          ..write('key: $key, ')
+          ..write('kind: $kind, ')
+          ..write('sourceKey: $sourceKey, ')
+          ..write('sourceRecordId: $sourceRecordId, ')
+          ..write('sourceUpdatedAtUtc: $sourceUpdatedAtUtc, ')
+          ..write('deleted: $deleted, ')
+          ..write('startAtUtc: $startAtUtc, ')
+          ..write('startTimeZone: $startTimeZone, ')
+          ..write('startUtcOffsetMinutes: $startUtcOffsetMinutes, ')
+          ..write('endAtUtc: $endAtUtc, ')
+          ..write('endTimeZone: $endTimeZone, ')
+          ..write('endUtcOffsetMinutes: $endUtcOffsetMinutes, ')
+          ..write('stepCount: $stepCount, ')
+          ..write('minBpm: $minBpm, ')
+          ..write('avgBpm: $avgBpm, ')
+          ..write('maxBpm: $maxBpm, ')
+          ..write('sampleCount: $sampleCount, ')
+          ..write('bpm: $bpm, ')
+          ..write('dataOrigins: $dataOrigins, ')
+          ..write('deepMinutes: $deepMinutes, ')
+          ..write('lightMinutes: $lightMinutes, ')
+          ..write('remMinutes: $remMinutes, ')
+          ..write('awakeMinutes: $awakeMinutes, ')
+          ..write('stagesMissingReason: $stagesMissingReason, ')
+          ..write('activityType: $activityType, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion, ')
+          ..write('rejectedVersion: $rejectedVersion, ')
+          ..write('rejectedCode: $rejectedCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    key,
+    kind,
+    sourceKey,
+    sourceRecordId,
+    sourceUpdatedAtUtc,
+    deleted,
+    startAtUtc,
+    startTimeZone,
+    startUtcOffsetMinutes,
+    endAtUtc,
+    endTimeZone,
+    endUtcOffsetMinutes,
+    stepCount,
+    minBpm,
+    avgBpm,
+    maxBpm,
+    sampleCount,
+    bpm,
+    dataOrigins,
+    deepMinutes,
+    lightMinutes,
+    remMinutes,
+    awakeMinutes,
+    stagesMissingReason,
+    activityType,
+    version,
+    syncedVersion,
+    rejectedVersion,
+    rejectedCode,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HealthRecordRow &&
+          other.key == this.key &&
+          other.kind == this.kind &&
+          other.sourceKey == this.sourceKey &&
+          other.sourceRecordId == this.sourceRecordId &&
+          other.sourceUpdatedAtUtc == this.sourceUpdatedAtUtc &&
+          other.deleted == this.deleted &&
+          other.startAtUtc == this.startAtUtc &&
+          other.startTimeZone == this.startTimeZone &&
+          other.startUtcOffsetMinutes == this.startUtcOffsetMinutes &&
+          other.endAtUtc == this.endAtUtc &&
+          other.endTimeZone == this.endTimeZone &&
+          other.endUtcOffsetMinutes == this.endUtcOffsetMinutes &&
+          other.stepCount == this.stepCount &&
+          other.minBpm == this.minBpm &&
+          other.avgBpm == this.avgBpm &&
+          other.maxBpm == this.maxBpm &&
+          other.sampleCount == this.sampleCount &&
+          other.bpm == this.bpm &&
+          other.dataOrigins == this.dataOrigins &&
+          other.deepMinutes == this.deepMinutes &&
+          other.lightMinutes == this.lightMinutes &&
+          other.remMinutes == this.remMinutes &&
+          other.awakeMinutes == this.awakeMinutes &&
+          other.stagesMissingReason == this.stagesMissingReason &&
+          other.activityType == this.activityType &&
+          other.version == this.version &&
+          other.syncedVersion == this.syncedVersion &&
+          other.rejectedVersion == this.rejectedVersion &&
+          other.rejectedCode == this.rejectedCode);
+}
+
+class HealthRecordsCompanion extends UpdateCompanion<HealthRecordRow> {
+  final Value<String> key;
+  final Value<String> kind;
+  final Value<String> sourceKey;
+  final Value<String?> sourceRecordId;
+  final Value<DateTime> sourceUpdatedAtUtc;
+  final Value<bool> deleted;
+  final Value<DateTime> startAtUtc;
+  final Value<String> startTimeZone;
+  final Value<int> startUtcOffsetMinutes;
+  final Value<DateTime> endAtUtc;
+  final Value<String> endTimeZone;
+  final Value<int> endUtcOffsetMinutes;
+  final Value<int?> stepCount;
+  final Value<double?> minBpm;
+  final Value<double?> avgBpm;
+  final Value<double?> maxBpm;
+  final Value<int?> sampleCount;
+  final Value<double?> bpm;
+  final Value<List<String>> dataOrigins;
+  final Value<int?> deepMinutes;
+  final Value<int?> lightMinutes;
+  final Value<int?> remMinutes;
+  final Value<int?> awakeMinutes;
+  final Value<String?> stagesMissingReason;
+  final Value<String?> activityType;
+  final Value<int> version;
+  final Value<int?> syncedVersion;
+  final Value<int?> rejectedVersion;
+  final Value<String?> rejectedCode;
+  final Value<int> rowid;
+  const HealthRecordsCompanion({
+    this.key = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.sourceKey = const Value.absent(),
+    this.sourceRecordId = const Value.absent(),
+    this.sourceUpdatedAtUtc = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.startAtUtc = const Value.absent(),
+    this.startTimeZone = const Value.absent(),
+    this.startUtcOffsetMinutes = const Value.absent(),
+    this.endAtUtc = const Value.absent(),
+    this.endTimeZone = const Value.absent(),
+    this.endUtcOffsetMinutes = const Value.absent(),
+    this.stepCount = const Value.absent(),
+    this.minBpm = const Value.absent(),
+    this.avgBpm = const Value.absent(),
+    this.maxBpm = const Value.absent(),
+    this.sampleCount = const Value.absent(),
+    this.bpm = const Value.absent(),
+    this.dataOrigins = const Value.absent(),
+    this.deepMinutes = const Value.absent(),
+    this.lightMinutes = const Value.absent(),
+    this.remMinutes = const Value.absent(),
+    this.awakeMinutes = const Value.absent(),
+    this.stagesMissingReason = const Value.absent(),
+    this.activityType = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncedVersion = const Value.absent(),
+    this.rejectedVersion = const Value.absent(),
+    this.rejectedCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HealthRecordsCompanion.insert({
+    required String key,
+    required String kind,
+    required String sourceKey,
+    this.sourceRecordId = const Value.absent(),
+    required DateTime sourceUpdatedAtUtc,
+    this.deleted = const Value.absent(),
+    required DateTime startAtUtc,
+    required String startTimeZone,
+    required int startUtcOffsetMinutes,
+    required DateTime endAtUtc,
+    required String endTimeZone,
+    required int endUtcOffsetMinutes,
+    this.stepCount = const Value.absent(),
+    this.minBpm = const Value.absent(),
+    this.avgBpm = const Value.absent(),
+    this.maxBpm = const Value.absent(),
+    this.sampleCount = const Value.absent(),
+    this.bpm = const Value.absent(),
+    this.dataOrigins = const Value.absent(),
+    this.deepMinutes = const Value.absent(),
+    this.lightMinutes = const Value.absent(),
+    this.remMinutes = const Value.absent(),
+    this.awakeMinutes = const Value.absent(),
+    this.stagesMissingReason = const Value.absent(),
+    this.activityType = const Value.absent(),
+    required int version,
+    this.syncedVersion = const Value.absent(),
+    this.rejectedVersion = const Value.absent(),
+    this.rejectedCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       kind = Value(kind),
+       sourceKey = Value(sourceKey),
+       sourceUpdatedAtUtc = Value(sourceUpdatedAtUtc),
+       startAtUtc = Value(startAtUtc),
+       startTimeZone = Value(startTimeZone),
+       startUtcOffsetMinutes = Value(startUtcOffsetMinutes),
+       endAtUtc = Value(endAtUtc),
+       endTimeZone = Value(endTimeZone),
+       endUtcOffsetMinutes = Value(endUtcOffsetMinutes),
+       version = Value(version);
+  static Insertable<HealthRecordRow> custom({
+    Expression<String>? key,
+    Expression<String>? kind,
+    Expression<String>? sourceKey,
+    Expression<String>? sourceRecordId,
+    Expression<DateTime>? sourceUpdatedAtUtc,
+    Expression<bool>? deleted,
+    Expression<DateTime>? startAtUtc,
+    Expression<String>? startTimeZone,
+    Expression<int>? startUtcOffsetMinutes,
+    Expression<DateTime>? endAtUtc,
+    Expression<String>? endTimeZone,
+    Expression<int>? endUtcOffsetMinutes,
+    Expression<int>? stepCount,
+    Expression<double>? minBpm,
+    Expression<double>? avgBpm,
+    Expression<double>? maxBpm,
+    Expression<int>? sampleCount,
+    Expression<double>? bpm,
+    Expression<String>? dataOrigins,
+    Expression<int>? deepMinutes,
+    Expression<int>? lightMinutes,
+    Expression<int>? remMinutes,
+    Expression<int>? awakeMinutes,
+    Expression<String>? stagesMissingReason,
+    Expression<String>? activityType,
+    Expression<int>? version,
+    Expression<int>? syncedVersion,
+    Expression<int>? rejectedVersion,
+    Expression<String>? rejectedCode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (kind != null) 'kind': kind,
+      if (sourceKey != null) 'source_key': sourceKey,
+      if (sourceRecordId != null) 'source_record_id': sourceRecordId,
+      if (sourceUpdatedAtUtc != null)
+        'source_updated_at_utc': sourceUpdatedAtUtc,
+      if (deleted != null) 'deleted': deleted,
+      if (startAtUtc != null) 'start_at_utc': startAtUtc,
+      if (startTimeZone != null) 'start_time_zone': startTimeZone,
+      if (startUtcOffsetMinutes != null)
+        'start_utc_offset_minutes': startUtcOffsetMinutes,
+      if (endAtUtc != null) 'end_at_utc': endAtUtc,
+      if (endTimeZone != null) 'end_time_zone': endTimeZone,
+      if (endUtcOffsetMinutes != null)
+        'end_utc_offset_minutes': endUtcOffsetMinutes,
+      if (stepCount != null) 'step_count': stepCount,
+      if (minBpm != null) 'min_bpm': minBpm,
+      if (avgBpm != null) 'avg_bpm': avgBpm,
+      if (maxBpm != null) 'max_bpm': maxBpm,
+      if (sampleCount != null) 'sample_count': sampleCount,
+      if (bpm != null) 'bpm': bpm,
+      if (dataOrigins != null) 'data_origins': dataOrigins,
+      if (deepMinutes != null) 'deep_minutes': deepMinutes,
+      if (lightMinutes != null) 'light_minutes': lightMinutes,
+      if (remMinutes != null) 'rem_minutes': remMinutes,
+      if (awakeMinutes != null) 'awake_minutes': awakeMinutes,
+      if (stagesMissingReason != null)
+        'stages_missing_reason': stagesMissingReason,
+      if (activityType != null) 'activity_type': activityType,
+      if (version != null) 'version': version,
+      if (syncedVersion != null) 'synced_version': syncedVersion,
+      if (rejectedVersion != null) 'rejected_version': rejectedVersion,
+      if (rejectedCode != null) 'rejected_code': rejectedCode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HealthRecordsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? kind,
+    Value<String>? sourceKey,
+    Value<String?>? sourceRecordId,
+    Value<DateTime>? sourceUpdatedAtUtc,
+    Value<bool>? deleted,
+    Value<DateTime>? startAtUtc,
+    Value<String>? startTimeZone,
+    Value<int>? startUtcOffsetMinutes,
+    Value<DateTime>? endAtUtc,
+    Value<String>? endTimeZone,
+    Value<int>? endUtcOffsetMinutes,
+    Value<int?>? stepCount,
+    Value<double?>? minBpm,
+    Value<double?>? avgBpm,
+    Value<double?>? maxBpm,
+    Value<int?>? sampleCount,
+    Value<double?>? bpm,
+    Value<List<String>>? dataOrigins,
+    Value<int?>? deepMinutes,
+    Value<int?>? lightMinutes,
+    Value<int?>? remMinutes,
+    Value<int?>? awakeMinutes,
+    Value<String?>? stagesMissingReason,
+    Value<String?>? activityType,
+    Value<int>? version,
+    Value<int?>? syncedVersion,
+    Value<int?>? rejectedVersion,
+    Value<String?>? rejectedCode,
+    Value<int>? rowid,
+  }) {
+    return HealthRecordsCompanion(
+      key: key ?? this.key,
+      kind: kind ?? this.kind,
+      sourceKey: sourceKey ?? this.sourceKey,
+      sourceRecordId: sourceRecordId ?? this.sourceRecordId,
+      sourceUpdatedAtUtc: sourceUpdatedAtUtc ?? this.sourceUpdatedAtUtc,
+      deleted: deleted ?? this.deleted,
+      startAtUtc: startAtUtc ?? this.startAtUtc,
+      startTimeZone: startTimeZone ?? this.startTimeZone,
+      startUtcOffsetMinutes:
+          startUtcOffsetMinutes ?? this.startUtcOffsetMinutes,
+      endAtUtc: endAtUtc ?? this.endAtUtc,
+      endTimeZone: endTimeZone ?? this.endTimeZone,
+      endUtcOffsetMinutes: endUtcOffsetMinutes ?? this.endUtcOffsetMinutes,
+      stepCount: stepCount ?? this.stepCount,
+      minBpm: minBpm ?? this.minBpm,
+      avgBpm: avgBpm ?? this.avgBpm,
+      maxBpm: maxBpm ?? this.maxBpm,
+      sampleCount: sampleCount ?? this.sampleCount,
+      bpm: bpm ?? this.bpm,
+      dataOrigins: dataOrigins ?? this.dataOrigins,
+      deepMinutes: deepMinutes ?? this.deepMinutes,
+      lightMinutes: lightMinutes ?? this.lightMinutes,
+      remMinutes: remMinutes ?? this.remMinutes,
+      awakeMinutes: awakeMinutes ?? this.awakeMinutes,
+      stagesMissingReason: stagesMissingReason ?? this.stagesMissingReason,
+      activityType: activityType ?? this.activityType,
+      version: version ?? this.version,
+      syncedVersion: syncedVersion ?? this.syncedVersion,
+      rejectedVersion: rejectedVersion ?? this.rejectedVersion,
+      rejectedCode: rejectedCode ?? this.rejectedCode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (sourceKey.present) {
+      map['source_key'] = Variable<String>(sourceKey.value);
+    }
+    if (sourceRecordId.present) {
+      map['source_record_id'] = Variable<String>(sourceRecordId.value);
+    }
+    if (sourceUpdatedAtUtc.present) {
+      map['source_updated_at_utc'] = Variable<DateTime>(
+        sourceUpdatedAtUtc.value,
+      );
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (startAtUtc.present) {
+      map['start_at_utc'] = Variable<DateTime>(startAtUtc.value);
+    }
+    if (startTimeZone.present) {
+      map['start_time_zone'] = Variable<String>(startTimeZone.value);
+    }
+    if (startUtcOffsetMinutes.present) {
+      map['start_utc_offset_minutes'] = Variable<int>(
+        startUtcOffsetMinutes.value,
+      );
+    }
+    if (endAtUtc.present) {
+      map['end_at_utc'] = Variable<DateTime>(endAtUtc.value);
+    }
+    if (endTimeZone.present) {
+      map['end_time_zone'] = Variable<String>(endTimeZone.value);
+    }
+    if (endUtcOffsetMinutes.present) {
+      map['end_utc_offset_minutes'] = Variable<int>(endUtcOffsetMinutes.value);
+    }
+    if (stepCount.present) {
+      map['step_count'] = Variable<int>(stepCount.value);
+    }
+    if (minBpm.present) {
+      map['min_bpm'] = Variable<double>(minBpm.value);
+    }
+    if (avgBpm.present) {
+      map['avg_bpm'] = Variable<double>(avgBpm.value);
+    }
+    if (maxBpm.present) {
+      map['max_bpm'] = Variable<double>(maxBpm.value);
+    }
+    if (sampleCount.present) {
+      map['sample_count'] = Variable<int>(sampleCount.value);
+    }
+    if (bpm.present) {
+      map['bpm'] = Variable<double>(bpm.value);
+    }
+    if (dataOrigins.present) {
+      map['data_origins'] = Variable<String>(
+        $HealthRecordsTable.$converterdataOrigins.toSql(dataOrigins.value),
+      );
+    }
+    if (deepMinutes.present) {
+      map['deep_minutes'] = Variable<int>(deepMinutes.value);
+    }
+    if (lightMinutes.present) {
+      map['light_minutes'] = Variable<int>(lightMinutes.value);
+    }
+    if (remMinutes.present) {
+      map['rem_minutes'] = Variable<int>(remMinutes.value);
+    }
+    if (awakeMinutes.present) {
+      map['awake_minutes'] = Variable<int>(awakeMinutes.value);
+    }
+    if (stagesMissingReason.present) {
+      map['stages_missing_reason'] = Variable<String>(
+        stagesMissingReason.value,
+      );
+    }
+    if (activityType.present) {
+      map['activity_type'] = Variable<String>(activityType.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncedVersion.present) {
+      map['synced_version'] = Variable<int>(syncedVersion.value);
+    }
+    if (rejectedVersion.present) {
+      map['rejected_version'] = Variable<int>(rejectedVersion.value);
+    }
+    if (rejectedCode.present) {
+      map['rejected_code'] = Variable<String>(rejectedCode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthRecordsCompanion(')
+          ..write('key: $key, ')
+          ..write('kind: $kind, ')
+          ..write('sourceKey: $sourceKey, ')
+          ..write('sourceRecordId: $sourceRecordId, ')
+          ..write('sourceUpdatedAtUtc: $sourceUpdatedAtUtc, ')
+          ..write('deleted: $deleted, ')
+          ..write('startAtUtc: $startAtUtc, ')
+          ..write('startTimeZone: $startTimeZone, ')
+          ..write('startUtcOffsetMinutes: $startUtcOffsetMinutes, ')
+          ..write('endAtUtc: $endAtUtc, ')
+          ..write('endTimeZone: $endTimeZone, ')
+          ..write('endUtcOffsetMinutes: $endUtcOffsetMinutes, ')
+          ..write('stepCount: $stepCount, ')
+          ..write('minBpm: $minBpm, ')
+          ..write('avgBpm: $avgBpm, ')
+          ..write('maxBpm: $maxBpm, ')
+          ..write('sampleCount: $sampleCount, ')
+          ..write('bpm: $bpm, ')
+          ..write('dataOrigins: $dataOrigins, ')
+          ..write('deepMinutes: $deepMinutes, ')
+          ..write('lightMinutes: $lightMinutes, ')
+          ..write('remMinutes: $remMinutes, ')
+          ..write('awakeMinutes: $awakeMinutes, ')
+          ..write('stagesMissingReason: $stagesMissingReason, ')
+          ..write('activityType: $activityType, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion, ')
+          ..write('rejectedVersion: $rejectedVersion, ')
+          ..write('rejectedCode: $rejectedCode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HealthSyncStatesTable extends HealthSyncStates
+    with TableInfo<$HealthSyncStatesTable, HealthSyncStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HealthSyncStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _metricMeta = const VerificationMeta('metric');
+  @override
+  late final GeneratedColumn<String> metric = GeneratedColumn<String>(
+    'metric',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changesTokenMeta = const VerificationMeta(
+    'changesToken',
+  );
+  @override
+  late final GeneratedColumn<String> changesToken = GeneratedColumn<String>(
+    'changes_token',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oldestImportedAtUtcMeta =
+      const VerificationMeta('oldestImportedAtUtc');
+  @override
+  late final GeneratedColumn<DateTime> oldestImportedAtUtc =
+      GeneratedColumn<DateTime>(
+        'oldest_imported_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastAttemptAtUtcMeta = const VerificationMeta(
+    'lastAttemptAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastAttemptAtUtc =
+      GeneratedColumn<DateTime>(
+        'last_attempt_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastSuccessAtUtcMeta = const VerificationMeta(
+    'lastSuccessAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSuccessAtUtc =
+      GeneratedColumn<DateTime>(
+        'last_success_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastErrorCodeMeta = const VerificationMeta(
+    'lastErrorCode',
+  );
+  @override
+  late final GeneratedColumn<String> lastErrorCode = GeneratedColumn<String>(
+    'last_error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _skippedCountMeta = const VerificationMeta(
+    'skippedCount',
+  );
+  @override
+  late final GeneratedColumn<int> skippedCount = GeneratedColumn<int>(
+    'skipped_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    metric,
+    changesToken,
+    oldestImportedAtUtc,
+    lastAttemptAtUtc,
+    lastSuccessAtUtc,
+    lastErrorCode,
+    skippedCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'health_sync_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HealthSyncStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('metric')) {
+      context.handle(
+        _metricMeta,
+        metric.isAcceptableOrUnknown(data['metric']!, _metricMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_metricMeta);
+    }
+    if (data.containsKey('changes_token')) {
+      context.handle(
+        _changesTokenMeta,
+        changesToken.isAcceptableOrUnknown(
+          data['changes_token']!,
+          _changesTokenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('oldest_imported_at_utc')) {
+      context.handle(
+        _oldestImportedAtUtcMeta,
+        oldestImportedAtUtc.isAcceptableOrUnknown(
+          data['oldest_imported_at_utc']!,
+          _oldestImportedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_attempt_at_utc')) {
+      context.handle(
+        _lastAttemptAtUtcMeta,
+        lastAttemptAtUtc.isAcceptableOrUnknown(
+          data['last_attempt_at_utc']!,
+          _lastAttemptAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_success_at_utc')) {
+      context.handle(
+        _lastSuccessAtUtcMeta,
+        lastSuccessAtUtc.isAcceptableOrUnknown(
+          data['last_success_at_utc']!,
+          _lastSuccessAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error_code')) {
+      context.handle(
+        _lastErrorCodeMeta,
+        lastErrorCode.isAcceptableOrUnknown(
+          data['last_error_code']!,
+          _lastErrorCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('skipped_count')) {
+      context.handle(
+        _skippedCountMeta,
+        skippedCount.isAcceptableOrUnknown(
+          data['skipped_count']!,
+          _skippedCountMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {metric};
+  @override
+  HealthSyncStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HealthSyncStateRow(
+      metric: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metric'],
+      )!,
+      changesToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}changes_token'],
+      ),
+      oldestImportedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}oldest_imported_at_utc'],
+      ),
+      lastAttemptAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_attempt_at_utc'],
+      ),
+      lastSuccessAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_success_at_utc'],
+      ),
+      lastErrorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error_code'],
+      ),
+      skippedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}skipped_count'],
+      )!,
+    );
+  }
+
+  @override
+  $HealthSyncStatesTable createAlias(String alias) {
+    return $HealthSyncStatesTable(attachedDatabase, alias);
+  }
+}
+
+class HealthSyncStateRow extends DataClass
+    implements Insertable<HealthSyncStateRow> {
+  /// `steps`, `heart_rate`, `resting_heart_rate`, `sleep` or `exercise`.
+  final String metric;
+
+  /// Health Connect changes token; never shown or logged.
+  final String? changesToken;
+
+  /// The earliest time read so far.
+  final DateTime? oldestImportedAtUtc;
+  final DateTime? lastAttemptAtUtc;
+  final DateTime? lastSuccessAtUtc;
+
+  /// Stable code of the last failure; `null` after a success.
+  final String? lastErrorCode;
+
+  /// Values outside the allowed ranges skipped by the last import.
+  final int skippedCount;
+  const HealthSyncStateRow({
+    required this.metric,
+    this.changesToken,
+    this.oldestImportedAtUtc,
+    this.lastAttemptAtUtc,
+    this.lastSuccessAtUtc,
+    this.lastErrorCode,
+    required this.skippedCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['metric'] = Variable<String>(metric);
+    if (!nullToAbsent || changesToken != null) {
+      map['changes_token'] = Variable<String>(changesToken);
+    }
+    if (!nullToAbsent || oldestImportedAtUtc != null) {
+      map['oldest_imported_at_utc'] = Variable<DateTime>(oldestImportedAtUtc);
+    }
+    if (!nullToAbsent || lastAttemptAtUtc != null) {
+      map['last_attempt_at_utc'] = Variable<DateTime>(lastAttemptAtUtc);
+    }
+    if (!nullToAbsent || lastSuccessAtUtc != null) {
+      map['last_success_at_utc'] = Variable<DateTime>(lastSuccessAtUtc);
+    }
+    if (!nullToAbsent || lastErrorCode != null) {
+      map['last_error_code'] = Variable<String>(lastErrorCode);
+    }
+    map['skipped_count'] = Variable<int>(skippedCount);
+    return map;
+  }
+
+  HealthSyncStatesCompanion toCompanion(bool nullToAbsent) {
+    return HealthSyncStatesCompanion(
+      metric: Value(metric),
+      changesToken: changesToken == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changesToken),
+      oldestImportedAtUtc: oldestImportedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldestImportedAtUtc),
+      lastAttemptAtUtc: lastAttemptAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastAttemptAtUtc),
+      lastSuccessAtUtc: lastSuccessAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSuccessAtUtc),
+      lastErrorCode: lastErrorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastErrorCode),
+      skippedCount: Value(skippedCount),
+    );
+  }
+
+  factory HealthSyncStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HealthSyncStateRow(
+      metric: serializer.fromJson<String>(json['metric']),
+      changesToken: serializer.fromJson<String?>(json['changesToken']),
+      oldestImportedAtUtc: serializer.fromJson<DateTime?>(
+        json['oldestImportedAtUtc'],
+      ),
+      lastAttemptAtUtc: serializer.fromJson<DateTime?>(
+        json['lastAttemptAtUtc'],
+      ),
+      lastSuccessAtUtc: serializer.fromJson<DateTime?>(
+        json['lastSuccessAtUtc'],
+      ),
+      lastErrorCode: serializer.fromJson<String?>(json['lastErrorCode']),
+      skippedCount: serializer.fromJson<int>(json['skippedCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'metric': serializer.toJson<String>(metric),
+      'changesToken': serializer.toJson<String?>(changesToken),
+      'oldestImportedAtUtc': serializer.toJson<DateTime?>(oldestImportedAtUtc),
+      'lastAttemptAtUtc': serializer.toJson<DateTime?>(lastAttemptAtUtc),
+      'lastSuccessAtUtc': serializer.toJson<DateTime?>(lastSuccessAtUtc),
+      'lastErrorCode': serializer.toJson<String?>(lastErrorCode),
+      'skippedCount': serializer.toJson<int>(skippedCount),
+    };
+  }
+
+  HealthSyncStateRow copyWith({
+    String? metric,
+    Value<String?> changesToken = const Value.absent(),
+    Value<DateTime?> oldestImportedAtUtc = const Value.absent(),
+    Value<DateTime?> lastAttemptAtUtc = const Value.absent(),
+    Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+    Value<String?> lastErrorCode = const Value.absent(),
+    int? skippedCount,
+  }) => HealthSyncStateRow(
+    metric: metric ?? this.metric,
+    changesToken: changesToken.present ? changesToken.value : this.changesToken,
+    oldestImportedAtUtc: oldestImportedAtUtc.present
+        ? oldestImportedAtUtc.value
+        : this.oldestImportedAtUtc,
+    lastAttemptAtUtc: lastAttemptAtUtc.present
+        ? lastAttemptAtUtc.value
+        : this.lastAttemptAtUtc,
+    lastSuccessAtUtc: lastSuccessAtUtc.present
+        ? lastSuccessAtUtc.value
+        : this.lastSuccessAtUtc,
+    lastErrorCode: lastErrorCode.present
+        ? lastErrorCode.value
+        : this.lastErrorCode,
+    skippedCount: skippedCount ?? this.skippedCount,
+  );
+  HealthSyncStateRow copyWithCompanion(HealthSyncStatesCompanion data) {
+    return HealthSyncStateRow(
+      metric: data.metric.present ? data.metric.value : this.metric,
+      changesToken: data.changesToken.present
+          ? data.changesToken.value
+          : this.changesToken,
+      oldestImportedAtUtc: data.oldestImportedAtUtc.present
+          ? data.oldestImportedAtUtc.value
+          : this.oldestImportedAtUtc,
+      lastAttemptAtUtc: data.lastAttemptAtUtc.present
+          ? data.lastAttemptAtUtc.value
+          : this.lastAttemptAtUtc,
+      lastSuccessAtUtc: data.lastSuccessAtUtc.present
+          ? data.lastSuccessAtUtc.value
+          : this.lastSuccessAtUtc,
+      lastErrorCode: data.lastErrorCode.present
+          ? data.lastErrorCode.value
+          : this.lastErrorCode,
+      skippedCount: data.skippedCount.present
+          ? data.skippedCount.value
+          : this.skippedCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthSyncStateRow(')
+          ..write('metric: $metric, ')
+          ..write('changesToken: $changesToken, ')
+          ..write('oldestImportedAtUtc: $oldestImportedAtUtc, ')
+          ..write('lastAttemptAtUtc: $lastAttemptAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('lastErrorCode: $lastErrorCode, ')
+          ..write('skippedCount: $skippedCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    metric,
+    changesToken,
+    oldestImportedAtUtc,
+    lastAttemptAtUtc,
+    lastSuccessAtUtc,
+    lastErrorCode,
+    skippedCount,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HealthSyncStateRow &&
+          other.metric == this.metric &&
+          other.changesToken == this.changesToken &&
+          other.oldestImportedAtUtc == this.oldestImportedAtUtc &&
+          other.lastAttemptAtUtc == this.lastAttemptAtUtc &&
+          other.lastSuccessAtUtc == this.lastSuccessAtUtc &&
+          other.lastErrorCode == this.lastErrorCode &&
+          other.skippedCount == this.skippedCount);
+}
+
+class HealthSyncStatesCompanion extends UpdateCompanion<HealthSyncStateRow> {
+  final Value<String> metric;
+  final Value<String?> changesToken;
+  final Value<DateTime?> oldestImportedAtUtc;
+  final Value<DateTime?> lastAttemptAtUtc;
+  final Value<DateTime?> lastSuccessAtUtc;
+  final Value<String?> lastErrorCode;
+  final Value<int> skippedCount;
+  final Value<int> rowid;
+  const HealthSyncStatesCompanion({
+    this.metric = const Value.absent(),
+    this.changesToken = const Value.absent(),
+    this.oldestImportedAtUtc = const Value.absent(),
+    this.lastAttemptAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    this.skippedCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HealthSyncStatesCompanion.insert({
+    required String metric,
+    this.changesToken = const Value.absent(),
+    this.oldestImportedAtUtc = const Value.absent(),
+    this.lastAttemptAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    this.skippedCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : metric = Value(metric);
+  static Insertable<HealthSyncStateRow> custom({
+    Expression<String>? metric,
+    Expression<String>? changesToken,
+    Expression<DateTime>? oldestImportedAtUtc,
+    Expression<DateTime>? lastAttemptAtUtc,
+    Expression<DateTime>? lastSuccessAtUtc,
+    Expression<String>? lastErrorCode,
+    Expression<int>? skippedCount,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (metric != null) 'metric': metric,
+      if (changesToken != null) 'changes_token': changesToken,
+      if (oldestImportedAtUtc != null)
+        'oldest_imported_at_utc': oldestImportedAtUtc,
+      if (lastAttemptAtUtc != null) 'last_attempt_at_utc': lastAttemptAtUtc,
+      if (lastSuccessAtUtc != null) 'last_success_at_utc': lastSuccessAtUtc,
+      if (lastErrorCode != null) 'last_error_code': lastErrorCode,
+      if (skippedCount != null) 'skipped_count': skippedCount,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HealthSyncStatesCompanion copyWith({
+    Value<String>? metric,
+    Value<String?>? changesToken,
+    Value<DateTime?>? oldestImportedAtUtc,
+    Value<DateTime?>? lastAttemptAtUtc,
+    Value<DateTime?>? lastSuccessAtUtc,
+    Value<String?>? lastErrorCode,
+    Value<int>? skippedCount,
+    Value<int>? rowid,
+  }) {
+    return HealthSyncStatesCompanion(
+      metric: metric ?? this.metric,
+      changesToken: changesToken ?? this.changesToken,
+      oldestImportedAtUtc: oldestImportedAtUtc ?? this.oldestImportedAtUtc,
+      lastAttemptAtUtc: lastAttemptAtUtc ?? this.lastAttemptAtUtc,
+      lastSuccessAtUtc: lastSuccessAtUtc ?? this.lastSuccessAtUtc,
+      lastErrorCode: lastErrorCode ?? this.lastErrorCode,
+      skippedCount: skippedCount ?? this.skippedCount,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (metric.present) {
+      map['metric'] = Variable<String>(metric.value);
+    }
+    if (changesToken.present) {
+      map['changes_token'] = Variable<String>(changesToken.value);
+    }
+    if (oldestImportedAtUtc.present) {
+      map['oldest_imported_at_utc'] = Variable<DateTime>(
+        oldestImportedAtUtc.value,
+      );
+    }
+    if (lastAttemptAtUtc.present) {
+      map['last_attempt_at_utc'] = Variable<DateTime>(lastAttemptAtUtc.value);
+    }
+    if (lastSuccessAtUtc.present) {
+      map['last_success_at_utc'] = Variable<DateTime>(lastSuccessAtUtc.value);
+    }
+    if (lastErrorCode.present) {
+      map['last_error_code'] = Variable<String>(lastErrorCode.value);
+    }
+    if (skippedCount.present) {
+      map['skipped_count'] = Variable<int>(skippedCount.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthSyncStatesCompanion(')
+          ..write('metric: $metric, ')
+          ..write('changesToken: $changesToken, ')
+          ..write('oldestImportedAtUtc: $oldestImportedAtUtc, ')
+          ..write('lastAttemptAtUtc: $lastAttemptAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('lastErrorCode: $lastErrorCode, ')
+          ..write('skippedCount: $skippedCount, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3502,9 +5771,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $CheckInsTable checkIns = $CheckInsTable(this);
   late final $LifeEventsTable lifeEvents = $LifeEventsTable(this);
+  late final $HealthRecordsTable healthRecords = $HealthRecordsTable(this);
+  late final $HealthSyncStatesTable healthSyncStates = $HealthSyncStatesTable(
+    this,
+  );
   late final Index lifeEventsStartAt = Index(
     'life_events_start_at',
     'CREATE INDEX life_events_start_at ON life_events (start_at_utc)',
+  );
+  late final Index healthRecordsKindStart = Index(
+    'health_records_kind_start',
+    'CREATE INDEX health_records_kind_start ON health_records (kind, start_at_utc)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3516,7 +5793,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     outboxOperations,
     checkIns,
     lifeEvents,
+    healthRecords,
+    healthSyncStates,
     lifeEventsStartAt,
+    healthRecordsKindStart,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -3774,6 +6054,7 @@ typedef $$ConsentDecisionsTableCreateCompanionBuilder =
       required DateTime decidedAtUtc,
       required String decidedTimeZone,
       required int decidedUtcOffsetMinutes,
+      Value<bool> deleteCollectedData,
       Value<DateTime?> syncedAtUtc,
       Value<int> rowid,
     });
@@ -3788,6 +6069,7 @@ typedef $$ConsentDecisionsTableUpdateCompanionBuilder =
       Value<DateTime> decidedAtUtc,
       Value<String> decidedTimeZone,
       Value<int> decidedUtcOffsetMinutes,
+      Value<bool> deleteCollectedData,
       Value<DateTime?> syncedAtUtc,
       Value<int> rowid,
     });
@@ -3844,6 +6126,11 @@ class $$ConsentDecisionsTableFilterComposer
 
   ColumnFilters<int> get decidedUtcOffsetMinutes => $composableBuilder(
     column: $table.decidedUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleteCollectedData => $composableBuilder(
+    column: $table.deleteCollectedData,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3907,6 +6194,11 @@ class $$ConsentDecisionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get deleteCollectedData => $composableBuilder(
+    column: $table.deleteCollectedData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get syncedAtUtc => $composableBuilder(
     column: $table.syncedAtUtc,
     builder: (column) => ColumnOrderings(column),
@@ -3956,6 +6248,11 @@ class $$ConsentDecisionsTableAnnotationComposer
 
   GeneratedColumn<int> get decidedUtcOffsetMinutes => $composableBuilder(
     column: $table.decidedUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleteCollectedData => $composableBuilder(
+    column: $table.deleteCollectedData,
     builder: (column) => column,
   );
 
@@ -4011,6 +6308,7 @@ class $$ConsentDecisionsTableTableManager
                 Value<DateTime> decidedAtUtc = const Value.absent(),
                 Value<String> decidedTimeZone = const Value.absent(),
                 Value<int> decidedUtcOffsetMinutes = const Value.absent(),
+                Value<bool> deleteCollectedData = const Value.absent(),
                 Value<DateTime?> syncedAtUtc = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConsentDecisionsCompanion(
@@ -4023,6 +6321,7 @@ class $$ConsentDecisionsTableTableManager
                 decidedAtUtc: decidedAtUtc,
                 decidedTimeZone: decidedTimeZone,
                 decidedUtcOffsetMinutes: decidedUtcOffsetMinutes,
+                deleteCollectedData: deleteCollectedData,
                 syncedAtUtc: syncedAtUtc,
                 rowid: rowid,
               ),
@@ -4037,6 +6336,7 @@ class $$ConsentDecisionsTableTableManager
                 required DateTime decidedAtUtc,
                 required String decidedTimeZone,
                 required int decidedUtcOffsetMinutes,
+                Value<bool> deleteCollectedData = const Value.absent(),
                 Value<DateTime?> syncedAtUtc = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConsentDecisionsCompanion.insert(
@@ -4049,6 +6349,7 @@ class $$ConsentDecisionsTableTableManager
                 decidedAtUtc: decidedAtUtc,
                 decidedTimeZone: decidedTimeZone,
                 decidedUtcOffsetMinutes: decidedUtcOffsetMinutes,
+                deleteCollectedData: deleteCollectedData,
                 syncedAtUtc: syncedAtUtc,
                 rowid: rowid,
               ),
@@ -5201,6 +7502,980 @@ typedef $$LifeEventsTableProcessedTableManager =
       LifeEventRow,
       PrefetchHooks Function()
     >;
+typedef $$HealthRecordsTableCreateCompanionBuilder =
+    HealthRecordsCompanion Function({
+      required String key,
+      required String kind,
+      required String sourceKey,
+      Value<String?> sourceRecordId,
+      required DateTime sourceUpdatedAtUtc,
+      Value<bool> deleted,
+      required DateTime startAtUtc,
+      required String startTimeZone,
+      required int startUtcOffsetMinutes,
+      required DateTime endAtUtc,
+      required String endTimeZone,
+      required int endUtcOffsetMinutes,
+      Value<int?> stepCount,
+      Value<double?> minBpm,
+      Value<double?> avgBpm,
+      Value<double?> maxBpm,
+      Value<int?> sampleCount,
+      Value<double?> bpm,
+      Value<List<String>> dataOrigins,
+      Value<int?> deepMinutes,
+      Value<int?> lightMinutes,
+      Value<int?> remMinutes,
+      Value<int?> awakeMinutes,
+      Value<String?> stagesMissingReason,
+      Value<String?> activityType,
+      required int version,
+      Value<int?> syncedVersion,
+      Value<int?> rejectedVersion,
+      Value<String?> rejectedCode,
+      Value<int> rowid,
+    });
+typedef $$HealthRecordsTableUpdateCompanionBuilder =
+    HealthRecordsCompanion Function({
+      Value<String> key,
+      Value<String> kind,
+      Value<String> sourceKey,
+      Value<String?> sourceRecordId,
+      Value<DateTime> sourceUpdatedAtUtc,
+      Value<bool> deleted,
+      Value<DateTime> startAtUtc,
+      Value<String> startTimeZone,
+      Value<int> startUtcOffsetMinutes,
+      Value<DateTime> endAtUtc,
+      Value<String> endTimeZone,
+      Value<int> endUtcOffsetMinutes,
+      Value<int?> stepCount,
+      Value<double?> minBpm,
+      Value<double?> avgBpm,
+      Value<double?> maxBpm,
+      Value<int?> sampleCount,
+      Value<double?> bpm,
+      Value<List<String>> dataOrigins,
+      Value<int?> deepMinutes,
+      Value<int?> lightMinutes,
+      Value<int?> remMinutes,
+      Value<int?> awakeMinutes,
+      Value<String?> stagesMissingReason,
+      Value<String?> activityType,
+      Value<int> version,
+      Value<int?> syncedVersion,
+      Value<int?> rejectedVersion,
+      Value<String?> rejectedCode,
+      Value<int> rowid,
+    });
+
+class $$HealthRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $HealthRecordsTable> {
+  $$HealthRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceKey => $composableBuilder(
+    column: $table.sourceKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceRecordId => $composableBuilder(
+    column: $table.sourceRecordId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sourceUpdatedAtUtc => $composableBuilder(
+    column: $table.sourceUpdatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startAtUtc => $composableBuilder(
+    column: $table.startAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startTimeZone => $composableBuilder(
+    column: $table.startTimeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startUtcOffsetMinutes => $composableBuilder(
+    column: $table.startUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endAtUtc => $composableBuilder(
+    column: $table.endAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endTimeZone => $composableBuilder(
+    column: $table.endTimeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endUtcOffsetMinutes => $composableBuilder(
+    column: $table.endUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stepCount => $composableBuilder(
+    column: $table.stepCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get minBpm => $composableBuilder(
+    column: $table.minBpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get avgBpm => $composableBuilder(
+    column: $table.avgBpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get maxBpm => $composableBuilder(
+    column: $table.maxBpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sampleCount => $composableBuilder(
+    column: $table.sampleCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get bpm => $composableBuilder(
+    column: $table.bpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get dataOrigins => $composableBuilder(
+    column: $table.dataOrigins,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get deepMinutes => $composableBuilder(
+    column: $table.deepMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lightMinutes => $composableBuilder(
+    column: $table.lightMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remMinutes => $composableBuilder(
+    column: $table.remMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get awakeMinutes => $composableBuilder(
+    column: $table.awakeMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stagesMissingReason => $composableBuilder(
+    column: $table.stagesMissingReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rejectedVersion => $composableBuilder(
+    column: $table.rejectedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rejectedCode => $composableBuilder(
+    column: $table.rejectedCode,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HealthRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HealthRecordsTable> {
+  $$HealthRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceKey => $composableBuilder(
+    column: $table.sourceKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceRecordId => $composableBuilder(
+    column: $table.sourceRecordId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sourceUpdatedAtUtc => $composableBuilder(
+    column: $table.sourceUpdatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startAtUtc => $composableBuilder(
+    column: $table.startAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startTimeZone => $composableBuilder(
+    column: $table.startTimeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startUtcOffsetMinutes => $composableBuilder(
+    column: $table.startUtcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endAtUtc => $composableBuilder(
+    column: $table.endAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endTimeZone => $composableBuilder(
+    column: $table.endTimeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endUtcOffsetMinutes => $composableBuilder(
+    column: $table.endUtcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stepCount => $composableBuilder(
+    column: $table.stepCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get minBpm => $composableBuilder(
+    column: $table.minBpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get avgBpm => $composableBuilder(
+    column: $table.avgBpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get maxBpm => $composableBuilder(
+    column: $table.maxBpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sampleCount => $composableBuilder(
+    column: $table.sampleCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get bpm => $composableBuilder(
+    column: $table.bpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dataOrigins => $composableBuilder(
+    column: $table.dataOrigins,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deepMinutes => $composableBuilder(
+    column: $table.deepMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lightMinutes => $composableBuilder(
+    column: $table.lightMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remMinutes => $composableBuilder(
+    column: $table.remMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get awakeMinutes => $composableBuilder(
+    column: $table.awakeMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stagesMissingReason => $composableBuilder(
+    column: $table.stagesMissingReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rejectedVersion => $composableBuilder(
+    column: $table.rejectedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rejectedCode => $composableBuilder(
+    column: $table.rejectedCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HealthRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HealthRecordsTable> {
+  $$HealthRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceKey =>
+      $composableBuilder(column: $table.sourceKey, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceRecordId => $composableBuilder(
+    column: $table.sourceRecordId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get sourceUpdatedAtUtc => $composableBuilder(
+    column: $table.sourceUpdatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startAtUtc => $composableBuilder(
+    column: $table.startAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get startTimeZone => $composableBuilder(
+    column: $table.startTimeZone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startUtcOffsetMinutes => $composableBuilder(
+    column: $table.startUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get endAtUtc =>
+      $composableBuilder(column: $table.endAtUtc, builder: (column) => column);
+
+  GeneratedColumn<String> get endTimeZone => $composableBuilder(
+    column: $table.endTimeZone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endUtcOffsetMinutes => $composableBuilder(
+    column: $table.endUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stepCount =>
+      $composableBuilder(column: $table.stepCount, builder: (column) => column);
+
+  GeneratedColumn<double> get minBpm =>
+      $composableBuilder(column: $table.minBpm, builder: (column) => column);
+
+  GeneratedColumn<double> get avgBpm =>
+      $composableBuilder(column: $table.avgBpm, builder: (column) => column);
+
+  GeneratedColumn<double> get maxBpm =>
+      $composableBuilder(column: $table.maxBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get sampleCount => $composableBuilder(
+    column: $table.sampleCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get bpm =>
+      $composableBuilder(column: $table.bpm, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get dataOrigins =>
+      $composableBuilder(
+        column: $table.dataOrigins,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get deepMinutes => $composableBuilder(
+    column: $table.deepMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lightMinutes => $composableBuilder(
+    column: $table.lightMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remMinutes => $composableBuilder(
+    column: $table.remMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get awakeMinutes => $composableBuilder(
+    column: $table.awakeMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stagesMissingReason => $composableBuilder(
+    column: $table.stagesMissingReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rejectedVersion => $composableBuilder(
+    column: $table.rejectedVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rejectedCode => $composableBuilder(
+    column: $table.rejectedCode,
+    builder: (column) => column,
+  );
+}
+
+class $$HealthRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HealthRecordsTable,
+          HealthRecordRow,
+          $$HealthRecordsTableFilterComposer,
+          $$HealthRecordsTableOrderingComposer,
+          $$HealthRecordsTableAnnotationComposer,
+          $$HealthRecordsTableCreateCompanionBuilder,
+          $$HealthRecordsTableUpdateCompanionBuilder,
+          (
+            HealthRecordRow,
+            BaseReferences<_$AppDatabase, $HealthRecordsTable, HealthRecordRow>,
+          ),
+          HealthRecordRow,
+          PrefetchHooks Function()
+        > {
+  $$HealthRecordsTableTableManager(_$AppDatabase db, $HealthRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HealthRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HealthRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HealthRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> sourceKey = const Value.absent(),
+                Value<String?> sourceRecordId = const Value.absent(),
+                Value<DateTime> sourceUpdatedAtUtc = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> startAtUtc = const Value.absent(),
+                Value<String> startTimeZone = const Value.absent(),
+                Value<int> startUtcOffsetMinutes = const Value.absent(),
+                Value<DateTime> endAtUtc = const Value.absent(),
+                Value<String> endTimeZone = const Value.absent(),
+                Value<int> endUtcOffsetMinutes = const Value.absent(),
+                Value<int?> stepCount = const Value.absent(),
+                Value<double?> minBpm = const Value.absent(),
+                Value<double?> avgBpm = const Value.absent(),
+                Value<double?> maxBpm = const Value.absent(),
+                Value<int?> sampleCount = const Value.absent(),
+                Value<double?> bpm = const Value.absent(),
+                Value<List<String>> dataOrigins = const Value.absent(),
+                Value<int?> deepMinutes = const Value.absent(),
+                Value<int?> lightMinutes = const Value.absent(),
+                Value<int?> remMinutes = const Value.absent(),
+                Value<int?> awakeMinutes = const Value.absent(),
+                Value<String?> stagesMissingReason = const Value.absent(),
+                Value<String?> activityType = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int?> rejectedVersion = const Value.absent(),
+                Value<String?> rejectedCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthRecordsCompanion(
+                key: key,
+                kind: kind,
+                sourceKey: sourceKey,
+                sourceRecordId: sourceRecordId,
+                sourceUpdatedAtUtc: sourceUpdatedAtUtc,
+                deleted: deleted,
+                startAtUtc: startAtUtc,
+                startTimeZone: startTimeZone,
+                startUtcOffsetMinutes: startUtcOffsetMinutes,
+                endAtUtc: endAtUtc,
+                endTimeZone: endTimeZone,
+                endUtcOffsetMinutes: endUtcOffsetMinutes,
+                stepCount: stepCount,
+                minBpm: minBpm,
+                avgBpm: avgBpm,
+                maxBpm: maxBpm,
+                sampleCount: sampleCount,
+                bpm: bpm,
+                dataOrigins: dataOrigins,
+                deepMinutes: deepMinutes,
+                lightMinutes: lightMinutes,
+                remMinutes: remMinutes,
+                awakeMinutes: awakeMinutes,
+                stagesMissingReason: stagesMissingReason,
+                activityType: activityType,
+                version: version,
+                syncedVersion: syncedVersion,
+                rejectedVersion: rejectedVersion,
+                rejectedCode: rejectedCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String kind,
+                required String sourceKey,
+                Value<String?> sourceRecordId = const Value.absent(),
+                required DateTime sourceUpdatedAtUtc,
+                Value<bool> deleted = const Value.absent(),
+                required DateTime startAtUtc,
+                required String startTimeZone,
+                required int startUtcOffsetMinutes,
+                required DateTime endAtUtc,
+                required String endTimeZone,
+                required int endUtcOffsetMinutes,
+                Value<int?> stepCount = const Value.absent(),
+                Value<double?> minBpm = const Value.absent(),
+                Value<double?> avgBpm = const Value.absent(),
+                Value<double?> maxBpm = const Value.absent(),
+                Value<int?> sampleCount = const Value.absent(),
+                Value<double?> bpm = const Value.absent(),
+                Value<List<String>> dataOrigins = const Value.absent(),
+                Value<int?> deepMinutes = const Value.absent(),
+                Value<int?> lightMinutes = const Value.absent(),
+                Value<int?> remMinutes = const Value.absent(),
+                Value<int?> awakeMinutes = const Value.absent(),
+                Value<String?> stagesMissingReason = const Value.absent(),
+                Value<String?> activityType = const Value.absent(),
+                required int version,
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int?> rejectedVersion = const Value.absent(),
+                Value<String?> rejectedCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthRecordsCompanion.insert(
+                key: key,
+                kind: kind,
+                sourceKey: sourceKey,
+                sourceRecordId: sourceRecordId,
+                sourceUpdatedAtUtc: sourceUpdatedAtUtc,
+                deleted: deleted,
+                startAtUtc: startAtUtc,
+                startTimeZone: startTimeZone,
+                startUtcOffsetMinutes: startUtcOffsetMinutes,
+                endAtUtc: endAtUtc,
+                endTimeZone: endTimeZone,
+                endUtcOffsetMinutes: endUtcOffsetMinutes,
+                stepCount: stepCount,
+                minBpm: minBpm,
+                avgBpm: avgBpm,
+                maxBpm: maxBpm,
+                sampleCount: sampleCount,
+                bpm: bpm,
+                dataOrigins: dataOrigins,
+                deepMinutes: deepMinutes,
+                lightMinutes: lightMinutes,
+                remMinutes: remMinutes,
+                awakeMinutes: awakeMinutes,
+                stagesMissingReason: stagesMissingReason,
+                activityType: activityType,
+                version: version,
+                syncedVersion: syncedVersion,
+                rejectedVersion: rejectedVersion,
+                rejectedCode: rejectedCode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HealthRecordsTable, HealthRecordRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HealthRecordsTable,
+                    HealthRecordRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HealthRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HealthRecordsTable,
+      HealthRecordRow,
+      $$HealthRecordsTableFilterComposer,
+      $$HealthRecordsTableOrderingComposer,
+      $$HealthRecordsTableAnnotationComposer,
+      $$HealthRecordsTableCreateCompanionBuilder,
+      $$HealthRecordsTableUpdateCompanionBuilder,
+      (
+        HealthRecordRow,
+        BaseReferences<_$AppDatabase, $HealthRecordsTable, HealthRecordRow>,
+      ),
+      HealthRecordRow,
+      PrefetchHooks Function()
+    >;
+typedef $$HealthSyncStatesTableCreateCompanionBuilder =
+    HealthSyncStatesCompanion Function({
+      required String metric,
+      Value<String?> changesToken,
+      Value<DateTime?> oldestImportedAtUtc,
+      Value<DateTime?> lastAttemptAtUtc,
+      Value<DateTime?> lastSuccessAtUtc,
+      Value<String?> lastErrorCode,
+      Value<int> skippedCount,
+      Value<int> rowid,
+    });
+typedef $$HealthSyncStatesTableUpdateCompanionBuilder =
+    HealthSyncStatesCompanion Function({
+      Value<String> metric,
+      Value<String?> changesToken,
+      Value<DateTime?> oldestImportedAtUtc,
+      Value<DateTime?> lastAttemptAtUtc,
+      Value<DateTime?> lastSuccessAtUtc,
+      Value<String?> lastErrorCode,
+      Value<int> skippedCount,
+      Value<int> rowid,
+    });
+
+class $$HealthSyncStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $HealthSyncStatesTable> {
+  $$HealthSyncStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changesToken => $composableBuilder(
+    column: $table.changesToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get oldestImportedAtUtc => $composableBuilder(
+    column: $table.oldestImportedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get skippedCount => $composableBuilder(
+    column: $table.skippedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HealthSyncStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $HealthSyncStatesTable> {
+  $$HealthSyncStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changesToken => $composableBuilder(
+    column: $table.changesToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get oldestImportedAtUtc => $composableBuilder(
+    column: $table.oldestImportedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get skippedCount => $composableBuilder(
+    column: $table.skippedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HealthSyncStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HealthSyncStatesTable> {
+  $$HealthSyncStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get metric =>
+      $composableBuilder(column: $table.metric, builder: (column) => column);
+
+  GeneratedColumn<String> get changesToken => $composableBuilder(
+    column: $table.changesToken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get oldestImportedAtUtc => $composableBuilder(
+    column: $table.oldestImportedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get skippedCount => $composableBuilder(
+    column: $table.skippedCount,
+    builder: (column) => column,
+  );
+}
+
+class $$HealthSyncStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HealthSyncStatesTable,
+          HealthSyncStateRow,
+          $$HealthSyncStatesTableFilterComposer,
+          $$HealthSyncStatesTableOrderingComposer,
+          $$HealthSyncStatesTableAnnotationComposer,
+          $$HealthSyncStatesTableCreateCompanionBuilder,
+          $$HealthSyncStatesTableUpdateCompanionBuilder,
+          (
+            HealthSyncStateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $HealthSyncStatesTable,
+              HealthSyncStateRow
+            >,
+          ),
+          HealthSyncStateRow,
+          PrefetchHooks Function()
+        > {
+  $$HealthSyncStatesTableTableManager(
+    _$AppDatabase db,
+    $HealthSyncStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HealthSyncStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HealthSyncStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HealthSyncStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> metric = const Value.absent(),
+                Value<String?> changesToken = const Value.absent(),
+                Value<DateTime?> oldestImportedAtUtc = const Value.absent(),
+                Value<DateTime?> lastAttemptAtUtc = const Value.absent(),
+                Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+                Value<int> skippedCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthSyncStatesCompanion(
+                metric: metric,
+                changesToken: changesToken,
+                oldestImportedAtUtc: oldestImportedAtUtc,
+                lastAttemptAtUtc: lastAttemptAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                lastErrorCode: lastErrorCode,
+                skippedCount: skippedCount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String metric,
+                Value<String?> changesToken = const Value.absent(),
+                Value<DateTime?> oldestImportedAtUtc = const Value.absent(),
+                Value<DateTime?> lastAttemptAtUtc = const Value.absent(),
+                Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+                Value<int> skippedCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthSyncStatesCompanion.insert(
+                metric: metric,
+                changesToken: changesToken,
+                oldestImportedAtUtc: oldestImportedAtUtc,
+                lastAttemptAtUtc: lastAttemptAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                lastErrorCode: lastErrorCode,
+                skippedCount: skippedCount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HealthSyncStatesTable, HealthSyncStateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HealthSyncStatesTable,
+                    HealthSyncStateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HealthSyncStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HealthSyncStatesTable,
+      HealthSyncStateRow,
+      $$HealthSyncStatesTableFilterComposer,
+      $$HealthSyncStatesTableOrderingComposer,
+      $$HealthSyncStatesTableAnnotationComposer,
+      $$HealthSyncStatesTableCreateCompanionBuilder,
+      $$HealthSyncStatesTableUpdateCompanionBuilder,
+      (
+        HealthSyncStateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $HealthSyncStatesTable,
+          HealthSyncStateRow
+        >,
+      ),
+      HealthSyncStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5215,4 +8490,8 @@ class $AppDatabaseManager {
       $$CheckInsTableTableManager(_db, _db.checkIns);
   $$LifeEventsTableTableManager get lifeEvents =>
       $$LifeEventsTableTableManager(_db, _db.lifeEvents);
+  $$HealthRecordsTableTableManager get healthRecords =>
+      $$HealthRecordsTableTableManager(_db, _db.healthRecords);
+  $$HealthSyncStatesTableTableManager get healthSyncStates =>
+      $$HealthSyncStatesTableTableManager(_db, _db.healthSyncStates);
 }

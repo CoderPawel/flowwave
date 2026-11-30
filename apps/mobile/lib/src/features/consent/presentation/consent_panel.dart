@@ -155,6 +155,7 @@ class _ConsentSwitches extends ConsumerWidget {
         'steps' => l10n.consentScopeSteps,
         'heart_rate' => l10n.consentScopeHeartRate,
         'resting_heart_rate' => l10n.consentScopeRestingHeartRate,
+        'exercise_sessions' => l10n.consentScopeExerciseSessions,
         _ => scope,
       };
 }

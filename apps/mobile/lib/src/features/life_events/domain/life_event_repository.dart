@@ -5,7 +5,8 @@ import 'life_event.dart';
 /// transaction. Writes throw [LifeEventRuleViolation] for invalid values.
 abstract interface class LifeEventRepository {
   /// Events that started in [[fromUtc], [toUtc]), newest first, with a
-  /// focus session that is still running even if it started earlier.
+  /// focus session that is still running even if it started earlier and
+  /// sleep that ended in the range.
   /// Deleted events are left out.
   Stream<List<LifeEvent>> watchDay(DateTime fromUtc, DateTime toUtc);
 
@@ -21,6 +22,12 @@ abstract interface class LifeEventRepository {
   /// Logs [choice] now. Exercise and rest end now and start their duration
   /// earlier.
   Future<LifeEvent> log(QuickChoice choice);
+
+  /// Saves a new event entered in the editor, such as last night's sleep.
+  Future<LifeEvent> create(LifeEventDetails details);
+
+  /// The most recent event of [type] that is not deleted, by start.
+  Future<LifeEvent?> latestOfType(LifeEventType type);
 
   /// Starts a focus session now, or returns the one already running.
   Future<LifeEvent> startFocus();
