@@ -17,6 +17,7 @@ apps/api/             NestJS API: config validation, structured logs, health, Sw
   prisma/             Prisma schema and migrations (each with a hand-written down.sql)
   src/importedRecords/  Idempotent imports of health samples, sleep, activity, and usage buckets
   src/healthImports/  POST /v1/health-imports: Health Connect uploads from the phone
+  src/deviceUsage/    POST /v1/device-usage: phone usage buckets from the phone
   src/seed/           Clearly marked synthetic records for development
 apps/web/             Next.js web panel with Tailwind (scaffold until step 15)
 apps/mobile/          Flutter Android app, offline-first (outside npm workspaces)
@@ -27,6 +28,7 @@ packages/core/        Shared domain rules (zero runtime dependencies)
   src/privacy/        Guard against data FlowWave must never collect
   src/sync/           Idempotent sync operations and the offline outbox
   src/healthImport/   Health Connect upload validation and duplicate session selection
+  src/deviceUsage/    Phone usage bucket validation and the ten app categories
   src/scoring/        Energy estimate with per-factor explanations
 packages/analytics-engine/  Rhythm and score calculations with calculation metadata
 packages/contracts/   OpenAPI document generated from the API, plus TypeScript types

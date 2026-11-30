@@ -22,7 +22,7 @@ flowchart LR
     subgraph phone["Android phone"]
         band["Mi Band"] -->|Bluetooth| mifit["Mi Fitness app (Xiaomi)"]
         mifit -->|writes| hc[("Health Connect")]
-        usage["UsageStatsManager (screen events)"]
+        usage["UsageStatsManager (usage events)"]
         app["FlowWave app (Flutter, Android)"]
         local[("On-device database")]
         hc -->|"read with consent"| app
@@ -47,7 +47,7 @@ Dashed components are not part of the MVP.
 | --- | --- | --- | --- |
 | Android app | All user-facing features; data capture works fully offline; owns the user's primary copy of the data | Flutter, with Kotlin platform channels where needed | [0009](0009-flutter-mobile-app.md), [0007](0007-android-offline-first-storage.md) |
 | Health Connect adapter (in app) | Reads sleep, steps, heart rate, and exercise sessions written by Mi Fitness or other apps | Health Connect Jetpack client behind a Kotlin method channel; import in Dart | [0006](0006-health-connect-wearable-gateway.md), [0018](0018-health-connect-import.md) |
-| Screen-use collector (in app) | Turns screen on/off and unlock events into per-hour totals | Android `UsageStatsManager` | [data flow](data-flow.md#screen-use-aggregation) |
+| Screen-use collector (in app) | Turns usage events into 30-minute buckets: screen-active time, unlocks, app switches, seconds per app category; runs in a WorkManager job and in the app | Android `UsageStatsManager` behind a Kotlin method channel; aggregation in Dart | [0019](0019-device-usage-aggregation.md), [data flow](data-flow.md#screen-use-aggregation) |
 | Domain rules | Time handling, explicit missing data, consent, privacy guard, idempotent sync, explained estimates | `@flowwave/core` (TypeScript), mirrored in Dart with shared test vectors | [0001](0001-monorepo-and-shared-core.md)–[0004](0004-offline-first-idempotent-sync.md) |
 | Sync API | Optional backup and sync; idempotent operation intake; export and account deletion | NestJS on Node.js | [0008](0008-nestjs-sync-api.md) |
 | Database | Server copy for users who opt in to sync | PostgreSQL with Prisma | [0010](0010-prisma-schema-and-data-access.md) |

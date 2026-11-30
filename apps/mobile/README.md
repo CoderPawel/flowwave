@@ -38,7 +38,7 @@ lib/
 ```
 
 Features: `startup`, `auth`, `privacy`, `consent`, `onboarding`, `today`,
-`check_in`, `life_events`, `reminders`, `health_connect`, `timeline`,
+`check_in`, `life_events`, `reminders`, `health_connect`, `device_usage`, `timeline`,
 `insights` (the last two are placeholders), and `settings`. Screens read data through repository interfaces; tests override
 the providers in `lib/src/app/providers.dart`.
 
@@ -184,6 +184,34 @@ See [decision 0018](../../docs/architecture/0018-health-connect-import.md).
 - Testing on a phone with Mi Fitness:
   [checklist](../../docs/testing/health-connect-device-testing.md).
 
+## Phone usage
+
+See [decision 0019](../../docs/architecture/0019-device-usage-aggregation.md).
+
+- Settings → Phone usage explains what is measured and never collected,
+  records the `device_usage` consent and opens Android's usage access
+  settings. It shows the missing-permission state until usage access is on,
+  "Update now", the last measurement, and "Stop measuring" (optionally
+  deleting the data). Switching the consent off in Data and privacy asks the
+  same question.
+- `android/app/src/main/kotlin/.../UsageStatsPlugin.kt` (method channel
+  `eu.flowwave/usage_stats`) reads nine usage event types and schedules
+  `UsageCollectionWorker`, a WorkManager job every three hours when the
+  battery is not low. When the app is not running, the job starts a headless
+  engine with the Dart entry point `deviceUsageBackgroundMain` in
+  `lib/main.dart`. Tests replace the channel with
+  `test/support/fake_usage_stats.dart`.
+- `DeviceUsageService` maps package names to categories in memory
+  (`categorizePackage`), aggregates 30-minute buckets (`aggregateUsage`) and
+  stores only the totals in `device_usage_buckets`; package names are never
+  stored. Collection also runs at app start and on return to the foreground
+  (at most every 30 minutes).
+- While signed in, `DeviceUsageUploadSyncHandler` keeps one queued operation
+  (`device-usage-upload`) that sends waiting buckets to
+  `POST /v1/device-usage` in batches of up to 200.
+- Testing on a phone:
+  [checklist](../../docs/testing/device-usage-device-testing.md).
+
 ## Localization and accessibility
 
 English and Polish (`lib/l10n/*.arb`). The phone's language is used unless
@@ -196,12 +224,15 @@ target size, labels, and text contrast on each screen.
 - `test/core`, `test/features/*`: repositories against an in-memory Drift
   database, the sync service, error mapping, the encrypted database (a real
   SQLite3MultipleCiphers file), and the consent, check-in, lifestyle event and
-  Health Connect upload rules against the shared vectors in
+  Health Connect and device usage rules against the shared vectors in
   `packages/core/test-vectors`. `test/features/health_connect` runs the import
   and upload against the fake Health Connect: first import, changes,
   deletions, token expiry, revocation, consent missing, duplicates across
   apps, missing values, out-of-range values, history, time zones, batches,
-  retries and rejections.
+  retries and rejections. `test/features/device_usage` covers aggregation,
+  category mapping, and collection and upload against the fake usage
+  platform: consent and permission missing, first and later runs, unchanged
+  buckets, old gaps, withdrawal, batches, retries and rejections.
 - `test/widget`: the app with a fake server (`test/support/test_app.dart`):
   first start, sign-in and registration, settings, data and privacy, startup
   failures, check-ins (four taps, offline save, retry, duplicates, the edit
@@ -209,6 +240,8 @@ target size, labels, and text contrast on each screen.
   focus start and stop, editing, delete and undo, offline save, retry, sign-out,
   Polish labels), manual sleep entry, Health Connect (availability, connect,
   revocation, metrics, sync now, diagnostics without values, disconnect, the
-  rationale link), reminders and opening the form from a reminder, and
-  accessibility. Notifications are replaced by
+  rationale link), phone usage (education screen, settings link,
+  missing-permission state, update, stop with deletion, the background
+  request, Polish labels), reminders and opening the form from a reminder,
+  and accessibility. Notifications are replaced by
   `test/support/fake_reminder_notifications.dart`.

@@ -78,7 +78,7 @@ becomes NULL (the only update the append-only trigger allows), so the fact
 that an account was deleted stays provable without keeping personal data.
 
 **Device usage** is stored as 30-minute buckets with totals and seven
-category columns. There is no column for package names, app names, window
+category columns (ten since [0019](0019-device-usage-aggregation.md)). There is no column for package names, app names, window
 titles, URLs, file names, messages or keystrokes; a SQL test fails if a column
 with such a name appears (rule 5). `health_data_sources.provider_package` is
 the health app that wrote data to Health Connect (for example Mi Fitness),

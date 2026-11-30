@@ -86,16 +86,19 @@ phone:
 
 ### Coverage and missing buckets
 
-- Collection starts at the first run after both the consent and Android's
-  usage access are given. Each run computes the complete buckets since the
-  last run, plus the previous hour again for late events. Only new or changed
-  buckets are written.
+- Coverage starts with the first full bucket after the consent is given; a
+  new grant after a withdrawal starts a new coverage. Each run computes the
+  complete buckets since the last run, plus the previous hour again for late
+  events. Only new or changed buckets are written.
 - A bucket is missing, never zero, when it could not be measured (rules 11,
   12): with reason `no_consent` while the consent is given but usage access is
   not, and `source_unavailable` for time older than three days that was never
   processed, because Android keeps usage events only for a few days.
   Periods without consent have no rows at all. A phone that was switched off
   measured zero screen time; that is a measurement.
+- When usage access is granted later, buckets recorded as `no_consent` that
+  are still within the three days are computed again from Android's events.
+  A measured bucket is never replaced by a missing one.
 
 ### Background job
 
@@ -139,8 +142,8 @@ phone:
 ### Storage and upload
 
 - Phone: `device_usage_buckets` (the bucket, its zone, either the measurements
-  or a missing reason, plus version and upload state) and `device_usage_state`
-  (first measured time, processed until, last run, last success, last error
+  or a missing reason, plus version and upload state) and `device_usage_states`
+  (one row: first measured time, processed until, last run, last success, last error
   code). Both are removed at sign-out, like other account data.
 - While signed in, one queued operation (`device_usage_upload`) sends waiting
   buckets with `POST /v1/device-usage` in batches of up to 200. The device
@@ -151,11 +154,12 @@ phone:
 
 ### Server schema
 
-Migration: add `work_seconds`, `video_seconds`, `browser_seconds`,
-`health_seconds` and `navigation_seconds`; copy `entertainment_seconds` into
-`video_seconds` and `information_seconds` into `browser_seconds`; drop the two
-old columns; update the present-or-missing and range checks. The down
-migration reverses it, adding work, health and navigation to `other`.
+Migration: rename `entertainment_seconds` to `video_seconds` and
+`information_seconds` to `browser_seconds`; add `work_seconds`,
+`health_seconds` and `navigation_seconds` (0 for existing present buckets);
+update the present-or-missing and range checks, including that the categories
+together never exceed `screen_on_seconds`. The down migration reverses it,
+adding work, health and navigation to `other`.
 
 ## Consequences
 
