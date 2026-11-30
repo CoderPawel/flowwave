@@ -10,10 +10,12 @@ import 'auth_fakes.dart';
 import 'fake_health_connect.dart';
 import 'fake_http_adapter.dart';
 import 'fake_reminder_notifications.dart';
+import 'fake_usage_stats.dart';
 import 'test_database.dart';
 
 /// The whole app with an in-memory database, in-memory tokens, a fixed
-/// clock, a fake server, fake notifications and a fake Health Connect.
+/// clock, a fake server, fake notifications, a fake Health Connect and a fake
+/// usage statistics service.
 class TestApp {
   TestApp({this.apiConfigured = true, this._opener});
 
@@ -25,6 +27,7 @@ class TestApp {
   final FixedZonedClock clock = FixedZonedClock();
   final FakeReminderNotifications notifications = FakeReminderNotifications();
   final FakeHealthConnect healthConnect = FakeHealthConnect();
+  final FakeUsageStats usageStats = FakeUsageStats();
   int resets = 0;
 
   late ProviderContainer container;
@@ -63,6 +66,7 @@ class TestApp {
           httpClientAdapterProvider.overrideWithValue(server),
           reminderNotificationsProvider.overrideWithValue(notifications),
           healthConnectPlatformProvider.overrideWithValue(healthConnect),
+          usageStatsPlatformProvider.overrideWithValue(usageStats),
         ],
         child: const FlowWaveApp(),
       ),

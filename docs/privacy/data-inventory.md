@@ -313,7 +313,8 @@ disabled, so neither the database nor its key leaves the phone. "Delete data
 on this phone" in the app signs out and empties every table below; the
 database key, which protects nothing once the tables are empty, stays. Signing
 out removes the account data (consent decisions, check-ins, lifestyle events,
-Health Connect imports and the write queue) and keeps the preferences.
+Health Connect imports, device usage buckets and the write queue) and keeps the
+preferences.
 `apps/mobile/test/core/database/data_inventory_test.dart` fails if a local
 column is missing here.
 
@@ -399,11 +400,35 @@ Account data: removed at sign-out. One row per Health Connect data type.
 | `last_attempt_at_utc`, `last_success_at_utc`, `last_error_code` | Low | App | Diagnostics | Collected | When the import ran and succeeded, and the stable code of the last failure. |
 | `skipped_count` | Low | App | Diagnostics | Collected | Values outside the allowed ranges skipped by the last import (never clamped). |
 
+### Phone table `device_usage_buckets`
+
+Account data: removed at sign-out. Written only while the `device_usage` consent is given
+([0019](../architecture/0019-device-usage-aggregation.md)). One row per 30-minute bucket;
+no package or app name is stored.
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `bucket_start_utc`, `bucket_start_time_zone`, `bucket_start_utc_offset_minutes` | Behavior | Phone | Usage aggregation | Collected | The half hour, in UTC plus the zone and offset (rule 9). |
+| `missing_reason` | Low | Derived | Explanations | Collected | `no_consent` while usage access is off, `source_unavailable` for time Android no longer had events for; then no measurement is stored (rules 11, 12). |
+| `screen_on_seconds`, `unlock_count`, `app_switch_count` | Behavior | `UsageStatsManager` | Rhythm engine | Collected | Screen-active time, unlocks and switches between apps. |
+| `work_seconds`, `communication_seconds`, `social_seconds`, `video_seconds`, `games_seconds`, `browser_seconds`, `productivity_seconds`, `health_seconds`, `navigation_seconds`, `other_seconds` | Behavior | `UsageStatsManager`, categorized on the phone | Rhythm engine | Collected | Time per category; the package names behind it are discarded after categorizing. |
+| `computed_at_utc`, `version`, `synced_version`, `rejected_version`, `rejected_code` | Low | App | Idempotent upload | Collected | Which computation is newest, what the server has, and buckets it refused. |
+
+### Phone table `device_usage_states`
+
+Account data: removed at sign-out. A single row.
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `id` | Low | App | Usage aggregation | Collected | Always 1. |
+| `first_measured_at_utc`, `processed_until_utc` | Low | App | Usage aggregation | Collected | Where measuring started and where the next run continues. |
+| `last_run_at_utc`, `last_success_at_utc`, `last_error_code` | Low | App | Diagnostics | Collected | When collection ran and succeeded, and the stable code of the last failure. |
+
 ### Phone table `outbox_operations`
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions, check-ins and lifestyle events are queued; for a check-in or an event only its latest version waits. Health Connect rows wait in `health_records`; one operation (`health-upload`, payload only an import-run marker) uploads them in batches. |
+| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions, check-ins and lifestyle events are queued; for a check-in or an event only its latest version waits. Health Connect rows wait in `health_records`; one operation (`health-upload`, payload only an import-run marker) uploads them in batches. Device usage buckets wait in `device_usage_buckets` and are uploaded the same way by `device-usage-upload`. |
 | `created_at_utc`, `attempts`, `next_attempt_at_utc`, `status` | Low | App | Offline write queue | Collected | Order, retry with backoff, and refused changes. |
 | `last_error` | Low | App | Offline write queue | Collected | A stable error code such as `validation_failed:scopes`; never a server message or record content. |
 
@@ -418,6 +443,12 @@ files:
 | `flowwave.database.key.v1` | Random 256-bit key of the local database | When local data is deleted after a lost key; otherwise kept with the app. |
 
 ## Held in memory only
+
+Package names of the apps used on the phone exist only in memory while one
+batch of usage events is categorized (decision
+[0019](../architecture/0019-device-usage-aggregation.md)); they are never
+stored, logged or uploaded. Of each usage event only the type, the time and,
+for activity events, the package are read.
 
 The rate limiter keeps a counter per client IP address and per hashed email
 for at most one limit window (decision 0013). IP addresses are not written to
