@@ -1,0 +1,938 @@
+{
+  "description": "Health Connect upload validation and duplicate selection (decision 0018). Checked by packages/core/test/healthImportVectors.test.ts and apps/mobile/test/features/health_connect/health_import_vectors_test.dart. Each parse case starts from base[case.base], applies 'patch' and deletes the keys in 'remove'; the batch lists the sources in 'sources'.",
+  "constants": {
+    "kinds": [
+      "steps",
+      "heart_rate",
+      "resting_heart_rate",
+      "sleep_session",
+      "exercise_session"
+    ],
+    "activityTypes": [
+      "walking",
+      "running",
+      "cycling",
+      "strength_training",
+      "sports",
+      "other"
+    ],
+    "aggregateSourceKey": "health_connect:aggregate",
+    "maxRecords": 200,
+    "stepsPerHourMax": 100000,
+    "heartRate": [
+      20,
+      250
+    ],
+    "sessionMaxMinutes": 1440,
+    "bucketMinutes": {
+      "steps": 60,
+      "heart_rate": 5
+    },
+    "maxClockSkewSeconds": 300
+  },
+  "now": "2026-11-30T10:00:00.000Z",
+  "sources": [
+    {
+      "sourceKey": "health_connect:aggregate",
+      "providerPackage": null
+    },
+    {
+      "sourceKey": "health_connect:com.xiaomi.wearable",
+      "providerPackage": "com.xiaomi.wearable"
+    }
+  ],
+  "base": {
+    "steps": {
+      "kind": "steps",
+      "sourceKey": "health_connect:aggregate",
+      "idempotencyKey": "hc:steps:2026-11-30T08:00:00.000Z",
+      "sourceUpdatedAt": "2026-11-30T09:05:00.000Z",
+      "deleted": false,
+      "start": {
+        "utc": "2026-11-30T08:00:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "end": {
+        "utc": "2026-11-30T09:00:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "count": 1234,
+      "dataOrigins": [
+        "com.xiaomi.wearable",
+        "android"
+      ]
+    },
+    "heart_rate": {
+      "kind": "heart_rate",
+      "sourceKey": "health_connect:aggregate",
+      "idempotencyKey": "hc:heart_rate:2026-11-30T08:05:00.000Z",
+      "sourceUpdatedAt": "2026-11-30T09:05:00.000Z",
+      "deleted": false,
+      "start": {
+        "utc": "2026-11-30T08:05:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "end": {
+        "utc": "2026-11-30T08:10:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "minBpm": 61,
+      "avgBpm": 66.5,
+      "maxBpm": 74,
+      "sampleCount": 5,
+      "dataOrigins": [
+        "com.xiaomi.wearable"
+      ]
+    },
+    "resting_heart_rate": {
+      "kind": "resting_heart_rate",
+      "sourceKey": "health_connect:com.xiaomi.wearable",
+      "idempotencyKey": "hc:resting_heart_rate:0b6c",
+      "sourceRecordId": "0b6c",
+      "sourceUpdatedAt": "2026-11-30T07:00:00.000Z",
+      "deleted": false,
+      "at": {
+        "utc": "2026-11-30T06:30:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "bpm": 56
+    },
+    "sleep_session": {
+      "kind": "sleep_session",
+      "sourceKey": "health_connect:com.xiaomi.wearable",
+      "idempotencyKey": "hc:sleep:9a1f",
+      "sourceRecordId": "9a1f",
+      "sourceUpdatedAt": "2026-11-30T07:00:00.000Z",
+      "deleted": false,
+      "start": {
+        "utc": "2026-11-29T22:00:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "end": {
+        "utc": "2026-11-30T06:00:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "stages": {
+        "status": "present",
+        "deepMinutes": 90,
+        "lightMinutes": 250,
+        "remMinutes": 100,
+        "awakeMinutes": 20
+      }
+    },
+    "exercise_session": {
+      "kind": "exercise_session",
+      "sourceKey": "health_connect:com.xiaomi.wearable",
+      "idempotencyKey": "hc:exercise:77aa",
+      "sourceRecordId": "77aa",
+      "sourceUpdatedAt": "2026-11-30T07:00:00.000Z",
+      "deleted": false,
+      "start": {
+        "utc": "2026-11-30T07:00:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "end": {
+        "utc": "2026-11-30T07:40:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "activityType": "running"
+    }
+  },
+  "parse": [
+    {
+      "name": "a valid steps",
+      "base": "steps",
+      "valid": true
+    },
+    {
+      "name": "a valid heart rate",
+      "base": "heart_rate",
+      "valid": true
+    },
+    {
+      "name": "a valid resting heart rate",
+      "base": "resting_heart_rate",
+      "valid": true
+    },
+    {
+      "name": "a valid sleep session",
+      "base": "sleep_session",
+      "valid": true
+    },
+    {
+      "name": "a valid exercise session",
+      "base": "exercise_session",
+      "valid": true
+    },
+    {
+      "name": "zero steps in an hour are a measured value",
+      "base": "steps",
+      "patch": {
+        "count": 0
+      },
+      "valid": true
+    },
+    {
+      "name": "negative steps",
+      "base": "steps",
+      "patch": {
+        "count": -1
+      },
+      "valid": false,
+      "field": "count"
+    },
+    {
+      "name": "more than 100,000 steps in an hour",
+      "base": "steps",
+      "patch": {
+        "count": 100001
+      },
+      "valid": false,
+      "field": "count"
+    },
+    {
+      "name": "fractional steps",
+      "base": "steps",
+      "patch": {
+        "count": 12.5
+      },
+      "valid": false,
+      "field": "count"
+    },
+    {
+      "name": "steps without a count are not stored as zero",
+      "base": "steps",
+      "remove": [
+        "count"
+      ],
+      "valid": false,
+      "field": "count"
+    },
+    {
+      "name": "a steps bucket of 30 minutes",
+      "base": "steps",
+      "patch": {
+        "end": {
+          "utc": "2026-11-30T08:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "valid": false,
+      "field": "end"
+    },
+    {
+      "name": "a steps bucket not on a whole UTC hour",
+      "base": "steps",
+      "patch": {
+        "start": {
+          "utc": "2026-11-30T08:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "end": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "valid": false,
+      "field": "start"
+    },
+    {
+      "name": "steps in the future",
+      "base": "steps",
+      "patch": {
+        "start": {
+          "utc": "2026-11-30T11:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "end": {
+          "utc": "2026-11-30T12:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "valid": false,
+      "field": "start"
+    },
+    {
+      "name": "steps without data origins",
+      "base": "steps",
+      "patch": {
+        "dataOrigins": []
+      },
+      "valid": false,
+      "field": "dataOrigins"
+    },
+    {
+      "name": "a data origin that is not a package name",
+      "base": "steps",
+      "patch": {
+        "dataOrigins": [
+          "https://example.com"
+        ]
+      },
+      "valid": false,
+      "field": "dataOrigins[0]"
+    },
+    {
+      "name": "steps from a provider source",
+      "base": "steps",
+      "patch": {
+        "sourceKey": "health_connect:com.xiaomi.wearable"
+      },
+      "valid": false,
+      "field": "sourceKey"
+    },
+    {
+      "name": "a bucket with a record ID",
+      "base": "steps",
+      "patch": {
+        "sourceRecordId": "x"
+      },
+      "valid": false,
+      "field": "sourceRecordId"
+    },
+    {
+      "name": "a source not listed in the batch",
+      "base": "steps",
+      "patch": {
+        "sourceKey": "health_connect:com.example.other"
+      },
+      "valid": false,
+      "field": "sourceKey"
+    },
+    {
+      "name": "heart rate below 20",
+      "base": "heart_rate",
+      "patch": {
+        "minBpm": 19
+      },
+      "valid": false,
+      "field": "minBpm"
+    },
+    {
+      "name": "heart rate above 250",
+      "base": "heart_rate",
+      "patch": {
+        "maxBpm": 251
+      },
+      "valid": false,
+      "field": "maxBpm"
+    },
+    {
+      "name": "average outside minimum and maximum",
+      "base": "heart_rate",
+      "patch": {
+        "avgBpm": 80
+      },
+      "valid": false,
+      "field": "avgBpm"
+    },
+    {
+      "name": "heart rate without measurements",
+      "base": "heart_rate",
+      "patch": {
+        "sampleCount": 0
+      },
+      "valid": false,
+      "field": "sampleCount"
+    },
+    {
+      "name": "a heart rate bucket of 1 hour",
+      "base": "heart_rate",
+      "patch": {
+        "end": {
+          "utc": "2026-11-30T09:05:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "valid": false,
+      "field": "end"
+    },
+    {
+      "name": "resting heart rate without a record ID",
+      "base": "resting_heart_rate",
+      "remove": [
+        "sourceRecordId"
+      ],
+      "valid": false,
+      "field": "sourceRecordId"
+    },
+    {
+      "name": "resting heart rate from the aggregate source",
+      "base": "resting_heart_rate",
+      "patch": {
+        "sourceKey": "health_connect:aggregate"
+      },
+      "valid": false,
+      "field": "sourceKey"
+    },
+    {
+      "name": "resting heart rate of 300",
+      "base": "resting_heart_rate",
+      "patch": {
+        "bpm": 300
+      },
+      "valid": false,
+      "field": "bpm"
+    },
+    {
+      "name": "a time zone matching the recorded offset",
+      "base": "resting_heart_rate",
+      "patch": {
+        "at": {
+          "utc": "2026-11-30T06:30:00.000Z",
+          "timeZone": "America/New_York",
+          "utcOffsetMinutes": -300
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "a whole-hour offset zone when the phone's zone did not match",
+      "base": "resting_heart_rate",
+      "patch": {
+        "at": {
+          "utc": "2026-11-30T06:30:00.000Z",
+          "timeZone": "Etc/GMT-3",
+          "utcOffsetMinutes": 180
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "an offset that does not match the zone",
+      "base": "resting_heart_rate",
+      "patch": {
+        "at": {
+          "utc": "2026-11-30T06:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 120
+        }
+      },
+      "valid": false,
+      "field": "at"
+    },
+    {
+      "name": "a local time without an offset",
+      "base": "resting_heart_rate",
+      "patch": {
+        "at": {
+          "utc": "2026-11-30T06:30:00",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "valid": false,
+      "field": "at"
+    },
+    {
+      "name": "sleep without detailed stages",
+      "base": "sleep_session",
+      "patch": {
+        "stages": {
+          "status": "missing",
+          "reason": "source_unavailable"
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "sleep with only some stages",
+      "base": "sleep_session",
+      "patch": {
+        "stages": {
+          "status": "present",
+          "deepMinutes": 60
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "present stages with no durations",
+      "base": "sleep_session",
+      "patch": {
+        "stages": {
+          "status": "present"
+        }
+      },
+      "valid": false,
+      "field": "stages"
+    },
+    {
+      "name": "stages longer than the night",
+      "base": "sleep_session",
+      "patch": {
+        "stages": {
+          "status": "present",
+          "lightMinutes": 481
+        }
+      },
+      "valid": false,
+      "field": "stages"
+    },
+    {
+      "name": "an unknown missing reason",
+      "base": "sleep_session",
+      "patch": {
+        "stages": {
+          "status": "missing",
+          "reason": "zero"
+        }
+      },
+      "valid": false,
+      "field": "stages.reason"
+    },
+    {
+      "name": "sleep longer than 24 hours",
+      "base": "sleep_session",
+      "patch": {
+        "start": {
+          "utc": "2026-11-28T05:59:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "valid": false,
+      "field": "end"
+    },
+    {
+      "name": "sleep ending before it starts",
+      "base": "sleep_session",
+      "patch": {
+        "end": {
+          "utc": "2026-11-29T21:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "valid": false,
+      "field": "end"
+    },
+    {
+      "name": "an unknown activity type",
+      "base": "exercise_session",
+      "patch": {
+        "activityType": "yoga"
+      },
+      "valid": false,
+      "field": "activityType"
+    },
+    {
+      "name": "an unknown kind",
+      "base": "steps",
+      "patch": {
+        "kind": "calories"
+      },
+      "valid": false,
+      "field": "kind"
+    },
+    {
+      "name": "a blank idempotency key",
+      "base": "steps",
+      "patch": {
+        "idempotencyKey": " "
+      },
+      "valid": false,
+      "field": "idempotencyKey"
+    },
+    {
+      "name": "a modification time without Z",
+      "base": "steps",
+      "patch": {
+        "sourceUpdatedAt": "2026-11-30T09:05:00+01:00"
+      },
+      "valid": false,
+      "field": "sourceUpdatedAt"
+    },
+    {
+      "name": "deleted must be a boolean",
+      "base": "steps",
+      "patch": {
+        "deleted": "yes"
+      },
+      "valid": false,
+      "field": "deleted"
+    },
+    {
+      "name": "a deletion needs only the identity",
+      "base": "sleep_session",
+      "patch": {
+        "deleted": true
+      },
+      "remove": [
+        "start",
+        "end",
+        "stages"
+      ],
+      "valid": true
+    },
+    {
+      "name": "a deleted bucket",
+      "base": "steps",
+      "patch": {
+        "deleted": true
+      },
+      "remove": [
+        "start",
+        "end",
+        "count",
+        "dataOrigins"
+      ],
+      "valid": true
+    }
+  ],
+  "sourceCases": [
+    {
+      "name": "aggregate and provider sources",
+      "sources": [
+        {
+          "sourceKey": "health_connect:aggregate",
+          "providerPackage": null
+        },
+        {
+          "sourceKey": "health_connect:com.xiaomi.wearable",
+          "providerPackage": "com.xiaomi.wearable"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "name": "a provider source without a package",
+      "sources": [
+        {
+          "sourceKey": "health_connect:com.xiaomi.wearable"
+        }
+      ],
+      "valid": false,
+      "field": "sources[0].providerPackage"
+    },
+    {
+      "name": "a key not built from the package",
+      "sources": [
+        {
+          "sourceKey": "health_connect:com.other",
+          "providerPackage": "com.xiaomi.wearable"
+        }
+      ],
+      "valid": false,
+      "field": "sources[0].sourceKey"
+    },
+    {
+      "name": "a source of another kind",
+      "sources": [
+        {
+          "sourceKey": "manual_entry",
+          "providerPackage": "com.xiaomi.wearable"
+        }
+      ],
+      "valid": false,
+      "field": "sources[0].sourceKey"
+    },
+    {
+      "name": "the aggregate source with a package",
+      "sources": [
+        {
+          "sourceKey": "health_connect:aggregate",
+          "providerPackage": "com.xiaomi.wearable"
+        }
+      ],
+      "valid": false,
+      "field": "sources[0].providerPackage"
+    },
+    {
+      "name": "a source listed twice",
+      "sources": [
+        {
+          "sourceKey": "health_connect:aggregate"
+        },
+        {
+          "sourceKey": "health_connect:aggregate"
+        }
+      ],
+      "valid": false,
+      "field": "sources[1].sourceKey"
+    }
+  ],
+  "selectSessions": [
+    {
+      "name": "one session is kept",
+      "sessions": [
+        {
+          "id": "a",
+          "origin": "com.xiaomi.wearable",
+          "startUtc": "2026-11-29T22:00:00.000Z",
+          "endUtc": "2026-11-30T06:00:00.000Z",
+          "hasStages": true
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "the same night from two apps: the one with stages wins",
+      "sessions": [
+        {
+          "id": "phone",
+          "origin": "com.google.android.apps.fitness",
+          "startUtc": "2026-11-29T21:50:00.000Z",
+          "endUtc": "2026-11-30T06:30:00.000Z",
+          "hasStages": false
+        },
+        {
+          "id": "band",
+          "origin": "com.xiaomi.wearable",
+          "startUtc": "2026-11-29T22:00:00.000Z",
+          "endUtc": "2026-11-30T06:00:00.000Z",
+          "hasStages": true
+        }
+      ],
+      "expected": [
+        "band"
+      ]
+    },
+    {
+      "name": "a manual entry wins over imported data",
+      "sessions": [
+        {
+          "id": "band",
+          "origin": "com.xiaomi.wearable",
+          "startUtc": "2026-11-29T22:00:00.000Z",
+          "endUtc": "2026-11-30T06:00:00.000Z",
+          "hasStages": true
+        },
+        {
+          "id": "manual",
+          "origin": "manual_entry",
+          "startUtc": "2026-11-29T22:30:00.000Z",
+          "endUtc": "2026-11-30T06:15:00.000Z",
+          "hasStages": false
+        }
+      ],
+      "expected": [
+        "manual"
+      ]
+    },
+    {
+      "name": "without stages the longer one wins",
+      "sessions": [
+        {
+          "id": "short",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T07:00:00.000Z",
+          "endUtc": "2026-11-30T07:30:00.000Z"
+        },
+        {
+          "id": "long",
+          "origin": "com.b.app",
+          "startUtc": "2026-11-30T07:05:00.000Z",
+          "endUtc": "2026-11-30T07:45:00.000Z"
+        }
+      ],
+      "expected": [
+        "long"
+      ]
+    },
+    {
+      "name": "equal sessions: the package name decides",
+      "sessions": [
+        {
+          "id": "z",
+          "origin": "com.z.app",
+          "startUtc": "2026-11-30T07:00:00.000Z",
+          "endUtc": "2026-11-30T07:30:00.000Z"
+        },
+        {
+          "id": "a",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T07:00:00.000Z",
+          "endUtc": "2026-11-30T07:30:00.000Z"
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "an overlap of less than half the shorter session is not a duplicate",
+      "sessions": [
+        {
+          "id": "first",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T07:00:00.000Z",
+          "endUtc": "2026-11-30T08:00:00.000Z"
+        },
+        {
+          "id": "second",
+          "origin": "com.b.app",
+          "startUtc": "2026-11-30T07:50:00.000Z",
+          "endUtc": "2026-11-30T08:30:00.000Z"
+        }
+      ],
+      "expected": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "name": "exactly half of the shorter session is a duplicate",
+      "sessions": [
+        {
+          "id": "first",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T07:00:00.000Z",
+          "endUtc": "2026-11-30T08:00:00.000Z"
+        },
+        {
+          "id": "second",
+          "origin": "com.b.app",
+          "startUtc": "2026-11-30T07:40:00.000Z",
+          "endUtc": "2026-11-30T08:20:00.000Z"
+        }
+      ],
+      "expected": [
+        "first"
+      ]
+    },
+    {
+      "name": "sessions from the same app are never duplicates",
+      "sessions": [
+        {
+          "id": "nap1",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T13:00:00.000Z",
+          "endUtc": "2026-11-30T13:30:00.000Z"
+        },
+        {
+          "id": "nap2",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T13:10:00.000Z",
+          "endUtc": "2026-11-30T13:40:00.000Z"
+        }
+      ],
+      "expected": [
+        "nap1",
+        "nap2"
+      ]
+    },
+    {
+      "name": "touching sessions do not overlap",
+      "sessions": [
+        {
+          "id": "first",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T07:00:00.000Z",
+          "endUtc": "2026-11-30T08:00:00.000Z"
+        },
+        {
+          "id": "second",
+          "origin": "com.b.app",
+          "startUtc": "2026-11-30T08:00:00.000Z",
+          "endUtc": "2026-11-30T09:00:00.000Z"
+        }
+      ],
+      "expected": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "name": "results are in start order",
+      "sessions": [
+        {
+          "id": "late",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T18:00:00.000Z",
+          "endUtc": "2026-11-30T19:00:00.000Z"
+        },
+        {
+          "id": "early",
+          "origin": "com.a.app",
+          "startUtc": "2026-11-30T07:00:00.000Z",
+          "endUtc": "2026-11-30T08:00:00.000Z"
+        }
+      ],
+      "expected": [
+        "early",
+        "late"
+      ]
+    }
+  ],
+  "selectDailyValues": [
+    {
+      "name": "one value per local date: the latest",
+      "values": [
+        {
+          "id": "early",
+          "origin": "com.a.app",
+          "atUtc": "2026-11-30T05:00:00.000Z",
+          "localDate": "2026-11-30"
+        },
+        {
+          "id": "late",
+          "origin": "com.b.app",
+          "atUtc": "2026-11-30T09:00:00.000Z",
+          "localDate": "2026-11-30"
+        }
+      ],
+      "expected": [
+        "late"
+      ]
+    },
+    {
+      "name": "same time: the package name decides",
+      "values": [
+        {
+          "id": "z",
+          "origin": "com.z.app",
+          "atUtc": "2026-11-30T05:00:00.000Z",
+          "localDate": "2026-11-30"
+        },
+        {
+          "id": "a",
+          "origin": "com.a.app",
+          "atUtc": "2026-11-30T05:00:00.000Z",
+          "localDate": "2026-11-30"
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "different dates are kept in date order",
+      "values": [
+        {
+          "id": "b",
+          "origin": "com.a.app",
+          "atUtc": "2026-11-30T05:00:00.000Z",
+          "localDate": "2026-11-30"
+        },
+        {
+          "id": "a",
+          "origin": "com.a.app",
+          "atUtc": "2026-11-29T05:00:00.000Z",
+          "localDate": "2026-11-29"
+        }
+      ],
+      "expected": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

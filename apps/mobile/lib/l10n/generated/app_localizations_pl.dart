@@ -99,7 +99,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Sen, kroki i tętno do szacowania Twojego rytmu. Import pojawi się w jednej z kolejnych wersji.';
+      'Sen, kroki, tętno i ćwiczenia z Health Connect do szacowania Twojego rytmu. Odczytywane dopiero, gdy pozwolisz na każdy rodzaj także w Health Connect.';
 
   @override
   String get consentDeviceUsageTitle => 'Wzorce korzystania z telefonu';
@@ -126,7 +126,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get consentScopesLabel => 'Rodzaje danych';
 
   @override
-  String get consentScopeSleepDuration => 'Długość snu';
+  String get consentScopeSleepDuration => 'Sen i fazy snu';
 
   @override
   String get consentScopeSteps => 'Kroki';
@@ -948,4 +948,343 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get lifeEventInvalidEnd =>
       'Koniec musi być po początku i w dozwolonym czasie trwania.';
+
+  @override
+  String get lifeEventTypeSleep => 'Sen';
+
+  @override
+  String get sleepNewTitle => 'Ostatni sen';
+
+  @override
+  String get sleepWentToBed => 'Położenie się spać';
+
+  @override
+  String get sleepWokeUp => 'Pobudka';
+
+  @override
+  String get sleepInvalidLength => 'Sen musi trwać od 30 minut do 18 godzin.';
+
+  @override
+  String get consentScopeExerciseSessions => 'Sesje ćwiczeń';
+
+  @override
+  String get settingsHealthConnectSubtitle =>
+      'Odczyt kroków, tętna, snu i ćwiczeń z opaski';
+
+  @override
+  String get healthConnectTitle => 'Health Connect';
+
+  @override
+  String get healthIntro =>
+      'FlowWave może odczytywać dane, które opaska lub telefon zapisują w Health Connect, na przykład Mi Fitness. Tylko odczytuje, nigdy nie zapisuje, i tylko rodzaje, na które pozwolisz.';
+
+  @override
+  String get healthNotInstalled => 'Health Connect nie jest zainstalowane';
+
+  @override
+  String get healthNotInstalledBody =>
+      'Zainstaluj Health Connect z Google Play, aby importować dane z opaski.';
+
+  @override
+  String get healthInstall => 'Zainstaluj Health Connect';
+
+  @override
+  String get healthUpdateRequired => 'Health Connect wymaga aktualizacji';
+
+  @override
+  String get healthUpdateRequiredBody =>
+      'Zainstalowana wersja Health Connect jest za stara dla FlowWave.';
+
+  @override
+  String get healthUpdate => 'Zaktualizuj Health Connect';
+
+  @override
+  String get healthStoreMissing =>
+      'Nie udało się otworzyć Health Connect na tym telefonie.';
+
+  @override
+  String get healthStatusConnected => 'Połączono';
+
+  @override
+  String get healthStatusNotConnected => 'Nie połączono';
+
+  @override
+  String healthLastSync(String time) {
+    return 'Ostatnia udana synchronizacja: $time';
+  }
+
+  @override
+  String get healthLastSyncNever => 'Jeszcze nie zsynchronizowano';
+
+  @override
+  String get healthConsentOutdated =>
+      'Treść zgody się zmieniła. Połącz ponownie, aby potwierdzić, co FlowWave może odczytywać.';
+
+  @override
+  String get healthConnect => 'Połącz';
+
+  @override
+  String get healthChooseTypes => 'Wybierz rodzaje danych';
+
+  @override
+  String get healthSyncNow => 'Synchronizuj teraz';
+
+  @override
+  String get healthManagePermissions =>
+      'Zarządzaj uprawnieniami w Health Connect';
+
+  @override
+  String get healthImportHistory => 'Importuj starszą historię (do 90 dni)';
+
+  @override
+  String get healthHistoryImported => 'Zaimportowano starszą historię.';
+
+  @override
+  String get healthHistoryNotAllowed =>
+      'Starsza historia nie została dozwolona w Health Connect.';
+
+  @override
+  String get healthDisconnect => 'Rozłącz';
+
+  @override
+  String get healthDisconnectTitle => 'Rozłączyć Health Connect?';
+
+  @override
+  String get healthDisconnectBody =>
+      'FlowWave przestanie odczytywać dane, wycofa Twoją zgodę i poprosi Health Connect o usunięcie uprawnień.';
+
+  @override
+  String get healthDisconnectDelete =>
+      'Usuń też zaimportowane dane na tym telefonie i na serwerze';
+
+  @override
+  String get healthCancel => 'Anuluj';
+
+  @override
+  String get healthDisconnected =>
+      'Rozłączono. Zaimportowane dane zostały zachowane.';
+
+  @override
+  String get healthDisconnectedDeleted =>
+      'Rozłączono i usunięto zaimportowane dane.';
+
+  @override
+  String get healthConnected => 'Połączono. Pierwszy import został wykonany.';
+
+  @override
+  String get healthNothingAllowed =>
+      'Nie dozwolono żadnego rodzaju danych, więc nic nie jest odczytywane.';
+
+  @override
+  String healthSyncDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zaimportowano $count zmiany.',
+      many: 'Zaimportowano $count zmian.',
+      few: 'Zaimportowano $count zmiany.',
+      one: 'Zaimportowano 1 zmianę.',
+      zero: 'Dane są aktualne.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthRevokedNotice(String types) {
+    return 'Wyłączone w Health Connect, nie są już odczytywane: $types';
+  }
+
+  @override
+  String get healthErrorPermission =>
+      'Health Connect odmówiło dostępu. Sprawdź uprawnienia.';
+
+  @override
+  String get healthErrorRateLimited =>
+      'Health Connect poprosiło FlowWave o odczekanie. Spróbuj później.';
+
+  @override
+  String get healthErrorUnavailable => 'Health Connect jest teraz niedostępne.';
+
+  @override
+  String healthErrorOther(String code) {
+    return 'Import się nie udał ($code).';
+  }
+
+  @override
+  String get healthMetricsTitle => 'Rodzaje danych';
+
+  @override
+  String get healthMetricUnavailable => 'Health Connect jest niedostępne';
+
+  @override
+  String get healthMetricSwitchedOff => 'Wyłączone w Health Connect';
+
+  @override
+  String get healthMetricNotAllowed => 'Niedozwolone we FlowWave';
+
+  @override
+  String get healthMetricNoData =>
+      'Odczytywane · brak danych w zaimportowanym okresie';
+
+  @override
+  String healthMetricLatest(String day, String sources) {
+    return 'Odczytywane · najnowsze dane $day z $sources';
+  }
+
+  @override
+  String get healthMetricNotUsed => 'Jeszcze nieużywane przez FlowWave';
+
+  @override
+  String get healthMetricActiveCalories => 'Aktywne kalorie';
+
+  @override
+  String get healthMetricTotalCalories => 'Kalorie łącznie';
+
+  @override
+  String get healthMetricDistance => 'Dystans';
+
+  @override
+  String get healthMetricHrv => 'Zmienność rytmu serca';
+
+  @override
+  String get healthMetricOxygenSaturation => 'Saturacja tlenem';
+
+  @override
+  String get healthNotMedical =>
+      'FlowWave nie jest wyrobem medycznym. Wartości z Health Connect nie służą do diagnozy.';
+
+  @override
+  String get healthConnectSheetTitle => 'Co odczytuje FlowWave';
+
+  @override
+  String get healthConnectSheetBody =>
+      'Za chwilę Health Connect zapyta o każdy rodzaj danych. Możesz wyłączyć dowolny; FlowWave odczyta tylko to, na co pozwolisz.';
+
+  @override
+  String get healthConnectContinue => 'Przejdź do Health Connect';
+
+  @override
+  String get healthPurposeSteps =>
+      'Sumy godzinowe, aby widzieć, kiedy byłeś aktywny.';
+
+  @override
+  String get healthPurposeHeartRate =>
+      'Minimum, średnia i maksimum na 5 minut, jako jedno z wejść rytmu energii.';
+
+  @override
+  String get healthPurposeRestingHeartRate =>
+      'Jedna wartość dziennie, aby porównywać dni z Twoim zwykłym poziomem.';
+
+  @override
+  String get healthPurposeSleep =>
+      'Kiedy spałeś oraz, jeśli opaska je rejestruje, fazy snu.';
+
+  @override
+  String get healthPurposeExercise =>
+      'Rodzaj, początek i koniec treningów. Tytuły, notatki i trasy nigdy nie są odczytywane.';
+
+  @override
+  String get healthRationaleTitle => 'Health Connect i Twoja prywatność';
+
+  @override
+  String get healthRationaleIntro =>
+      'FlowWave szacuje Twój osobisty rytm energii i skupienia. Za Twoją zgodą odczytuje z Health Connect te rodzaje danych:';
+
+  @override
+  String get healthRationaleReadOnly =>
+      'FlowWave tylko odczytuje. Nigdy niczego nie zapisuje ani nie zmienia w Health Connect.';
+
+  @override
+  String get healthRationaleOnPhone =>
+      'Zaimportowane dane są przechowywane w zaszyfrowanej postaci na tym telefonie. Opuszczają telefon tylko po zalogowaniu, w celu synchronizacji z kontem FlowWave.';
+
+  @override
+  String get healthRationaleNotRead =>
+      'Kalorie, dystans, zmienność rytmu serca i saturacja nie są odczytywane.';
+
+  @override
+  String get healthRationaleWithdraw =>
+      'W każdej chwili możesz wyłączyć dowolny rodzaj danych w Health Connect lub rozłączyć się we FlowWave i usunąć zaimportowane dane.';
+
+  @override
+  String get healthDiagnosticsTitle => 'Diagnostyka Health Connect';
+
+  @override
+  String get healthDiagnosticsIntro =>
+      'Do rozwiązywania problemów. Pokazuje stan importu bez żadnych wartości zdrowotnych.';
+
+  @override
+  String get healthDiagnosticsStatus => 'Stan';
+
+  @override
+  String get healthDiagnosticsAvailability => 'Health Connect';
+
+  @override
+  String get healthDiagnosticsAvailable => 'Dostępne';
+
+  @override
+  String get healthDiagnosticsBackground => 'Odczyt w tle obsługiwany';
+
+  @override
+  String get healthDiagnosticsHistory => 'Odczyt historii obsługiwany';
+
+  @override
+  String get healthDiagnosticsHistoryGranted =>
+      'Uprawnienie do historii przyznane';
+
+  @override
+  String get healthDiagnosticsConsent => 'Zgoda we FlowWave';
+
+  @override
+  String get healthDiagnosticsPermission => 'Uprawnienie w Health Connect';
+
+  @override
+  String get healthDiagnosticsConsentScope => 'Dozwolone we FlowWave';
+
+  @override
+  String get healthDiagnosticsToken => 'Zapisany token zmian';
+
+  @override
+  String get healthDiagnosticsLastAttempt => 'Ostatnia próba';
+
+  @override
+  String get healthDiagnosticsLastSuccess => 'Ostatni sukces';
+
+  @override
+  String get healthDiagnosticsLastError => 'Ostatni błąd';
+
+  @override
+  String get healthDiagnosticsNoError => 'Brak';
+
+  @override
+  String get healthDiagnosticsStored => 'Zapisane rekordy';
+
+  @override
+  String get healthDiagnosticsWaiting => 'Czekające na wysłanie';
+
+  @override
+  String get healthDiagnosticsRejected => 'Odrzucone przez serwer';
+
+  @override
+  String get healthDiagnosticsSkipped =>
+      'Pominięte jako poza zakresem (ostatni import)';
+
+  @override
+  String get healthReadAgain => 'Odczytaj wszystko ponownie';
+
+  @override
+  String get healthReadAgainHint =>
+      'Ponownie odczytuje zaimportowany okres. Niezmienione rekordy są rozpoznawane i nie są wysyłane ponownie.';
+
+  @override
+  String get healthYes => 'Tak';
+
+  @override
+  String get healthNo => 'Nie';
+
+  @override
+  String get healthUnknown => 'Nieznane';
+
+  @override
+  String get healthNever => 'Nigdy';
 }

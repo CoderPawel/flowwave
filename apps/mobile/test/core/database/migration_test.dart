@@ -6,10 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../generated_migrations/schema.dart';
 import '../../generated_migrations/schema_v1.dart' as v1;
 import '../../generated_migrations/schema_v2.dart' as v2;
+import '../../generated_migrations/schema_v3.dart' as v3;
 
 /// Every schema version is kept in `drift_schemas/`; the helpers in
 /// `test/generated_migrations/` are generated from it
 /// (`dart run drift_dev schema generate drift_schemas/ test/generated_migrations/`).
+/// The app always migrates to the newest version, so every older version is
+/// checked against it.
 void main() {
   late SchemaVerifier verifier;
 
@@ -18,12 +21,15 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  for (final (from, to) in [(1, 2), (1, 3), (2, 3)]) {
-    test('upgrading from version $from gives the version $to schema', () async {
+  const latest = 4;
+
+  for (final from in [1, 2, 3]) {
+    test('upgrading from version $from gives the newest schema', () async {
       final connection = await verifier.startAt(from);
       final db = AppDatabase(connection);
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, to);
+      expect(db.schemaVersion, latest);
+      await verifier.migrateAndValidate(db, latest);
     });
   }
 
@@ -43,7 +49,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, latest);
 
     final settings = await db.select(db.localSettings).getSingle();
     expect(settings.languagePreference, 'pl');
@@ -53,7 +59,7 @@ void main() {
     expect(await db.select(db.checkIns).get(), isEmpty);
   });
 
-  test('upgrading to version 3 keeps check-ins and adds no events', () async {
+  test('upgrading from version 2 keeps check-ins and adds no events', () async {
     final schema = await verifier.schemaAt(2);
     final old = v2.DatabaseAtV2(schema.newConnection());
     await old.customStatement(
@@ -71,7 +77,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, latest);
 
     expect(
       (await db.select(db.localSettings).getSingle()).remindersEnabled,
@@ -79,5 +85,46 @@ void main() {
     );
     expect(await db.select(db.checkIns).get(), hasLength(1));
     expect(await db.select(db.lifeEvents).get(), isEmpty);
+  });
+
+  test('upgrading from version 3 keeps events and consent, and allows '
+      'sleep', () async {
+    final schema = await verifier.schemaAt(3);
+    final old = v3.DatabaseAtV3(schema.newConnection());
+    await old.customStatement('INSERT INTO local_settings (id) VALUES (1)');
+    await old.customStatement(
+      'INSERT INTO life_events (id, type, choice, start_at_utc, '
+      'start_time_zone, start_utc_offset_minutes, version) '
+      "VALUES ('e-1', 'meal', 'small', '2026-11-29T12:00:00.000Z', "
+      "'Europe/Warsaw', 60, 1)",
+    );
+    await old.customStatement(
+      'INSERT INTO consent_decisions (id, consent_type, source_id, state, '
+      'scopes, policy_version, decided_at_utc, decided_time_zone, '
+      'decided_utc_offset_minutes) '
+      "VALUES ('d-1', 'health_data', 'health_connect', 'granted', "
+      "'[\"steps\"]', '2026-11-28', '2026-11-28T09:00:00.000Z', "
+      "'Europe/Warsaw', 60)",
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, latest);
+
+    final events = await db.select(db.lifeEvents).get();
+    expect(events.single.choice, 'small');
+    final decision = await db.select(db.consentDecisions).getSingle();
+    expect(decision.deleteCollectedData, isFalse);
+    expect(await db.select(db.healthRecords).get(), isEmpty);
+    expect(await db.select(db.healthSyncStates).get(), isEmpty);
+    await db.customStatement(
+      'INSERT INTO life_events (id, type, start_at_utc, start_time_zone, '
+      'start_utc_offset_minutes, end_at_utc, end_time_zone, '
+      'end_utc_offset_minutes, version) '
+      "VALUES ('s-1', 'sleep', '2026-11-29T22:00:00.000Z', 'Europe/Warsaw', "
+      "60, '2026-11-30T06:00:00.000Z', 'Europe/Warsaw', 60, 1)",
+    );
+    expect(await db.select(db.lifeEvents).get(), hasLength(2));
   });
 }

@@ -7,6 +7,9 @@ import '../features/auth/presentation/register_screen.dart';
 import '../features/check_in/presentation/check_in_form_screen.dart';
 import '../features/check_in/presentation/check_in_screen.dart';
 import '../features/consent/presentation/consent_selection_screen.dart';
+import '../features/health_connect/presentation/health_connect_diagnostics_screen.dart';
+import '../features/health_connect/presentation/health_connect_rationale_screen.dart';
+import '../features/health_connect/presentation/health_connect_screen.dart';
 import '../features/insights/presentation/insights_screen.dart';
 import '../features/life_events/presentation/life_event_edit_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
@@ -106,6 +109,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             CheckInFormScreen(checkInId: state.pathParameters['id']),
       ),
       GoRoute(
+        path: Routes.newSleep,
+        builder: (context, state) => const LifeEventEditScreen.newSleep(),
+      ),
+      GoRoute(
         path: Routes.editLifeEventPattern,
         builder: (context, state) =>
             LifeEventEditScreen(eventId: state.pathParameters['id']!),
@@ -117,6 +124,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.dataPrivacy,
         builder: (context, state) => const DataPrivacyScreen(),
+      ),
+      GoRoute(
+        path: Routes.healthConnect,
+        builder: (context, state) => const HealthConnectScreen(),
+      ),
+      GoRoute(
+        path: Routes.healthConnectDiagnostics,
+        builder: (context, state) => const HealthConnectDiagnosticsScreen(),
+      ),
+      GoRoute(
+        path: Routes.healthConnectRationale,
+        builder: (context, state) => const HealthConnectRationaleScreen(),
       ),
       GoRoute(
         path: Routes.settingsLogin,
@@ -138,7 +157,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// Where to go instead of [location], or `null` to stay. Until startup
 /// finishes ([onboardingCompleted] is `null`) only the startup screen shows;
-/// until onboarding is complete only the welcome flow does.
+/// until onboarding is complete only the welcome flow does, and the Health
+/// Connect rationale, which Health Connect may open at any time.
 String? redirectFor({
   required String location,
   required bool? onboardingCompleted,
@@ -146,6 +166,7 @@ String? redirectFor({
   if (onboardingCompleted == null) {
     return location == Routes.splash ? null : Routes.splash;
   }
+  if (location == Routes.healthConnectRationale) return null;
   final inWelcome = location.startsWith('${Routes.welcome}/');
   if (!onboardingCompleted) return inWelcome ? null : Routes.privacyIntro;
   if (location == Routes.splash || inWelcome) return Routes.today;

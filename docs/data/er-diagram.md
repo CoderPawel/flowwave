@@ -111,6 +111,7 @@ erDiagram
         double value "nullable"
         missing_reason value_missing_reason "nullable"
         varchar source_record_id UK "per source"
+        varchar_array data_origins "aggregates: contributing packages"
         varchar idempotency_key UK "per user"
     }
     sleep_sessions {
@@ -121,6 +122,7 @@ erDiagram
         timestamptz end_at_utc
         smallint deep_sleep_minutes "nullable"
         missing_reason stages_missing_reason "nullable"
+        varchar note "manual entry, nullable"
         varchar idempotency_key UK "per user"
     }
     activity_sessions {

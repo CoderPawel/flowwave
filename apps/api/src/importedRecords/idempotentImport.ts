@@ -5,11 +5,13 @@ import { withDatabaseErrors } from '../prisma/databaseErrors.js';
 /**
  * Result of importing one record:
  * - `inserted`: the record was new;
- * - `unchanged`: an identical record was already stored (a retried import);
+ * - `unchanged`: an identical record was already stored (a retried import),
+ *   or a deletion found nothing left to delete;
  * - `updated`: the source changed the record since it was stored;
- * - `stale`: a newer version is already stored, so the incoming one was ignored.
+ * - `stale`: a newer version is already stored, so the incoming one was ignored;
+ * - `deleted`: the source deleted the record, which is now a tombstone.
  */
-export type ImportOutcome = 'inserted' | 'unchanged' | 'updated' | 'stale';
+export type ImportOutcome = 'inserted' | 'unchanged' | 'updated' | 'stale' | 'deleted';
 
 export interface ImportResult {
   readonly outcome: ImportOutcome;
@@ -42,15 +44,24 @@ export function decideExistingImport(params: {
   throw new IdempotencyConflictError(params.idempotencyKey);
 }
 
-/** Compares column values as stored by Prisma: dates by instant, everything else strictly. */
+/** Compares column values as stored by Prisma: dates by instant, arrays element by element, everything else strictly. */
 export function sameColumnValues(stored: Readonly<Record<string, unknown>>, incoming: Readonly<Record<string, unknown>>): boolean {
-  return Object.entries(incoming).every(([column, value]) => {
-    const current = stored[column];
-    if (value instanceof Date || current instanceof Date) {
-      return value instanceof Date && current instanceof Date && value.getTime() === current.getTime();
-    }
-    return current === value;
-  });
+  return Object.entries(incoming).every(([column, value]) => sameValue(stored[column], value));
+}
+
+function sameValue(current: unknown, value: unknown): boolean {
+  if (value instanceof Date || current instanceof Date) {
+    return value instanceof Date && current instanceof Date && value.getTime() === current.getTime();
+  }
+  if (Array.isArray(value) || Array.isArray(current)) {
+    return (
+      Array.isArray(value) &&
+      Array.isArray(current) &&
+      value.length === current.length &&
+      value.every((item, index) => sameValue(current[index], item))
+    );
+  }
+  return current === value;
 }
 
 export interface IdempotentImportSteps<Row extends { readonly id: string; readonly sourceUpdatedAtUtc: Date }> {
@@ -93,4 +104,30 @@ export async function importIdempotently<Row extends { readonly id: string; read
   }
   const updated = await withDatabaseErrors(() => steps.updateIfOlder(existing.id));
   return { outcome: updated === 1 ? 'updated' : 'stale', id: existing.id };
+}
+
+export interface TombstoneSteps<Row extends { readonly id: string; readonly sourceUpdatedAtUtc: Date; readonly deletedAtUtc: Date | null }> {
+  readonly sourceUpdatedAt: Date;
+  /** Finds the stored row by the record's import identity. */
+  readonly findExisting: () => Promise<Row | null>;
+  /** Marks the row deleted only if its stored source time is not newer; resolves to the number of updated rows. */
+  readonly markDeletedIfNotNewer: (id: string) => Promise<number>;
+}
+
+/**
+ * Applies a deletion at the source as a tombstone (decision 0018). Deleting
+ * again, or deleting a record that was never stored, changes nothing; a
+ * version newer than the deletion is kept.
+ */
+export async function tombstoneIdempotently<
+  Row extends { readonly id: string; readonly sourceUpdatedAtUtc: Date; readonly deletedAtUtc: Date | null },
+>(steps: TombstoneSteps<Row>): Promise<ImportResult | null> {
+  const existing = await steps.findExisting();
+  if (!existing) return null;
+  if (existing.deletedAtUtc !== null) return { outcome: 'unchanged', id: existing.id };
+  if (existing.sourceUpdatedAtUtc.getTime() > steps.sourceUpdatedAt.getTime()) {
+    return { outcome: 'stale', id: existing.id };
+  }
+  const updated = await withDatabaseErrors(() => steps.markDeletedIfNotNewer(existing.id));
+  return { outcome: updated === 1 ? 'deleted' : 'stale', id: existing.id };
 }

@@ -20,8 +20,8 @@ is collected.
 | 4 | Authentication, consent, export, deletion | Yes | Done ([#5](https://github.com/CoderPawel/flowwave/pull/5), [0013](architecture/0013-authentication-and-sessions.md), [0014](architecture/0014-consent-types-export-and-deletion.md)) |
 | 5 | Flutter app foundation | Yes | Done ([#6](https://github.com/CoderPawel/flowwave/pull/6), [0015](architecture/0015-flutter-app-architecture.md)) |
 | 6 | Self check-in | Yes | Done ([#7](https://github.com/CoderPawel/flowwave/pull/7), [0016](architecture/0016-self-check-in.md)) |
-| 7 | Lifestyle events and focus sessions | Yes | Done in a pull request ([0017](architecture/0017-lifestyle-events.md)) |
-| 8 | Health Connect | Yes | Planned |
+| 7 | Lifestyle events and focus sessions | Yes | Done ([#8](https://github.com/CoderPawel/flowwave/pull/8), [0017](architecture/0017-lifestyle-events.md)) |
+| 8 | Health Connect | Yes | Done in a pull request ([0018](architecture/0018-health-connect-import.md), [device testing](testing/health-connect-device-testing.md)) |
 | 9 | Android device-usage aggregation | Yes | Planned |
 | 10 | Offline-first synchronization | Yes | Planned |
 | 11 | Rhythm engine v1 | Yes | Planned; needs decision A |
@@ -171,6 +171,21 @@ includes users without a wearable
 ([0017](architecture/0017-lifestyle-events.md)). Active and
 total calories, distance, HRV, and oxygen saturation are deferred until a
 feature uses them, because no step 11–14 calculation needs them (rule 4).
+Implemented with a Kotlin method channel over Google's `connect-client`, a
+Drift import with a changes token per type, `POST /v1/health-imports`,
+Prisma persistence and tests ([0018](architecture/0018-health-connect-import.md)).
+Further changes: the deferred types are listed on the metrics screen as "not
+used by FlowWave yet" and their permissions are not declared; the background
+read permission is not declared until step 10 adds the background worker,
+because Google Play rejects permissions without code that uses them, so
+imports run at app start, on return to the foreground (at most every 15
+minutes) and on "Sync now"; older history is read up to 90 days back; a
+permission switched off in Health Connect narrows or withdraws the consent at
+the next import; heart rate is stored as pooled 5-minute aggregates and
+duplicate sessions from several apps are all kept and chosen by a shared rule
+(`selectSessions`); uploads use batches of up to 200 records because the
+API's request size limit is 100 KB; the sleep consent scope keeps its stored
+name `sleep_duration` with a new consent text version.
 
 **Step 9. Device usage.** Adopted: consent, 30-minute buckets, category
 aggregates, app switches, unlock count, screen-active time, education screen,
@@ -181,7 +196,10 @@ unlocks are counted from the permitted keyguard events. The data-flow document
 changes from hourly totals to 30-minute category buckets.
 
 **Step 10. Synchronization.** Adopted as written; builds on
-[0004](architecture/0004-offline-first-idempotent-sync.md).
+[0004](architecture/0004-offline-first-idempotent-sync.md). Addition from
+step 8: the background worker also runs the Health Connect import and
+requests `READ_HEALTH_DATA_IN_BACKGROUND` when Health Connect supports it
+([0018](architecture/0018-health-connect-import.md)).
 
 **Step 11. Rhythm engine v1.** Adopted as written. Depends on decision A.
 Labels READY, FLOW, RECOVERY, and OVERDRIVE follow the wording rules in the
@@ -214,3 +232,4 @@ steps 3–12 exists and is not required for the Android pilot.
 | 2026-11-28 | Copilot prompt 5 (Flutter foundation), pasted in full | Implemented as step 5. Changes from the prompt: account optional; database encryption with SQLite3MultipleCiphers; Dio replaces `http`; consent applied on the phone at once and queued for upload; export download deferred; Health Connect not added. Prompt saved in [`docs/prompts`](prompts/prompt-05-flutter-foundation.md). |
 | 2026-11-29 | Copilot prompt 6 (check-in), pasted in full | Implemented as step 6. Changes from the prompt: the step 3 check-in kept as form version 1; idempotent `PUT` with a version per edit; edit window measured with the phone's time of the edit; a new check-in within 15 minutes opens the last one; reminders off by default, consent-gated, inexact, with fixed text. Prompt saved in [`docs/prompts`](prompts/prompt-06-check-in.md). |
 | 2026-11-30 | Copilot prompt 7 (lifestyle events), pasted in full | Implemented as step 7. Changes from the prompt: step 3 tables reused with the prompt's labels mapped to stored values; unasked values stored as `not_recorded`; one idempotent `PUT /v1/life-events/{id}` with a version per change and deletion as a version; exercise logged as a `manual_entry` activity session; manual sleep entry moved to step 8. Prompt saved in [`docs/prompts`](prompts/prompt-07-lifestyle-events.md). |
+| 2026-11-30 | Copilot prompt 8 (Health Connect), pasted in full | Implemented as step 8. Changes from the prompt: calories, distance, HRV and oxygen saturation not read (rule 4) but listed as unused; background reading deferred to step 10; history up to 90 days; Kotlin channel instead of a Flutter package; heart rate as pooled 5-minute aggregates; manual sleep entry included; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-08-health-connect.md). |

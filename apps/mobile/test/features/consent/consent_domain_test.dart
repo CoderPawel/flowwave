@@ -73,7 +73,7 @@ void main() {
         'sourceId': 'health_connect',
         'state': 'granted',
         'scopes': ['heart_rate', 'steps'],
-        'policyVersion': '2026-11-26',
+        'policyVersion': '2026-11-30',
         'decidedAt': {
           'utc': '2026-11-28T09:00:00.000Z',
           'timeZone': 'Europe/Warsaw',
@@ -126,6 +126,52 @@ void main() {
         () => create(type: ConsentType.analytics, scopes: const []),
         throwsArgumentError,
         reason: 'only health data has a source',
+      );
+    });
+
+    test('only a withdrawal of health data or device usage can ask to '
+        'delete the collected data', () {
+      final withdrawal = ConsentDecision.create(
+        id: 'id',
+        type: ConsentType.healthData,
+        sourceId: healthConnectSourceId,
+        state: ConsentState.revoked,
+        decidedAt: _at,
+        deleteCollectedData: true,
+      );
+      expect(withdrawal.toJson()['deleteCollectedData'], isTrue);
+
+      final keep = ConsentDecision.create(
+        id: 'id',
+        type: ConsentType.healthData,
+        sourceId: healthConnectSourceId,
+        state: ConsentState.revoked,
+        decidedAt: _at,
+      );
+      expect(keep.deleteCollectedData, isNull);
+      expect(keep.toJson().containsKey('deleteCollectedData'), isFalse);
+
+      expect(
+        () => ConsentDecision.create(
+          id: 'id',
+          type: ConsentType.healthData,
+          sourceId: healthConnectSourceId,
+          state: ConsentState.granted,
+          scopes: const ['steps'],
+          decidedAt: _at,
+          deleteCollectedData: true,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => ConsentDecision.create(
+          id: 'id',
+          type: ConsentType.notifications,
+          state: ConsentState.revoked,
+          decidedAt: _at,
+          deleteCollectedData: true,
+        ),
+        throwsArgumentError,
       );
     });
   });

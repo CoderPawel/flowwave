@@ -286,9 +286,26 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Save a lifestyle event (meal, caffeine, exercise, rest, focus session). The ID and version come from the phone; sending a version again is safe. A version with deleted=true deletes the event. */
+        /** Save a lifestyle event (meal, caffeine, exercise, rest, focus session, sleep entered by hand). The ID and version come from the phone; sending a version again is safe. A version with deleted=true deletes the event. */
         put: operations["LifeEventController_save"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/health-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload records the phone read from Health Connect (decision 0018). Sending a batch again is safe. Each record gets its own result, so an invalid record does not block the others. Needs an active Health Connect consent; each record also needs the consent scope of its kind. */
+        post: operations["HealthImportController_importBatch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -564,12 +581,12 @@ export interface components {
              * @description Never changes for an event.
              * @enum {string}
              */
-            type: "meal" | "caffeine" | "exercise" | "rest" | "focus";
+            type: "meal" | "caffeine" | "exercise" | "rest" | "focus" | "sleep";
             /** @description When it happened (meal, caffeine) or started. At most five minutes in the future. */
             startAt: components["schemas"]["ZonedTimestampDto"];
-            /** @description Exercise (1–600 minutes after startAt) and rest (1–720 minutes): required. Focus: null while running, then up to 1440 minutes after startAt. Meal and caffeine: null. */
+            /** @description Exercise (1–600 minutes after startAt) and rest (1–720 minutes): required. Focus: null while running, then up to 1440 minutes after startAt. Sleep: wake time, 30–1080 minutes after bedtime. Meal and caffeine: null. */
             endAt?: components["schemas"]["ZonedTimestampDto"] | null;
-            /** @description meal: small, medium, large (shown as light, normal, heavy); caffeine: coffee, tea, energy_drink, other; exercise: light, moderate, hard (hard is shown as intense); rest: short_break, walk, nap, screen_free; focus: null */
+            /** @description meal: small, medium, large (shown as light, normal, heavy); caffeine: coffee, tea, energy_drink, other; exercise: light, moderate, hard (hard is shown as intense); rest: short_break, walk, nap, screen_free; focus: null; sleep: null */
             choice?: string | null;
             /**
              * @description Caffeine only; null when left out.
@@ -587,7 +604,7 @@ export interface components {
             /** @description The version the server holds, which can be newer than the one sent. */
             version: number;
             /** @enum {string} */
-            type: "meal" | "caffeine" | "exercise" | "rest" | "focus";
+            type: "meal" | "caffeine" | "exercise" | "rest" | "focus" | "sleep";
             startAt: components["schemas"]["ZonedTimestampDto"];
             endAt: components["schemas"]["ZonedTimestampDto"] | null;
             choice: string | null;
@@ -603,6 +620,39 @@ export interface components {
              * @enum {string}
              */
             outcome: "created" | "updated" | "unchanged" | "superseded";
+        };
+        HealthImportSourceDto: {
+            /** @description "health_connect:aggregate" for buckets Health Connect aggregated, or "health_connect:<package>" for the app that wrote a record. */
+            sourceKey: string;
+            /** @description Package of the app that wrote the data into Health Connect; null for the aggregate source. */
+            providerPackage?: string | null;
+        };
+        HealthImportBatchRequest: {
+            sources: components["schemas"]["HealthImportSourceDto"][];
+            /** @description One of: steps, heart_rate, resting_heart_rate, sleep_session, exercise_session. Every record has kind, sourceKey, idempotencyKey, sourceUpdatedAt (UTC) and deleted; records from one app also have sourceRecordId (the Health Connect record ID). A deletion (deleted=true) needs nothing else. steps: start, end (one whole UTC hour), count, dataOrigins. heart_rate: start, end (5 minutes on a 5-minute UTC boundary), minBpm, avgBpm, maxBpm, sampleCount, dataOrigins. resting_heart_rate: at, bpm. sleep_session: start, end, stages ({status: "present", deepMinutes, lightMinutes, remMinutes, awakeMinutes} with omitted stages null, or {status: "missing", reason}). exercise_session: start, end, activityType (walking, running, cycling, strength_training, sports, other). Times are zoned timestamps {utc, timeZone, utcOffsetMinutes}. Missing values are left out, never sent as zero. */
+            records: {
+                [key: string]: unknown;
+            }[];
+        };
+        HealthImportRecordResult: {
+            /** @description The record’s idempotency key; null when the record had none. */
+            idempotencyKey: string | null;
+            /**
+             * @description inserted: new. unchanged: already stored, or a deletion found nothing to delete. updated: a newer version replaced the stored one. stale: a newer version is already stored. deleted: now a tombstone. rejected: not stored; see code.
+             * @enum {string}
+             */
+            outcome: "inserted" | "unchanged" | "updated" | "stale" | "deleted" | "rejected";
+            /**
+             * @description Why a record was rejected. Rejected records are not retried by the app.
+             * @enum {string}
+             */
+            code?: "validation_failed" | "consent_required" | "idempotency_conflict" | "forbidden_data";
+            /** @description The invalid field, for validation_failed. */
+            field?: string;
+        };
+        HealthImportBatchResponse: {
+            /** @description One result per record, in request order. */
+            results: components["schemas"]["HealthImportRecordResult"][];
         };
     };
     responses: never;
@@ -1098,6 +1148,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaveLifeEventResponse"];
+                };
+            };
+        };
+    };
+    HealthImportController_importBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthImportBatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthImportBatchResponse"];
                 };
             };
         };

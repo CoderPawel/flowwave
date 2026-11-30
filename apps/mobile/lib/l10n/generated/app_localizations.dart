@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// What health data consent covers.
   ///
   /// In en, this message translates to:
-  /// **'Sleep, steps and heart rate, to estimate your rhythm. The import arrives in a later version.'**
+  /// **'Sleep, steps, heart rate and exercise from Health Connect, to estimate your rhythm. Read only after you also allow each type in Health Connect.'**
   String get consentHealthBody;
 
   /// Consent for device usage data.
@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// Health data scope.
   ///
   /// In en, this message translates to:
-  /// **'Sleep duration'**
+  /// **'Sleep and sleep stages'**
   String get consentScopeSleepDuration;
 
   /// Health data scope.
@@ -1692,6 +1692,582 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The end must be after the start and within the allowed length.'**
   String get lifeEventInvalidEnd;
+
+  /// Event type and title of sleep entered by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get lifeEventTypeSleep;
+
+  /// Title of the editor for a new sleep entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night\'s sleep'**
+  String get sleepNewTitle;
+
+  /// Start of sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Went to bed'**
+  String get sleepWentToBed;
+
+  /// End of sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Woke up'**
+  String get sleepWokeUp;
+
+  /// Sleep edit refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep must last 30 minutes to 18 hours.'**
+  String get sleepInvalidLength;
+
+  /// Health data scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise sessions'**
+  String get consentScopeExerciseSessions;
+
+  /// Settings entry of the Health Connect screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Read steps, heart rate, sleep and exercise from your band'**
+  String get settingsHealthConnectSubtitle;
+
+  /// Title of the Health Connect screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect'**
+  String get healthConnectTitle;
+
+  /// Introduction on the Health Connect screen.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave can read data your band or phone writes to Health Connect, such as Mi Fitness. It only reads, never writes, and only the types you allow.'**
+  String get healthIntro;
+
+  /// Availability state.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is not installed'**
+  String get healthNotInstalled;
+
+  /// Explains the install button.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Health Connect from Google Play to import data from your band.'**
+  String get healthNotInstalledBody;
+
+  /// Opens Health Connect in Google Play.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Health Connect'**
+  String get healthInstall;
+
+  /// Availability state.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect needs an update'**
+  String get healthUpdateRequired;
+
+  /// Explains the update button.
+  ///
+  /// In en, this message translates to:
+  /// **'The installed version of Health Connect is too old for FlowWave.'**
+  String get healthUpdateRequiredBody;
+
+  /// Opens Health Connect in Google Play.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Health Connect'**
+  String get healthUpdate;
+
+  /// No store or settings app could be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open Health Connect on this phone.'**
+  String get healthStoreMissing;
+
+  /// Health Connect state.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get healthStatusConnected;
+
+  /// Health Connect state.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get healthStatusNotConnected;
+
+  /// Time of the last successful import.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync: {time}'**
+  String healthLastSync(String time);
+
+  /// No successful import yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get healthLastSyncNever;
+
+  /// The health data consent is outdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The consent text changed. Connect again to confirm what FlowWave may read.'**
+  String get healthConsentOutdated;
+
+  /// Starts connecting to Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get healthConnect;
+
+  /// Opens the permission dialog again.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose data types'**
+  String get healthChooseTypes;
+
+  /// Imports from Health Connect now.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get healthSyncNow;
+
+  /// Opens Health Connect settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage permissions in Health Connect'**
+  String get healthManagePermissions;
+
+  /// Asks for the history permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Import older history (up to 90 days)'**
+  String get healthImportHistory;
+
+  /// After the history import.
+  ///
+  /// In en, this message translates to:
+  /// **'Older history imported.'**
+  String get healthHistoryImported;
+
+  /// History permission refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Older history was not allowed in Health Connect.'**
+  String get healthHistoryNotAllowed;
+
+  /// Disconnects Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get healthDisconnect;
+
+  /// Disconnect dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Health Connect?'**
+  String get healthDisconnectTitle;
+
+  /// Disconnect dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave stops reading, withdraws your consent and asks Health Connect to remove its permissions.'**
+  String get healthDisconnectBody;
+
+  /// Option in the disconnect dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete the imported data on this phone and on the server'**
+  String get healthDisconnectDelete;
+
+  /// Closes a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get healthCancel;
+
+  /// After disconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected. Imported data was kept.'**
+  String get healthDisconnected;
+
+  /// After disconnecting with deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected and imported data deleted.'**
+  String get healthDisconnectedDeleted;
+
+  /// After connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. The first import has run.'**
+  String get healthConnected;
+
+  /// Every type was switched off in the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'No data types were allowed, so nothing is read.'**
+  String get healthNothingAllowed;
+
+  /// After an import.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Up to date.} =1{1 change imported.} other{{count} changes imported.}}'**
+  String healthSyncDone(int count);
+
+  /// Types whose permission was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched off in Health Connect, no longer read: {types}'**
+  String healthRevokedNotice(String types);
+
+  /// Import failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect refused access. Check the permissions.'**
+  String get healthErrorPermission;
+
+  /// Import failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect asked FlowWave to wait. Try again later.'**
+  String get healthErrorRateLimited;
+
+  /// Import failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is not available right now.'**
+  String get healthErrorUnavailable;
+
+  /// Import failure with a stable code.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed ({code}).'**
+  String healthErrorOther(String code);
+
+  /// Heading of the metrics list.
+  ///
+  /// In en, this message translates to:
+  /// **'Data types'**
+  String get healthMetricsTitle;
+
+  /// Metric state.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is not available'**
+  String get healthMetricUnavailable;
+
+  /// Metric state.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched off in Health Connect'**
+  String get healthMetricSwitchedOff;
+
+  /// Metric state.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed in FlowWave'**
+  String get healthMetricNotAllowed;
+
+  /// Metric state; never shown as zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading · no data in the imported period'**
+  String get healthMetricNoData;
+
+  /// Metric state with the latest day and its apps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading · latest data {day} from {sources}'**
+  String healthMetricLatest(String day, String sources);
+
+  /// State of a type FlowWave does not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used by FlowWave yet'**
+  String get healthMetricNotUsed;
+
+  /// Data type not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Active calories'**
+  String get healthMetricActiveCalories;
+
+  /// Data type not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Total calories'**
+  String get healthMetricTotalCalories;
+
+  /// Data type not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get healthMetricDistance;
+
+  /// Data type not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate variability'**
+  String get healthMetricHrv;
+
+  /// Data type not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen saturation'**
+  String get healthMetricOxygenSaturation;
+
+  /// Disclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave is not a medical device. Values from Health Connect are not used for diagnosis.'**
+  String get healthNotMedical;
+
+  /// Title of the explanation before connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'What FlowWave reads'**
+  String get healthConnectSheetTitle;
+
+  /// Explanation before the permission dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Next, Health Connect asks you about each type. You can switch any of them off; FlowWave reads only what you allow.'**
+  String get healthConnectSheetBody;
+
+  /// Opens the permission dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Health Connect'**
+  String get healthConnectContinue;
+
+  /// Why steps are read.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly totals, to see when you were active.'**
+  String get healthPurposeSteps;
+
+  /// Why heart rate is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum, average and maximum per 5 minutes, as one input to your energy rhythm.'**
+  String get healthPurposeHeartRate;
+
+  /// Why resting heart rate is read.
+  ///
+  /// In en, this message translates to:
+  /// **'One value per day, to compare days with your own usual level.'**
+  String get healthPurposeRestingHeartRate;
+
+  /// Why sleep is read.
+  ///
+  /// In en, this message translates to:
+  /// **'When you slept and, if your band records them, the sleep stages.'**
+  String get healthPurposeSleep;
+
+  /// Why exercise is read.
+  ///
+  /// In en, this message translates to:
+  /// **'The type, start and end of workouts. Titles, notes and routes are never read.'**
+  String get healthPurposeExercise;
+
+  /// Title of the rationale screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect and your privacy'**
+  String get healthRationaleTitle;
+
+  /// Introduction of the rationale screen.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave estimates your personal energy and focus rhythm. With your permission it reads these types from Health Connect:'**
+  String get healthRationaleIntro;
+
+  /// Rationale point.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave only reads. It never writes or changes anything in Health Connect.'**
+  String get healthRationaleReadOnly;
+
+  /// Rationale point.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported data is stored encrypted on this phone. It leaves the phone only when you sign in, to sync with your FlowWave account.'**
+  String get healthRationaleOnPhone;
+
+  /// Rationale point.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories, distance, heart rate variability and oxygen saturation are not read.'**
+  String get healthRationaleNotRead;
+
+  /// Rationale point.
+  ///
+  /// In en, this message translates to:
+  /// **'You can switch off any type in Health Connect or disconnect in FlowWave at any time, and delete the imported data.'**
+  String get healthRationaleWithdraw;
+
+  /// Title of the diagnostics screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect diagnostics'**
+  String get healthDiagnosticsTitle;
+
+  /// Introduction of the diagnostics screen.
+  ///
+  /// In en, this message translates to:
+  /// **'For troubleshooting. Shows the import state without any health values.'**
+  String get healthDiagnosticsIntro;
+
+  /// Diagnostics section.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get healthDiagnosticsStatus;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect'**
+  String get healthDiagnosticsAvailability;
+
+  /// Diagnostics value.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get healthDiagnosticsAvailable;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Background reading supported'**
+  String get healthDiagnosticsBackground;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'History reading supported'**
+  String get healthDiagnosticsHistory;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'History permission granted'**
+  String get healthDiagnosticsHistoryGranted;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent in FlowWave'**
+  String get healthDiagnosticsConsent;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission in Health Connect'**
+  String get healthDiagnosticsPermission;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed in FlowWave'**
+  String get healthDiagnosticsConsentScope;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes token stored'**
+  String get healthDiagnosticsToken;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt'**
+  String get healthDiagnosticsLastAttempt;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Last success'**
+  String get healthDiagnosticsLastSuccess;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Last error'**
+  String get healthDiagnosticsLastError;
+
+  /// No error.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get healthDiagnosticsNoError;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored records'**
+  String get healthDiagnosticsStored;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for upload'**
+  String get healthDiagnosticsWaiting;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by the server'**
+  String get healthDiagnosticsRejected;
+
+  /// Diagnostics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped as out of range (last import)'**
+  String get healthDiagnosticsSkipped;
+
+  /// Repeats the first import.
+  ///
+  /// In en, this message translates to:
+  /// **'Read everything again'**
+  String get healthReadAgain;
+
+  /// Explains read everything again.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads the imported period again. Unchanged records are recognised and not uploaded again.'**
+  String get healthReadAgainHint;
+
+  /// Diagnostics value.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get healthYes;
+
+  /// Diagnostics value.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get healthNo;
+
+  /// Diagnostics value.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get healthUnknown;
+
+  /// Diagnostics value.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get healthNever;
 }
 
 class _AppLocalizationsDelegate

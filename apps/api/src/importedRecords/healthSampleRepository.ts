@@ -3,7 +3,7 @@ import { assertNoForbiddenFields, isMissingReason, ValidationError, type Missing
 import type { HealthMetric, MeasurementUnit } from '../../generated/prisma/enums.js';
 import { ConsentService } from '../consent/consentService.js';
 import { PrismaService } from '../prisma/prismaService.js';
-import { importIdempotently, type ImportResult } from './idempotentImport.js';
+import { importIdempotently, tombstoneIdempotently, type ImportResult } from './idempotentImport.js';
 import { requireActiveDataSource, requireUuid } from './ownership.js';
 import { requireDate, requireNonBlank, zonedColumns } from './zonedColumns.js';
 
@@ -40,8 +40,16 @@ export interface HealthSampleImport {
   readonly value: HealthSampleValue;
   /** Health Connect record ID; omit for values from the aggregate API. */
   readonly sourceRecordId?: string;
+  /** Apps whose data the aggregate API combined into this bucket (decision 0018). */
+  readonly dataOrigins?: readonly string[];
   readonly sourceUpdatedAt: Date;
   readonly idempotencyKey: string;
+}
+
+/** A record deleted at the source, identified as it was imported. */
+export interface ImportedRecordDeletion {
+  readonly idempotencyKey: string;
+  readonly sourceUpdatedAt: Date;
 }
 
 @Injectable()
@@ -79,6 +87,7 @@ export class HealthSampleRepository {
       endTimeZone: end.timeZone,
       endUtcOffsetMinutes: end.utcOffsetMinutes,
       ...valueColumns(sample.value),
+      dataOrigins: [...(sample.dataOrigins ?? [])],
       sourceRecordId,
     };
 
@@ -108,6 +117,24 @@ export class HealthSampleRepository {
           await this.prisma.healthSample.updateMany({
             where: { id, userId, sourceUpdatedAtUtc: { lt: sourceUpdatedAtUtc } },
             data: { ...content, sourceUpdatedAtUtc, deletedAtUtc: null },
+          })
+        ).count,
+    });
+  }
+
+  /** Applies a deletion at the source. Returns `null` when nothing was ever stored under the key. */
+  async deleteSample(userId: string, deletion: ImportedRecordDeletion): Promise<ImportResult | null> {
+    requireUuid('userId', userId);
+    const idempotencyKey = requireNonBlank('idempotencyKey', deletion.idempotencyKey);
+    const sourceUpdatedAtUtc = requireDate('sourceUpdatedAt', deletion.sourceUpdatedAt);
+    return tombstoneIdempotently({
+      sourceUpdatedAt: sourceUpdatedAtUtc,
+      findExisting: () => this.prisma.healthSample.findFirst({ where: { userId, idempotencyKey } }),
+      markDeletedIfNotNewer: async (id) =>
+        (
+          await this.prisma.healthSample.updateMany({
+            where: { id, userId, deletedAtUtc: null, sourceUpdatedAtUtc: { lte: sourceUpdatedAtUtc } },
+            data: { deletedAtUtc: new Date(), sourceUpdatedAtUtc },
           })
         ).count,
     });

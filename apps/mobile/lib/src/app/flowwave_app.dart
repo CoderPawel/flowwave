@@ -36,6 +36,7 @@ class _FlowWaveAppState extends ConsumerState<FlowWaveApp> {
       onResume: () {
         if (ref.read(onboardingCompletedProvider) != null) {
           ref.read(syncSchedulerProvider).onAppResumed();
+          unawaited(ref.read(healthAutoImportProvider).onAppResumed());
           // The device may have moved to another time zone.
           unawaited(ref.read(reminderServiceProvider).refresh());
           // A new day, or a new zone, changes which events are today's.
@@ -54,8 +55,10 @@ class _FlowWaveAppState extends ConsumerState<FlowWaveApp> {
     ({bool? onboardingCompleted, String? route}) target,
   ) {
     if (target.route == null || target.onboardingCompleted == null) return;
-    if (target.onboardingCompleted == false) {
-      // A check-in makes no sense before the welcome flow is done.
+    if (target.onboardingCompleted == false &&
+        target.route != Routes.healthConnectRationale) {
+      // A check-in makes no sense before the welcome flow is done; the
+      // Health Connect rationale is shown at any time.
       ref.read(pendingNotificationRouteProvider.notifier).take();
       return;
     }

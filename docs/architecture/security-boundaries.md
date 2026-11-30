@@ -1,7 +1,7 @@
 # Security boundaries
 
 - Status: Accepted for the MVP
-- Last updated: 2026-11-28
+- Last updated: 2026-11-30
 
 FlowWave processes special-category personal data (health data under GDPR
 art. 9) and behavior data. This document lists the trust boundaries, what
@@ -50,7 +50,7 @@ flowchart TB
 | ID | Boundary | What crosses | Controls |
 | --- | --- | --- | --- |
 | B0 | Xiaomi to Health Connect | Sleep, steps, heart rate written by Mi Fitness | Outside FlowWave's control. FlowWave never talks to the band or the Xiaomi cloud. |
-| B1 | Health Connect to app | Only the record types the user granted | Per-type Health Connect permissions; matching consent decision in the core consent log; read-only; permission rationale screen as required by Health Connect; background and history permissions requested only when the feature needs them. |
+| B1 | Health Connect to app | Only the record types the user granted, and only the fields listed in [0018](0018-health-connect-import.md) | Per-type Health Connect permissions; matching consent scope in the consent log, both checked before every read; only read permissions are declared; permission rationale screen as required by Health Connect; the history permission is requested only by "Import older history", the background permission not before step 10; the Kotlin channel returns only the listed fields and reports errors as codes without messages ([0018](0018-health-connect-import.md)). |
 | B2 | UsageStatsManager to app | Screen on/off and unlock events | Usage access granted by the user in system settings; only three event types are used; package names are never persisted ([data flow](data-flow.md#screen-use-aggregation)). |
 | B3 | App to on-device storage | All user data | Database encrypted with SQLite3MultipleCiphers (ChaCha20-Poly1305) and a random 256-bit key kept in `flutter_secure_storage` (Android Keystore); the app refuses to open the database when the cipher is not active ([0015](0015-flutter-app-architecture.md)); excluded from Android cloud backup and device-to-device transfer; no health data in shared storage, logs, or notifications' lock-screen content. |
 | B4 | App to network | Sync operations, auth tokens | Only when the user turned on sync; HTTPS with TLS 1.2+; no cleartext traffic in release builds (debug builds allow plain HTTP only to `10.0.2.2` and `localhost`); 15-minute opaque access tokens and single-use refresh tokens kept in `flutter_secure_storage` (Android Keystore; iOS Keychain, this device only); payloads checked by the privacy guard before upload. |
@@ -81,9 +81,10 @@ not implemented yet.
 
 ## Mobile app controls
 
-Implemented in steps 5 to 7 ([0015](0015-flutter-app-architecture.md),
-[0016](0016-self-check-in.md), [0017](0017-lifestyle-events.md)) and covered
-by tests in `apps/mobile/test`.
+Implemented in steps 5 to 8 ([0015](0015-flutter-app-architecture.md),
+[0016](0016-self-check-in.md), [0017](0017-lifestyle-events.md),
+[0018](0018-health-connect-import.md)) and covered by tests in
+`apps/mobile/test`.
 Items marked *recommended* are not implemented yet.
 
 | Control | Status |
@@ -102,7 +103,11 @@ Items marked *recommended* are not implemented yet.
 | Lifestyle event notes follow the check-in note rules; event payloads are checked for forbidden fields such as URLs and window titles | Implemented |
 | Without an account a deleted event is removed from the phone at once; with an account it is removed once the server has the deletion | Implemented |
 | Reminders need the notifications consent and Android's permission; withdrawing the consent cancels them; their text is fixed and their payload is a route name the app checks against a list | Implemented |
-| Screenshot blocking (`FLAG_SECURE`) on screens with health data | *Recommended*; the check-in screens exist since step 6 and the event editor since step 7, to be decided in the security review (step 17) |
+| Health Connect is read only with both the consent scope and the permission; a permission switched off in Health Connect withdraws its consent scope at the next import and stops reading it ([0018](0018-health-connect-import.md)) | Implemented |
+| Imported Health Connect records are checked with the server's rules on the phone; values out of range are skipped and counted, never clamped or invented | Implemented |
+| Health Connect diagnostics show states, times, error codes and counts only: no values, changes tokens or record IDs | Implemented |
+| Disconnecting Health Connect withdraws the consent, revokes the permissions and can delete the imported data on the phone and, through the withdrawal, on the server | Implemented |
+| Screenshot blocking (`FLAG_SECURE`) on screens with health data | *Recommended*; the check-in screens exist since step 6, the event editor since step 7 and the Health Connect screens since step 8, to be decided in the security review (step 17) |
 | App lock (device credential or biometrics) | *Recommended* before the pilot; needs a decision on recovery |
 | Certificate pinning | *Recommended* to evaluate in the security review (step 17) |
 | Export of phone-only data | *Recommended*; planned with the first phone-only data |
@@ -118,7 +123,7 @@ Items marked *recommended* are not implemented yet.
 | Repudiation | Dispute over what the user consented to | Append-only consent log with policy version and zoned timestamp; updates blocked by a database trigger. |
 | Information disclosure | Lost phone, cloud backup, logs | Encrypted local database, backup exclusion, no health data in logs or lock-screen notifications. |
 | Information disclosure | Collecting more than needed | Data inventory as the source of truth; privacy guard rejects forbidden fields; screen use aggregated in memory. |
-| Denial of service | Very large sync batches, request floods | Request rate limits on the API (implemented); batch size limits (step 10). |
+| Denial of service | Very large sync batches, request floods | Request rate limits on the API (implemented); Health Connect imports limited to 200 records and 50 sources per request (implemented, step 8); sync batch size limits (step 10). |
 | Elevation of privilege | Database compromise through the API | Least-privilege database role; parameterized queries only. |
 
 ## User rights (GDPR)
@@ -157,7 +162,9 @@ Items marked *recommended* are not implemented yet.
 - A test proves that sync payloads containing forbidden fields are rejected on
   both the device and the server.
 - A test proves that a Health Connect data type with revoked permission is not
-  read and is reported as missing with reason `no_consent`.
+  read and loses its consent scope (`health_import_service_test.dart`,
+  implemented in step 8); the scoring engine reports it as missing with
+  reason `no_consent` (step 11).
 - Logs from a full test run contain no health values (checked in CI by
   grepping test log output for known test values).
 - Account deletion removes every row for the user (existing SQL test, extended

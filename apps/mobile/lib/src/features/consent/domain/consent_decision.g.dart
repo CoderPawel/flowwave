@@ -18,6 +18,7 @@ _ConsentDecision _$ConsentDecisionFromJson(
       const <String>[],
   policyVersion: json['policyVersion'] as String,
   decidedAt: ZonedTimestamp.fromJson(json['decidedAt'] as Map<String, dynamic>),
+  deleteCollectedData: json['deleteCollectedData'] as bool?,
 );
 
 Map<String, dynamic> _$ConsentDecisionToJson(_ConsentDecision instance) =>
@@ -29,6 +30,7 @@ Map<String, dynamic> _$ConsentDecisionToJson(_ConsentDecision instance) =>
       'scopes': instance.scopes,
       'policyVersion': instance.policyVersion,
       'decidedAt': instance.decidedAt.toJson(),
+      'deleteCollectedData': ?instance.deleteCollectedData,
     };
 
 const _$ConsentTypeEnumMap = {

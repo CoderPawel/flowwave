@@ -1,12 +1,13 @@
 {
-  "description": "Lifestyle event validation and write rules (decision 0017). Checked by packages/core/test/lifeEventVectors.test.ts and apps/mobile/test/features/life_events/life_event_vectors_test.dart. Each case applies 'patch' to 'base' and deletes the keys in 'remove'; 'noteRepeat' sets the note to 'text' repeated 'times' times. Cases marked serverOnly need time zone rules the phone does not check, because it creates its own timestamps.",
+  "description": "Lifestyle event validation and write rules (decisions 0017 and 0018). Checked by packages/core/test/lifeEventVectors.test.ts and apps/mobile/test/features/life_events/life_event_vectors_test.dart. Each case applies 'patch' to 'base' and deletes the keys in 'remove'; 'noteRepeat' sets the note to 'text' repeated 'times' times. Cases marked serverOnly need time zone rules the phone does not check, because it creates its own timestamps.",
   "constants": {
     "types": [
       "meal",
       "caffeine",
       "exercise",
       "rest",
-      "focus"
+      "focus",
+      "sleep"
     ],
     "choices": {
       "meal": [
@@ -31,7 +32,8 @@
         "nap",
         "screen_free"
       ],
-      "focus": []
+      "focus": [],
+      "sleep": []
     },
     "caffeineAmounts": [
       "small",
@@ -50,6 +52,10 @@
       "focus": [
         0,
         1440
+      ],
+      "sleep": [
+        30,
+        1080
       ]
     },
     "noteMaxCharacters": 280,
@@ -436,7 +442,7 @@
       "valid": false,
       "field": "type",
       "patch": {
-        "type": "sleep"
+        "type": "calories"
       }
     },
     {
@@ -803,6 +809,160 @@
         }
       },
       "serverOnly": true
+    },
+    {
+      "name": "a night of sleep entered by hand",
+      "valid": true,
+      "patch": {
+        "type": "sleep",
+        "choice": null,
+        "amount": null,
+        "startAt": {
+          "utc": "2026-11-29T22:15:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T06:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "expected": {
+        "type": "sleep",
+        "choice": null,
+        "amount": null,
+        "endAt": {
+          "utc": "2026-11-30T06:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "note": null,
+        "deleted": false
+      }
+    },
+    {
+      "name": "sleep needs a wake time",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "sleep",
+        "choice": null,
+        "amount": null,
+        "startAt": {
+          "utc": "2026-11-29T22:15:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": null
+      }
+    },
+    {
+      "name": "sleep has no choice",
+      "valid": false,
+      "field": "choice",
+      "patch": {
+        "type": "sleep",
+        "choice": "nap",
+        "amount": null,
+        "startAt": {
+          "utc": "2026-11-29T22:15:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T06:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "sleep shorter than 30 minutes",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "sleep",
+        "choice": null,
+        "amount": null,
+        "startAt": {
+          "utc": "2026-11-29T22:15:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-29T22:40:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "sleep of exactly 18 hours",
+      "valid": true,
+      "patch": {
+        "type": "sleep",
+        "choice": null,
+        "amount": null,
+        "startAt": {
+          "utc": "2026-11-29T12:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T06:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "expected": {
+        "type": "sleep",
+        "endAt": {
+          "utc": "2026-11-30T06:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "sleep longer than 18 hours",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "sleep",
+        "choice": null,
+        "amount": null,
+        "startAt": {
+          "utc": "2026-11-29T11:59:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T06:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "sleep has no amount",
+      "valid": false,
+      "field": "amount",
+      "patch": {
+        "type": "sleep",
+        "choice": null,
+        "amount": "small",
+        "startAt": {
+          "utc": "2026-11-29T22:15:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T06:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
     }
   ],
   "write": [

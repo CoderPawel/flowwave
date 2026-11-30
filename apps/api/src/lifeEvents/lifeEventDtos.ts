@@ -17,13 +17,14 @@ const OUTCOMES: readonly LifeEventWriteOutcome[] = ['created', 'updated', 'uncha
 // A coarse size limit only: the exact rule (280 characters after trimming) is
 // applied by @flowwave/core, which counts emoji as one character.
 const NOTE_MAX_RAW_LENGTH = 2000;
-const { exercise, rest, focus } = LIFE_EVENT_DURATION_MINUTES;
+const { exercise, rest, focus, sleep } = LIFE_EVENT_DURATION_MINUTES;
 const CHOICE_DESCRIPTION = [
   `meal: ${LIFE_EVENT_CHOICES.meal.join(', ')} (shown as light, normal, heavy)`,
   `caffeine: ${LIFE_EVENT_CHOICES.caffeine.join(', ')}`,
   `exercise: ${LIFE_EVENT_CHOICES.exercise.join(', ')} (hard is shown as intense)`,
   `rest: ${LIFE_EVENT_CHOICES.rest.join(', ')}`,
   'focus: null',
+  'sleep: null',
 ].join('; ');
 
 export class SaveLifeEventRequest {
@@ -44,7 +45,7 @@ export class SaveLifeEventRequest {
   @ApiPropertyOptional({
     type: ZonedTimestampDto,
     nullable: true,
-    description: `Exercise (${exercise.min}–${exercise.max} minutes after startAt) and rest (${rest.min}–${rest.max} minutes): required. Focus: null while running, then up to ${focus.max} minutes after startAt. Meal and caffeine: null.`,
+    description: `Exercise (${exercise.min}–${exercise.max} minutes after startAt) and rest (${rest.min}–${rest.max} minutes): required. Focus: null while running, then up to ${focus.max} minutes after startAt. Sleep: wake time, ${sleep.min}–${sleep.max} minutes after bedtime. Meal and caffeine: null.`,
   })
   @IsOptional()
   @ValidateNested()

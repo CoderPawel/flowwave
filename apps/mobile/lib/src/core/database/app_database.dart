@@ -15,16 +15,20 @@ part 'app_database.g.dart';
     OutboxOperations,
     CheckIns,
     LifeEvents,
+    HealthRecords,
+    HealthSyncStates,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// Version 2: check-ins and reminder settings (decision 0016). Version 3:
-  /// lifestyle events (decision 0017). Every version's schema is kept in
+  /// lifestyle events (decision 0017). Version 4: Health Connect import,
+  /// manual sleep and consent withdrawals that delete data (decision 0018).
+  /// Every version's schema is kept in
   /// `drift_schemas/` and migrations are tested.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +46,18 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.createTable(lifeEvents);
         await m.createIndex(lifeEventsStartAt);
+      }
+      if (from < 4) {
+        await m.createTable(healthRecords);
+        await m.createIndex(healthRecordsKindStart);
+        await m.createTable(healthSyncStates);
+        await m.addColumn(
+          consentDecisions,
+          consentDecisions.deleteCollectedData,
+        );
+        // Widens the type check to sleep; a version 3 table has no
+        // sleep rows, so every row is copied as it is.
+        if (from == 3) await m.alterTable(TableMigration(lifeEvents));
       }
     },
     beforeOpen: (details) async {

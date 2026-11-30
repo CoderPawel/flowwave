@@ -8,6 +8,7 @@ import 'package:flowwave_mobile/src/core/sync/drift_outbox_repository.dart';
 import 'package:flowwave_mobile/src/core/sync/outbox_operation.dart';
 import 'package:flowwave_mobile/src/core/sync/sync_service.dart';
 import 'package:flowwave_mobile/src/core/time/zone_rules.dart';
+import 'package:flowwave_mobile/src/core/time/zoned_timestamp.dart';
 import 'package:flowwave_mobile/src/features/life_events/data/drift_life_event_repository.dart';
 import 'package:flowwave_mobile/src/features/life_events/data/life_event_sync_handler.dart';
 import 'package:flowwave_mobile/src/features/life_events/domain/life_event.dart';
@@ -434,6 +435,77 @@ void main() {
       await repository.startFocus();
       await repository.deleteAll();
       expect(await db.select(db.lifeEvents).get(), isEmpty);
+    });
+  });
+
+  group('sleep entered by hand', () {
+    LifeEventDetails sleep(DateTime bedtime, Duration length) =>
+        LifeEventDetails(
+          type: LifeEventType.sleep,
+          startAt: ZonedTimestamp.at(
+            bedtime,
+            timeZone: 'Europe/Warsaw',
+            utcOffsetMinutes: 60,
+          ),
+          endAt: ZonedTimestamp.at(
+            bedtime.add(length),
+            timeZone: 'Europe/Warsaw',
+            utcOffsetMinutes: 60,
+          ),
+        );
+
+    test('is a new event with bedtime and wake time, queued like any '
+        'other', () async {
+      final event = await repository.create(
+        sleep(DateTime.utc(2026, 11, 29, 22), const Duration(hours: 8)),
+      );
+
+      expect(event.version, 1);
+      expect(event.details.duration, const Duration(hours: 8));
+      final op = (await queued()).single;
+      expect(op.id, event.id);
+      expect(payloadOf(op)['type'], 'sleep');
+      expect(payloadOf(op)['choice'], isNull);
+      expect(
+        (payloadOf(op)['endAt']! as Map<String, Object?>)['utc'],
+        '2026-11-30T06:00:00.000Z',
+      );
+    });
+
+    test('shorter than 30 minutes, longer than 18 hours or in the future is '
+        'refused', () async {
+      for (final details in [
+        sleep(DateTime.utc(2026, 11, 29, 22), const Duration(minutes: 20)),
+        sleep(DateTime.utc(2026, 11, 28, 10), const Duration(hours: 19)),
+        sleep(DateTime.utc(2026, 11, 30, 8), const Duration(hours: 8)),
+      ]) {
+        await expectLater(
+          repository.create(details),
+          throwsA(isA<LifeEventRuleViolation>()),
+        );
+      }
+      expect(await db.select(db.lifeEvents).get(), isEmpty);
+    });
+
+    test('the latest sleep is the newest not deleted', () async {
+      expect(await repository.latestOfType(LifeEventType.sleep), isNull);
+      final older = await repository.create(
+        sleep(DateTime.utc(2026, 11, 27, 23), const Duration(hours: 7)),
+      );
+      final newer = await repository.create(
+        sleep(DateTime.utc(2026, 11, 28, 22), const Duration(hours: 8)),
+      );
+      await repository.log(coffee);
+
+      expect(
+        (await repository.latestOfType(LifeEventType.sleep))!.id,
+        newer.id,
+      );
+      await repository.delete(newer.id);
+      expect(
+        (await repository.latestOfType(LifeEventType.sleep))!.id,
+        older.id,
+      );
     });
   });
 }

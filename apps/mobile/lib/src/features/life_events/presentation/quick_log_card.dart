@@ -16,8 +16,9 @@ import 'life_event_labels.dart';
 
 /// The quick-log card on Today (decision 0017): recent choices first, then
 /// one button per type. A type opens its choices and a choice saves at once
-/// with the time set to now, so common events take two taps. The focus
-/// button starts and stops a session.
+/// with the time set to now, so common events take two taps. Sleep opens
+/// the editor with last night prefilled, so saving is the second tap. The
+/// focus button starts and stops a session.
 class TodayQuickLogCard extends ConsumerWidget {
   const TodayQuickLogCard({super.key});
 
@@ -95,6 +96,23 @@ class TodayQuickLogCard extends ConsumerWidget {
                           label: Text(lifeEventTypeLabel(l10n, type)),
                         ),
                       ),
+                    SizedBox(
+                      width: width,
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('quick-log-sleep'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          unawaited(context.push(Routes.newSleep));
+                        },
+                        icon: Icon(lifeEventIcon(LifeEventType.sleep)),
+                        label: Text(
+                          lifeEventTypeLabel(l10n, LifeEventType.sleep),
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },

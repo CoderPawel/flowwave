@@ -22,7 +22,7 @@ export function isConsentType(value: unknown): value is ConsentType {
  * under an older version is no longer active and must be requested again.
  * Kept for health data, the first consent type.
  */
-export const CURRENT_CONSENT_POLICY_VERSION = '2026-11-26';
+export const CURRENT_CONSENT_POLICY_VERSION = '2026-11-30';
 
 /** Current consent text version per type, so changing one text does not invalidate the others. */
 export const CURRENT_CONSENT_POLICY_VERSIONS: Readonly<Record<ConsentType, string>> = {

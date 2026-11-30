@@ -22,12 +22,17 @@ import 'life_event_labels.dart';
 enum _Mode { loading, notFound, form }
 
 /// Edits one lifestyle event: the choice, the time, the duration (or a
-/// focus session's end), the caffeine amount and the note; or deletes it.
-/// Events stay editable at any time (decision 0017).
+/// focus session's or sleep's end), the caffeine amount and the note; or
+/// deletes it. Events stay editable at any time (decision 0017).
+/// [LifeEventEditScreen.newSleep] enters last night's sleep, prefilled with
+/// the times of the last entry or 23:00 to 07:00 (decision 0018).
 class LifeEventEditScreen extends ConsumerStatefulWidget {
-  const LifeEventEditScreen({super.key, required this.eventId});
+  const LifeEventEditScreen({super.key, required String this.eventId});
 
-  final String eventId;
+  const LifeEventEditScreen.newSleep({super.key}) : eventId = null;
+
+  /// `null` for a new sleep entry.
+  final String? eventId;
 
   @override
   ConsumerState<LifeEventEditScreen> createState() =>
@@ -42,7 +47,7 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
   String? _amount;
 
   /// The time of a meal or caffeine, the end of exercise and rest, or the
-  /// start of a focus session.
+  /// start of a focus session or sleep.
   late ZonedTimestamp _anchor;
   Duration? _duration;
   ZonedTimestamp? _focusEnd;
@@ -60,10 +65,13 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
     super.dispose();
   }
 
+  bool get _isNew => widget.eventId == null;
+
   Future<void> _load() async {
-    final event = await ref
-        .read(lifeEventRepositoryProvider)
-        .find(widget.eventId);
+    final id = widget.eventId;
+    final event = id == null
+        ? await _newSleep()
+        : await ref.read(lifeEventRepositoryProvider).find(id);
     if (!mounted) return;
     if (event == null || event.details.deleted) {
       setState(() => _mode = _Mode.notFound);
@@ -84,6 +92,47 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
       }
       _mode = _Mode.form;
     });
+  }
+
+  /// A draft for last night: the bedtime and wake time of the last entry,
+  /// or 23:00 to 07:00, ending on the most recent such morning.
+  Future<LifeEvent> _newSleep() async {
+    final clock = ref.read(zonedClockProvider);
+    final now = await clock.now();
+    final last = await ref
+        .read(lifeEventRepositoryProvider)
+        .latestOfType(LifeEventType.sleep);
+    final lastEnd = last?.details.endAt;
+    final wakeWall = lastEnd == null ? null : wallClockOf(lastEnd);
+    final length = last?.details.duration ?? const Duration(hours: 8);
+    final today = wallClockOf(now);
+    var wake = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+      wakeWall?.hour ?? 7,
+      wakeWall?.minute ?? 0,
+    );
+    if (wake.isAfter(today)) wake = wake.subtract(const Duration(days: 1));
+    final endAt = zonedTimestampFromWallClock(
+      now.timeZone,
+      wake,
+      fallbackOffsetMinutes: now.utcOffsetMinutes,
+    );
+    final startAt = zonedTimestampIn(
+      now.timeZone,
+      endAt.instant.subtract(length),
+      fallbackOffsetMinutes: now.utcOffsetMinutes,
+    );
+    return LifeEvent(
+      id: '',
+      version: 0,
+      details: LifeEventDetails(
+        type: LifeEventType.sleep,
+        startAt: startAt,
+        endAt: endAt,
+      ),
+    );
   }
 
   LifeEventDetails _details(LifeEvent event) {
@@ -126,6 +175,21 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
     }
     setState(() => _busy = true);
     try {
+      if (_isNew) {
+        await ref.read(lifeEventRepositoryProvider).create(details);
+        unawaited(HapticFeedback.mediumImpact());
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n.lifeEventLogged(lifeEventTypeLabel(l10n, event.type)),
+              ),
+            ),
+          );
+        _leave(router);
+        return;
+      }
       final saved = await ref
           .read(lifeEventRepositoryProvider)
           .save(event.id, details);
@@ -145,9 +209,11 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
     } on LifeEventRuleViolation catch (violation) {
       if (!mounted) return;
       setState(() => _busy = false);
-      final message = violation.field == 'endAt'
-          ? l10n.lifeEventInvalidEnd
-          : l10n.errorValidation;
+      final message = violation.field != 'endAt'
+          ? l10n.errorValidation
+          : event.type == LifeEventType.sleep
+          ? l10n.sleepInvalidLength
+          : l10n.lifeEventInvalidEnd;
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
@@ -233,7 +299,9 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.lifeEventEditTitle)),
+      appBar: AppBar(
+        title: Text(_isNew ? l10n.sleepNewTitle : l10n.lifeEventEditTitle),
+      ),
       body: SafeArea(
         child: switch (_mode) {
           _Mode.loading => const Center(child: CircularProgressIndicator()),
@@ -310,6 +378,7 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
             LifeEventType.exercise ||
             LifeEventType.rest => l10n.lifeEventFinishedAt,
             LifeEventType.focus => l10n.lifeEventStartedAt,
+            LifeEventType.sleep => l10n.sleepWentToBed,
           },
           value: _anchor,
           onChanged: (value) => setState(() => _anchor = value),
@@ -322,11 +391,14 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
             onChanged: (value) => setState(() => _duration = value),
           ),
         ],
-        if (type == LifeEventType.focus && _focusEnd != null) ...[
+        if ((type == LifeEventType.focus || type == LifeEventType.sleep) &&
+            _focusEnd != null) ...[
           const SizedBox(height: 16),
           _DateTimeField(
             id: 'life-event-focus-end',
-            label: l10n.lifeEventEndedAt,
+            label: type == LifeEventType.sleep
+                ? l10n.sleepWokeUp
+                : l10n.lifeEventEndedAt,
             value: _focusEnd!,
             onChanged: (value) => setState(() => _focusEnd = value),
           ),
@@ -361,18 +433,20 @@ class _LifeEventEditScreenState extends ConsumerState<LifeEventEditScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         child: Row(
           children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const ValueKey('life-event-delete'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
+            if (!_isNew) ...[
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const ValueKey('life-event-delete'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: _busy ? null : _delete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(l10n.lifeEventDelete),
                 ),
-                onPressed: _busy ? null : _delete,
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.lifeEventDelete),
               ),
-            ),
-            const SizedBox(width: 12),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: FilledButton.icon(
                 key: const ValueKey('life-event-save'),

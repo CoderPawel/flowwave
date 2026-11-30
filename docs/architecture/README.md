@@ -20,7 +20,7 @@ it with a new one instead.
 | [0003](0003-privacy-and-consent.md) | Data minimization and append-only consent | Accepted |
 | [0004](0004-offline-first-idempotent-sync.md) | Offline-first storage with idempotent sync operations | Accepted; refined for whole-record entities by 0016 |
 | [0005](0005-android-first-native-kotlin.md) | Android first, with a native Kotlin app | Superseded by 0009 |
-| [0006](0006-health-connect-wearable-gateway.md) | Health Connect as the only wearable gateway | Accepted |
+| [0006](0006-health-connect-wearable-gateway.md) | Health Connect as the only wearable gateway | Accepted; scopes and import refined by 0018 |
 | [0007](0007-android-offline-first-storage.md) | Android offline-first storage and background work | Partly superseded by 0009 |
 | [0008](0008-nestjs-sync-api.md) | NestJS for the sync API | Accepted; database access superseded by 0010, export endpoint by 0014 |
 | [0009](0009-flutter-mobile-app.md) | Flutter mobile app | Accepted; database encryption refined by 0015 |
@@ -31,7 +31,8 @@ it with a new one instead.
 | [0014](0014-consent-types-export-and-deletion.md) | Consent types, data export, and account deletion | Accepted |
 | [0015](0015-flutter-app-architecture.md) | Flutter app architecture | Accepted |
 | [0016](0016-self-check-in.md) | Self check-in | Accepted; versioned write shared with 0017 |
-| [0017](0017-lifestyle-events.md) | Lifestyle events | Accepted |
+| [0017](0017-lifestyle-events.md) | Lifestyle events | Accepted; sleep type added by 0018 |
+| [0018](0018-health-connect-import.md) | Health Connect import | Accepted |
 
 ## Template
 

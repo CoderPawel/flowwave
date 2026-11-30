@@ -4,13 +4,15 @@ import '../../../core/time/zoned_timestamp.dart';
 
 part 'life_event.freezed.dart';
 
-/// The five quick lifestyle events (decision 0017). The names are the API's.
+/// The lifestyle events (decision 0017) and sleep entered by hand (decision
+/// 0018). The names are the API's.
 enum LifeEventType {
   meal,
   caffeine,
   exercise,
   rest,
-  focus;
+  focus,
+  sleep;
 
   /// Logged as just finished, with a start and an end.
   bool get hasDuration => this == exercise || this == rest;
@@ -38,10 +40,11 @@ abstract class LifeEventDetails with _$LifeEventDetails {
     /// When it happened, or started.
     required ZonedTimestamp startAt,
 
-    /// `null` for meals and caffeine, and while a focus session runs.
+    /// `null` for meals and caffeine, and while a focus session runs. Sleep
+    /// starts at bedtime and ends at wake time.
     ZonedTimestamp? endAt,
 
-    /// One of `lifeEventChoices[type]`; `null` for a focus session.
+    /// One of `lifeEventChoices[type]`; `null` for focus and sleep.
     String? choice,
 
     /// Caffeine only; `null` when left out.

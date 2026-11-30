@@ -7,12 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'auth_fakes.dart';
+import 'fake_health_connect.dart';
 import 'fake_http_adapter.dart';
 import 'fake_reminder_notifications.dart';
 import 'test_database.dart';
 
 /// The whole app with an in-memory database, in-memory tokens, a fixed
-/// clock, a fake server and fake notifications.
+/// clock, a fake server, fake notifications and a fake Health Connect.
 class TestApp {
   TestApp({this.apiConfigured = true, this._opener});
 
@@ -23,6 +24,7 @@ class TestApp {
   final FakeHttpAdapter server = FakeHttpAdapter();
   final FixedZonedClock clock = FixedZonedClock();
   final FakeReminderNotifications notifications = FakeReminderNotifications();
+  final FakeHealthConnect healthConnect = FakeHealthConnect();
   int resets = 0;
 
   late ProviderContainer container;
@@ -60,6 +62,7 @@ class TestApp {
           ),
           httpClientAdapterProvider.overrideWithValue(server),
           reminderNotificationsProvider.overrideWithValue(notifications),
+          healthConnectPlatformProvider.overrideWithValue(healthConnect),
         ],
         child: const FlowWaveApp(),
       ),

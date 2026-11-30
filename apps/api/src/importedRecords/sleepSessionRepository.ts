@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { assertNoForbiddenFields, isMissingReason, ValidationError, type MissingReason, type ZonedTimestamp } from '@flowwave/core';
 import { ConsentService } from '../consent/consentService.js';
 import { PrismaService } from '../prisma/prismaService.js';
-import { importIdempotently, type ImportResult } from './idempotentImport.js';
+import type { ImportedRecordDeletion } from './healthSampleRepository.js';
+import { importIdempotently, tombstoneIdempotently, type ImportResult } from './idempotentImport.js';
 import { requireActiveDataSource, requireUuid } from './ownership.js';
 import { requireDate, requireNonBlank, zonedColumns } from './zonedColumns.js';
 
@@ -85,6 +86,24 @@ export class SleepSessionRepository {
           await this.prisma.sleepSession.updateMany({
             where: { id, userId, sourceUpdatedAtUtc: { lt: sourceUpdatedAtUtc } },
             data: { ...content, sourceUpdatedAtUtc, deletedAtUtc: null, version: { increment: 1 } },
+          })
+        ).count,
+    });
+  }
+
+  /** Applies a deletion at the source. Returns `null` when nothing was ever stored under the key. */
+  async deleteSession(userId: string, deletion: ImportedRecordDeletion): Promise<ImportResult | null> {
+    requireUuid('userId', userId);
+    const idempotencyKey = requireNonBlank('idempotencyKey', deletion.idempotencyKey);
+    const sourceUpdatedAtUtc = requireDate('sourceUpdatedAt', deletion.sourceUpdatedAt);
+    return tombstoneIdempotently({
+      sourceUpdatedAt: sourceUpdatedAtUtc,
+      findExisting: () => this.prisma.sleepSession.findFirst({ where: { userId, idempotencyKey } }),
+      markDeletedIfNotNewer: async (id) =>
+        (
+          await this.prisma.sleepSession.updateMany({
+            where: { id, userId, deletedAtUtc: null, sourceUpdatedAtUtc: { lte: sourceUpdatedAtUtc } },
+            data: { deletedAtUtc: new Date(), sourceUpdatedAtUtc, version: { increment: 1 } },
           })
         ).count,
     });

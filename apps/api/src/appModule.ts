@@ -5,6 +5,7 @@ import { AccountModule } from './account/accountModule.js';
 import { AuthGuard } from './auth/authGuard.js';
 import { AuthModule } from './auth/authModule.js';
 import { CheckInModule } from './checkIns/checkInModule.js';
+import { HealthImportModule } from './healthImports/healthImportModule.js';
 import { LifeEventModule } from './lifeEvents/lifeEventModule.js';
 import { CommonModule } from './common/commonModule.js';
 import { DomainExceptionFilter } from './common/domainExceptionFilter.js';
@@ -34,6 +35,7 @@ export class AppModule {
         ImportedRecordsModule,
         CheckInModule,
         LifeEventModule,
+        HealthImportModule,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
