@@ -261,6 +261,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/check-ins/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a self check-in (energy, focus, overload; optional mood, sleepiness, stress, note). The ID and version come from the phone; sending a version again is safe. */
+        put: operations["CheckInController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -481,6 +498,47 @@ export interface components {
             /** @example export_failed */
             failureCode: string | null;
             resultBytes: number | null;
+        };
+        SaveCheckInRequest: {
+            /** @description 1 when created on the phone, plus one for each saved edit. */
+            version: number;
+            /** @description When the check-in was first saved. Never changes. */
+            recordedAt: components["schemas"]["ZonedTimestampDto"];
+            /** @description When this version was saved; at most 15 minutes after recordedAt. */
+            changedAt: components["schemas"]["ZonedTimestampDto"];
+            energy: number;
+            focus: number;
+            overload: number;
+            /** @description null: skipped. */
+            mood?: number | null;
+            /** @description null: skipped. */
+            sleepiness?: number | null;
+            /** @description null: skipped. */
+            stress?: number | null;
+            /** @description Trimmed; at most 280 characters. Empty means no note. */
+            note?: string | null;
+        };
+        CheckInResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @description The version the server holds, which can be newer than the one sent. */
+            version: number;
+            recordedAt: components["schemas"]["ZonedTimestampDto"];
+            energy: number;
+            focus: number;
+            overload: number;
+            mood: number | null;
+            sleepiness: number | null;
+            stress: number | null;
+            note: string | null;
+        };
+        SaveCheckInResponse: {
+            checkIn: components["schemas"]["CheckInResponse"];
+            /**
+             * @description created or updated: saved. unchanged: this version was already saved. superseded: the server holds a newer version.
+             * @enum {string}
+             */
+            outcome: "created" | "updated" | "unchanged" | "superseded";
         };
     };
     responses: never;
@@ -907,6 +965,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    CheckInController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCheckInRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated, already saved, or superseded by a newer version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveCheckInResponse"];
+                };
+            };
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveCheckInResponse"];
+                };
             };
         };
     };

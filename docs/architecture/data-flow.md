@@ -1,7 +1,7 @@
 # Data flow
 
 - Status: Accepted for the MVP
-- Last updated: 2026-11-27
+- Last updated: 2026-11-29
 
 How data enters FlowWave, where it is stored, how it is turned into estimates,
 and how it is synchronized. Components are described in the
@@ -11,7 +11,8 @@ and how it is synchronized. Components are described in the
 
 | Data | Origin | On device | Server (only if sync is on) | Never stored |
 | --- | --- | --- | --- | --- |
-| Energy and focus check-ins | User | Yes | Yes | |
+| Check-ins: energy, focus, overload (1–10); optional mood, sleepiness, stress (1–5) and a note of up to 280 characters ([0016](0016-self-check-in.md)) | User | Yes | Yes | |
+| Check-in reminder settings (on or off, up to four times) | User | Yes | No | Notification content beyond the fixed text |
 | Meals (time, size) | User | Yes | Yes | Food descriptions, photos, calories |
 | Caffeine (time, rough amount: small / medium / large) | User | Yes | Yes | Product names |
 | Exercise (start, end, intensity: light / moderate / hard) | User or Health Connect | Yes | Yes | GPS routes |
@@ -51,6 +52,12 @@ sequenceDiagram
     API-->>W: applied or replayed, per operation
     W->>DB: Remove acknowledged operations from outbox
 ```
+
+Check-ins (step 6) are written whole with `PUT /v1/check-ins/{id}`: the ID is
+created on the phone when the form opens and each saved edit raises a version,
+so a repeated or late request changes nothing and the highest version wins
+([0016](0016-self-check-in.md)). A reminder notification only opens the form;
+it carries a route name and fixed text, never data.
 
 Skipping a check-in creates no row. When the estimate needs that input, it is
 represented as missing with reason `user_skipped` or `not_recorded`

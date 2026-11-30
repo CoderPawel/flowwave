@@ -18,8 +18,8 @@ is collected.
 | 2 | Monorepo: API, web, mobile, contracts, analytics engine, Docker, CI | Yes | Done ([#3](https://github.com/CoderPawel/flowwave/pull/3), [0011](architecture/0011-monorepo-layout-and-tooling.md)) |
 | 3 | Data model in Prisma | Yes | Done ([#4](https://github.com/CoderPawel/flowwave/pull/4), [0012](architecture/0012-data-model.md), [data dictionary](data/data-dictionary.md)) |
 | 4 | Authentication, consent, export, deletion | Yes | Done ([#5](https://github.com/CoderPawel/flowwave/pull/5), [0013](architecture/0013-authentication-and-sessions.md), [0014](architecture/0014-consent-types-export-and-deletion.md)) |
-| 5 | Flutter app foundation | Yes | Done in a pull request ([0015](architecture/0015-flutter-app-architecture.md)) |
-| 6 | Self check-in | Yes | Planned |
+| 5 | Flutter app foundation | Yes | Done ([#6](https://github.com/CoderPawel/flowwave/pull/6), [0015](architecture/0015-flutter-app-architecture.md)) |
+| 6 | Self check-in | Yes | Done in a pull request ([0016](architecture/0016-self-check-in.md)) |
 | 7 | Lifestyle events and focus sessions | Yes | Planned |
 | 8 | Health Connect | Yes | Planned |
 | 9 | Android device-usage aggregation | Yes | Planned |
@@ -117,11 +117,29 @@ with `@flowwave/core`; generated code and the Drift schema are committed and
 checked in CI; a test fails if a column stored on the phone is missing from
 the data inventory.
 
-**Step 6. Check-in.** Adopted: energy, focus, and overload on a 1–10 scale, and
-the optional values. Changes: the existing energy estimate uses a 1–5 scale; it
-stays available as calculation version 1 and step 12 adds the new version
-(existing functionality is not deleted). The free-text note is never logged,
-never sent to analytics or telemetry, and is included in export and deletion.
+**Step 6. Check-in.** Adopted: energy, focus, and overload on a 1–10 scale;
+optional mood, sleepiness, and stress on a 1–5 scale and a note of up to 280
+characters; a Flutter form opened with one tap from Today and the Check-in
+tab, with 56 dp buttons and Polish labels; offline save in Drift with a queued
+upload; editing for 15 minutes; a reminder notification that opens the form;
+the time zone stored with each time; `PUT /v1/check-ins/{id}` with Prisma
+persistence; validation shared by phone and server; tests for offline save,
+retry, and duplicate submissions
+([0016](architecture/0016-self-check-in.md)). Changes and additions: the
+step 3 form (energy 1–5 and sleep duration) stays as form version 1 so energy
+estimate version 1 keeps working, and the new form is version 2 in the same
+table (rule 16); the write is idempotent through a client-generated ID and a
+version per edit instead of an entry in `applied_sync_operations`, so a later
+version wins in any order (rule 7); the edit window is measured with the
+phone's time of the edit, so offline edits count when they are made;
+duplicate protection also opens the last check-in for editing when a new one
+is started within 15 minutes; reminders are off by default, up to four a day,
+need the `notifications` consent and Android's permission, are inexact, and
+carry fixed text and only a route name (rules 5 and 6); the note is counted
+in Unicode characters, is never logged or sent to analytics or telemetry,
+and is included in export and deletion. Three dependencies are added and
+explained in 0016: `flutter_local_notifications`, `timezone`, and the Android
+build library `desugar_jdk_libs`.
 
 **Step 7. Lifestyle events.** Adopted as written. Addition: manual sleep entry
 from the MVP scope stays, because the pilot includes users without a wearable.
@@ -172,3 +190,4 @@ steps 3–12 exists and is not required for the Android pilot.
 | 2026-11-27 | Copilot prompt 3 (data model), pasted in full | Implemented as step 3. Changes from the prompt: existing constraints and `AppliedSyncOperation` kept; aggregates instead of raw heart-rate samples; usage buckets without package names; hand-written `down.sql` for reversibility; calories, distance, HRV and oxygen saturation left out (rule 4). Prompt saved in [`docs/prompts`](prompts/prompt-03-data-model.md). |
 | 2026-11-28 | Copilot prompt 4 (authentication and privacy), pasted in full | Implemented as step 4. Changes from the prompt: opaque hashed tokens instead of JWTs; in-memory rate limits; registration off by default in production; optional data deletion on consent withdrawal; retention job added; no sign-in screen until step 5. Prompt saved in [`docs/prompts`](prompts/prompt-04-auth-privacy.md). |
 | 2026-11-28 | Copilot prompt 5 (Flutter foundation), pasted in full | Implemented as step 5. Changes from the prompt: account optional; database encryption with SQLite3MultipleCiphers; Dio replaces `http`; consent applied on the phone at once and queued for upload; export download deferred; Health Connect not added. Prompt saved in [`docs/prompts`](prompts/prompt-05-flutter-foundation.md). |
+| 2026-11-29 | Copilot prompt 6 (check-in), pasted in full | Implemented as step 6. Changes from the prompt: the step 3 check-in kept as form version 1; idempotent `PUT` with a version per edit; edit window measured with the phone's time of the edit; a new check-in within 15 minutes opens the last one; reminders off by default, consent-gated, inexact, with fixed text. Prompt saved in [`docs/prompts`](prompts/prompt-06-check-in.md). |

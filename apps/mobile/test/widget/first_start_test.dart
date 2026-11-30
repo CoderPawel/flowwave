@@ -103,7 +103,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     await tester.tap(find.text('Check-in'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('record how your energy'), findsOneWidget);
+    expect(find.textContaining('No check-ins yet'), findsOneWidget);
     await tester.tap(find.text('Timeline'));
     await tester.pumpAndSettle();
     expect(find.textContaining('in order, at the local time'), findsOneWidget);

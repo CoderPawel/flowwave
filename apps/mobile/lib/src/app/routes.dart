@@ -11,6 +11,10 @@ abstract final class Routes {
 
   static const String today = '/today';
   static const String checkIn = '/check-in';
+  static const String newCheckIn = '/check-in/new';
+  static const String editCheckInPattern = '/check-in/:id/edit';
+  static String editCheckIn(String id) =>
+      '/check-in/${Uri.encodeComponent(id)}/edit';
   static const String timeline = '/timeline';
   static const String insights = '/insights';
 

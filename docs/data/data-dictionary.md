@@ -298,7 +298,18 @@ memory on the phone and discarded; they never reach the database.
 | `sleep_duration_minutes` | smallint | yes | minutes, 0–1440 | Sleep before the check-in. |
 | `sleep_duration_source` | check_in_sleep_source | yes | enum | Where the sleep value came from; set iff the value is. |
 | `sleep_duration_missing_reason` | missing_reason | yes | enum | Why sleep is absent. |
-| `version` | integer | no | ≥ 1 | Change counter for sync. |
+| `form_version` | smallint | no | 1 or 2 | Which check-in form the row holds ([0016](../architecture/0016-self-check-in.md)). Form 1 uses the columns above; form 2 the columns below. CHECK constraints keep the other form's columns NULL. |
+| `energy_level` | smallint | yes | scale 1–10 | Form 2: energy (1 exhausted, 10 full of energy). Required in form 2. |
+| `focus_level` | smallint | yes | scale 1–10 | Form 2: focus (1 scattered, 10 fully focused). Required in form 2. |
+| `overload_level` | smallint | yes | scale 1–10 | Form 2: overload (1 calm, 10 overwhelmed). Required in form 2. |
+| `mood_level` | smallint | yes | scale 1–5 | Form 2, optional: mood (1 very low, 5 very good). |
+| `mood_missing_reason` | missing_reason | yes | enum | Form 2: `user_skipped` when mood was not given. |
+| `sleepiness_level` | smallint | yes | scale 1–5 | Form 2, optional: sleepiness (1 fully alert, 5 very sleepy). |
+| `sleepiness_missing_reason` | missing_reason | yes | enum | Form 2: `user_skipped` when sleepiness was not given. |
+| `stress_level` | smallint | yes | scale 1–5 | Form 2, optional: stress (1 none, 5 very high). |
+| `stress_missing_reason` | missing_reason | yes | enum | Form 2: `user_skipped` when stress was not given. |
+| `note` | varchar(280) | yes | ≤ 280 characters | Form 2, optional free text, trimmed; never empty. |
+| `version` | integer | no | ≥ 1 | Change counter for sync. In form 2, the phone's version: 1 when created, plus one per edit. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 | `deleted_at_utc` | timestamptz | yes | UTC | Tombstone. |

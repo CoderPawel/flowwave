@@ -137,6 +137,7 @@ class SyncService {
               await _outbox.markRejected(
                 operation.id,
                 error: failureCode(failure),
+                sentPayload: operation.payload,
               );
               rejected += 1;
               continue;
@@ -166,6 +167,7 @@ class SyncService {
         }
         await _outbox.complete(
           operation.id,
+          sentPayload: operation.payload,
           onSent: () => handler.markSent(operation),
         );
         sent += 1;

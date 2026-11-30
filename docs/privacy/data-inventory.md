@@ -164,7 +164,12 @@ discarded.
 | `sleep_duration_minutes` | Health | Manual check-in; Apple Health or Health Connect only with consent | Energy estimate | Collected | Secondary input of the estimate. |
 | `sleep_duration_source` | Low | Derived | Energy estimate | Collected | Shows where the sleep value came from in explanations. |
 | `self_reported_energy_missing_reason`, `sleep_duration_missing_reason` | Low | Derived | Energy estimate | Collected | Records why an input is absent instead of inventing it. |
-| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | Optimistic concurrency and tombstones for offline sync. |
+| `form_version` | Low | Server | Check-in | Collected | Tells the earlier form (1) from the step 6 form (2) ([0016](../architecture/0016-self-check-in.md)). |
+| `energy_level`, `focus_level`, `overload_level` | Health (self-report) | Manual check-in | Check-in; rhythm engine and energy estimate version 2 (step 12) | Collected | The three values of the 8-second check-in. |
+| `mood_level`, `sleepiness_level`, `stress_level` | Health (self-report) | Manual check-in, optional | Check-in; rhythm engine (step 12) | Collected | Optional context the user can add. |
+| `mood_missing_reason`, `sleepiness_missing_reason`, `stress_missing_reason` | Low | Derived | Explanations | Collected | A skipped value is recorded as skipped, never guessed (rules 11, 12). |
+| `note` | Sensitive (free text) | Manual check-in, optional | Check-in history | Collected | The user's own words, at most 280 characters. Shown only to the user and included in export; never logged, never sent to analytics or telemetry, never used in calculations. Users are asked not to enter names or medication there. |
+| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | Optimistic concurrency and tombstones for offline sync; in form 2 the highest version wins. |
 
 ### `meal_events`
 
@@ -264,7 +269,7 @@ Decision [0014](../architecture/0014-consent-types-export-and-deletion.md):
 | --- | --- | --- |
 | `health_data` | One external source (`health_connect`, `apple_health`) with scopes `sleep_duration`, `steps`, `heart_rate`, `resting_heart_rate` | Imported health records |
 | `device_usage` | Usage aggregates from the phone | `device_usage_buckets` |
-| `notifications` | Reminders and suggestions as notifications | Nothing |
+| `notifications` | Reminders and suggestions as notifications | Nothing; the phone keeps the reminder times in `local_settings` |
 | `analytics` | Product analytics (none is collected yet) | Nothing |
 
 The import repositories refuse new data the moment the matching consent is
@@ -279,8 +284,8 @@ encrypted with SQLite3MultipleCiphers (ChaCha20-Poly1305); Android backup is
 disabled, so neither the database nor its key leaves the phone. "Delete data
 on this phone" in the app signs out and empties every table below; the
 database key, which protects nothing once the tables are empty, stays. Signing
-out removes the account data (consent decisions and the write queue) and keeps
-the preferences.
+out removes the account data (consent decisions, check-ins and the write
+queue) and keeps the preferences.
 `apps/mobile/test/core/database/data_inventory_test.dart` fails if a local
 column is missing here.
 
@@ -291,6 +296,21 @@ column is missing here.
 | `id` | Low | App | Storage | Collected | Always 1: the table has exactly one row. |
 | `theme_preference`, `language_preference` | Low | User | Settings | Collected | Light or dark theme and app language, or "follow the system". |
 | `onboarding_completed_at_utc` | Low | App | First start | Collected | Shows the welcome flow only once. |
+| `reminders_enabled`, `reminder_times` | Low | User | Check-in reminders | Collected | Whether reminders are on and at which local times (minutes after midnight, at most four). Off by default; never uploaded. |
+
+### Phone table `check_ins`
+
+Account data: removed at sign-out. Decision [0016](../architecture/0016-self-check-in.md).
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `id`, `version` | Low | App | Check-in, sync | Collected | Created when the form opens; the version counts saved edits so the server keeps the latest. |
+| `recorded_at_utc`, `recorded_time_zone`, `recorded_utc_offset_minutes` | Behavior | Device clock and time zone | Check-in | Collected | When the check-in was made (rule 9). |
+| `changed_at_utc`, `changed_time_zone`, `changed_utc_offset_minutes` | Low | Device clock and time zone | Check-in editing | Collected | When the last edit was made; edits are allowed for 15 minutes. |
+| `energy_level`, `focus_level`, `overload_level` | Health (self-report) | User | Check-in | Collected | The three values of the check-in. Same as the server table. |
+| `mood_level`, `sleepiness_level`, `stress_level` | Health (self-report) | User, optional | Check-in | Collected | Optional values; `null` when skipped. |
+| `note` | Sensitive (free text) | User, optional | Check-in history | Collected | At most 280 characters; never logged and never sent anywhere except the user's own account. |
+| `synced_version` | Low | App | Sync | Collected | The latest version the server confirmed. |
 
 ### Phone table `consent_decisions`
 
@@ -304,7 +324,7 @@ column is missing here.
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Today only consent decisions are queued. |
+| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions and check-ins are queued; for a check-in only its latest version waits. |
 | `created_at_utc`, `attempts`, `next_attempt_at_utc`, `status` | Low | App | Offline write queue | Collected | Order, retry with backoff, and refused changes. |
 | `last_error` | Low | App | Offline write queue | Collected | A stable error code such as `validation_failed:scopes`; never a server message or record content. |
 

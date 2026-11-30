@@ -553,6 +553,62 @@
           "account"
         ]
       }
+    },
+    "/v1/check-ins/{id}": {
+      "put": {
+        "operationId": "CheckInController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCheckInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated, already saved, or superseded by a newer version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCheckInResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCheckInResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a self check-in (energy, focus, overload; optional mood, sleepiness, stress, note). The ID and version come from the phone; sending a version again is safe.",
+        "tags": [
+          "check-ins"
+        ]
+      }
     }
   },
   "info": {
@@ -1163,6 +1219,156 @@
           "expiresAt",
           "failureCode",
           "resultBytes"
+        ]
+      },
+      "SaveCheckInRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1,
+            "description": "1 when created on the phone, plus one for each saved edit."
+          },
+          "recordedAt": {
+            "description": "When the check-in was first saved. Never changes.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ZonedTimestampDto"
+              }
+            ]
+          },
+          "changedAt": {
+            "description": "When this version was saved; at most 15 minutes after recordedAt.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ZonedTimestampDto"
+              }
+            ]
+          },
+          "energy": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "focus": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "overload": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "mood": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "null: skipped."
+          },
+          "sleepiness": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "null: skipped."
+          },
+          "stress": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "null: skipped."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Trimmed; at most 280 characters. Empty means no note."
+          }
+        },
+        "required": [
+          "version",
+          "recordedAt",
+          "changedAt",
+          "energy",
+          "focus",
+          "overload"
+        ]
+      },
+      "CheckInResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version the server holds, which can be newer than the one sent."
+          },
+          "recordedAt": {
+            "$ref": "#/components/schemas/ZonedTimestampDto"
+          },
+          "energy": {
+            "type": "number"
+          },
+          "focus": {
+            "type": "number"
+          },
+          "overload": {
+            "type": "number"
+          },
+          "mood": {
+            "type": "number",
+            "nullable": true
+          },
+          "sleepiness": {
+            "type": "number",
+            "nullable": true
+          },
+          "stress": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "recordedAt",
+          "energy",
+          "focus",
+          "overload",
+          "mood",
+          "sleepiness",
+          "stress",
+          "note"
+        ]
+      },
+      "SaveCheckInResponse": {
+        "type": "object",
+        "properties": {
+          "checkIn": {
+            "$ref": "#/components/schemas/CheckInResponse"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "unchanged",
+              "superseded"
+            ],
+            "description": "created or updated: saved. unchanged: this version was already saved. superseded: the server holds a newer version."
+          }
+        },
+        "required": [
+          "checkIn",
+          "outcome"
         ]
       }
     }

@@ -1,6 +1,6 @@
 # 0004. Offline-first storage with idempotent sync operations
 
-- Status: Accepted
+- Status: Accepted; for entities always written whole, such as check-ins, refined by [0016](0016-self-check-in.md) (idempotency by entity ID and version)
 - Date: 2026-11-26
 
 ## Context

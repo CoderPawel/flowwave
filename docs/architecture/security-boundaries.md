@@ -81,9 +81,9 @@ not implemented yet.
 
 ## Mobile app controls
 
-Implemented in step 5 ([0015](0015-flutter-app-architecture.md)) and covered
-by tests in `apps/mobile/test`. Items marked *recommended* are not
-implemented yet.
+Implemented in steps 5 and 6 ([0015](0015-flutter-app-architecture.md),
+[0016](0016-self-check-in.md)) and covered by tests in `apps/mobile/test`.
+Items marked *recommended* are not implemented yet.
 
 | Control | Status |
 | --- | --- |
@@ -95,7 +95,10 @@ implemented yet.
 | Sign-out deletes tokens and account data, warning about changes not uploaded yet | Implemented |
 | Screens show localized messages for each failure type, never raw server messages; stored errors are stable codes | Implemented |
 | Every column stored on the phone is listed in the data inventory (checked by a test) | Implemented |
-| Screenshot blocking (`FLAG_SECURE`) on screens with health data | *Recommended* once such screens exist (steps 6–13) |
+| Check-ins are written whole with a version per edit; a repeated request changes nothing, and the same version with different content is refused ([0016](0016-self-check-in.md)) | Implemented |
+| The check-in note is limited to 280 characters, never logged, and never sent to analytics or telemetry | Implemented |
+| Reminders need the notifications consent and Android's permission; withdrawing the consent cancels them; their text is fixed and their payload is a route name the app checks against a list | Implemented |
+| Screenshot blocking (`FLAG_SECURE`) on screens with health data | *Recommended*; the check-in screens exist since step 6, to be decided in the security review (step 17) |
 | App lock (device credential or biometrics) | *Recommended* before the pilot; needs a decision on recovery |
 | Certificate pinning | *Recommended* to evaluate in the security review (step 17) |
 | Export of phone-only data | *Recommended*; planned with the first phone-only data |
@@ -107,7 +110,7 @@ implemented yet.
 | Spoofing | Someone calls the API as another user | Global authentication guard; user ID taken from the token, never from the payload; other users' sessions and exports answer `404`. |
 | Spoofing | Password guessing | Argon2id; 5 failed sign-ins per email and 10 sign-ins per IP per 15 minutes. |
 | Spoofing | Stolen refresh token | Single-use refresh tokens; reuse revokes the session for both the thief and the user. |
-| Tampering | Replayed or altered sync operations | Idempotency log keyed by operation ID with payload fingerprint; conflicting reuse rejected. |
+| Tampering | Replayed or altered sync operations | Idempotency log keyed by operation ID with payload fingerprint; conflicting reuse rejected. Check-ins: version per edit, the same version with different content rejected. |
 | Repudiation | Dispute over what the user consented to | Append-only consent log with policy version and zoned timestamp; updates blocked by a database trigger. |
 | Information disclosure | Lost phone, cloud backup, logs | Encrypted local database, backup exclusion, no health data in logs or lock-screen notifications. |
 | Information disclosure | Collecting more than needed | Data inventory as the source of truth; privacy guard rejects forbidden fields; screen use aggregated in memory. |

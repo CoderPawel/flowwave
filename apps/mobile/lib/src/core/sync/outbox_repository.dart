@@ -7,6 +7,13 @@ abstract interface class OutboxRepository {
   /// Returns whether it was added.
   Future<bool> enqueue(OutboxOperation operation);
 
+  /// For records sent whole with a version (decision 0016): adds
+  /// [operation], or replaces the payload of the queued operation with the
+  /// same ID so only the latest version is sent. A replaced operation is
+  /// pending again, even if an earlier payload was rejected. Returns `false`
+  /// when the same payload is already queued.
+  Future<bool> enqueueOrReplace(OutboxOperation operation);
+
   /// Pending operations due at [now], oldest first.
   Future<List<OutboxOperation>> due(DateTime now, {int limit = 50});
 
@@ -14,8 +21,14 @@ abstract interface class OutboxRepository {
   Future<DateTime?> nextDueAt();
 
   /// Removes the sent operation and runs [onSent] (for example marking the
-  /// entity synced) in the same transaction.
-  Future<void> complete(String id, {Future<void> Function()? onSent});
+  /// entity synced) in the same transaction. With [sentPayload], the
+  /// operation is removed only if its payload is still that one: a payload
+  /// replaced while it was being sent stays queued, and [onSent] still runs.
+  Future<void> complete(
+    String id, {
+    String? sentPayload,
+    Future<void> Function()? onSent,
+  });
 
   Future<void> scheduleRetry(
     String id, {
@@ -24,7 +37,13 @@ abstract interface class OutboxRepository {
     required String error,
   });
 
-  Future<void> markRejected(String id, {required String error});
+  /// Marks the operation as refused for good. With [sentPayload], only if
+  /// its payload is still that one; a newer payload stays pending.
+  Future<void> markRejected(
+    String id, {
+    required String error,
+    String? sentPayload,
+  });
 
   /// Makes every operation due now, for "sync now" and after sign-in.
   Future<void> resetBackoff(DateTime now);

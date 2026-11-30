@@ -1,5 +1,9 @@
+import 'package:flowwave_mobile/src/app/providers.dart';
 import 'package:flowwave_mobile/src/app/router.dart';
 import 'package:flowwave_mobile/src/app/routes.dart';
+import 'package:flowwave_mobile/src/features/consent/domain/consent_catalog.dart';
+import 'package:flowwave_mobile/src/features/consent/presentation/consent_controller.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_app.dart';
@@ -50,6 +54,31 @@ void main() {
     await settle(tester);
     await _meetsGuidelines(tester);
     await tapInList(tester, find.text('Data and privacy'));
+    await _meetsGuidelines(tester);
+    handle.dispose();
+  });
+
+  testWidgets('reminder settings meet the guidelines, with each time '
+      'button labelled by its time', (tester) async {
+    final handle = tester.ensureSemantics();
+    final app = TestApp();
+    await app.completeOnboarding();
+    await app.pump(tester);
+    final grant = app.container
+        .read(consentControllerProvider)
+        .setGranted(ConsentType.notifications, granted: true);
+    await settle(tester);
+    await grant;
+    await app.container
+        .read(settingsRepositoryProvider)
+        .setReminders(enabled: true, times: [540, 1260]);
+    app.container.read(routerProvider).go(Routes.settings);
+    await settle(tester);
+
+    final remove = find.byKey(const ValueKey('reminder-remove-1260'));
+    await tester.scrollUntilVisible(remove, 200);
+    await settle(tester);
+    expect(find.byTooltip('Remove the reminder at 9:00 PM'), findsOneWidget);
     await _meetsGuidelines(tester);
     handle.dispose();
   });

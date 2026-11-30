@@ -15,7 +15,11 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- ThemePreference get theme; LanguagePreference get language; DateTime? get onboardingCompletedAt;
+ ThemePreference get theme; LanguagePreference get language; DateTime? get onboardingCompletedAt;/// Check-in reminders (decision 0016); they also need the notifications
+/// consent and the Android permission.
+ bool get remindersEnabled;/// Local reminder times as minutes after midnight, sorted, at most
+/// [maxReminderTimes].
+ List<int> get reminderTimes;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +31,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.onboardingCompletedAt, _this.onboardingCompletedAt) || other.onboardingCompletedAt == _this.onboardingCompletedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.onboardingCompletedAt, _this.onboardingCompletedAt) || other.onboardingCompletedAt == _this.onboardingCompletedAt)&&(identical(other.remindersEnabled, _this.remindersEnabled) || other.remindersEnabled == _this.remindersEnabled)&&const DeepCollectionEquality().equals(other.reminderTimes, _this.reminderTimes));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.theme,_this.language,_this.onboardingCompletedAt);
+  return Object.hash(runtimeType,_this.theme,_this.language,_this.onboardingCompletedAt,_this.remindersEnabled,const DeepCollectionEquality().hash(_this.reminderTimes));
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(theme: ${_this.theme}, language: ${_this.language}, onboardingCompletedAt: ${_this.onboardingCompletedAt})';
+  return 'AppSettings(theme: ${_this.theme}, language: ${_this.language}, onboardingCompletedAt: ${_this.onboardingCompletedAt}, remindersEnabled: ${_this.remindersEnabled}, reminderTimes: ${_this.reminderTimes})';
 }
 
 
@@ -51,7 +55,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- ThemePreference theme, LanguagePreference language, DateTime? onboardingCompletedAt
+ ThemePreference theme, LanguagePreference language, DateTime? onboardingCompletedAt, bool remindersEnabled, List<int> reminderTimes
 });
 
 
@@ -68,12 +72,14 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? theme = null,Object? language = null,Object? onboardingCompletedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? theme = null,Object? language = null,Object? onboardingCompletedAt = freezed,Object? remindersEnabled = null,Object? reminderTimes = null,}) {
   return _then(AppSettings(
 theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
 as ThemePreference,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as LanguagePreference,onboardingCompletedAt: freezed == onboardingCompletedAt ? _self.onboardingCompletedAt : onboardingCompletedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,remindersEnabled: null == remindersEnabled ? _self.remindersEnabled : remindersEnabled // ignore: cast_nullable_to_non_nullable
+as bool,reminderTimes: null == reminderTimes ? _self.reminderTimes : reminderTimes // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 
@@ -158,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemePreference theme,  LanguagePreference language,  DateTime? onboardingCompletedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemePreference theme,  LanguagePreference language,  DateTime? onboardingCompletedAt,  bool remindersEnabled,  List<int> reminderTimes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.theme,_that.language,_that.onboardingCompletedAt);case _:
+return $default(_that.theme,_that.language,_that.onboardingCompletedAt,_that.remindersEnabled,_that.reminderTimes);case _:
   return orElse();
 
 }
@@ -179,10 +185,10 @@ return $default(_that.theme,_that.language,_that.onboardingCompletedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemePreference theme,  LanguagePreference language,  DateTime? onboardingCompletedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemePreference theme,  LanguagePreference language,  DateTime? onboardingCompletedAt,  bool remindersEnabled,  List<int> reminderTimes)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.theme,_that.language,_that.onboardingCompletedAt);case _:
+return $default(_that.theme,_that.language,_that.onboardingCompletedAt,_that.remindersEnabled,_that.reminderTimes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +205,10 @@ return $default(_that.theme,_that.language,_that.onboardingCompletedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemePreference theme,  LanguagePreference language,  DateTime? onboardingCompletedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemePreference theme,  LanguagePreference language,  DateTime? onboardingCompletedAt,  bool remindersEnabled,  List<int> reminderTimes)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.theme,_that.language,_that.onboardingCompletedAt);case _:
+return $default(_that.theme,_that.language,_that.onboardingCompletedAt,_that.remindersEnabled,_that.reminderTimes);case _:
   return null;
 
 }
@@ -214,12 +220,26 @@ return $default(_that.theme,_that.language,_that.onboardingCompletedAt);case _:
 
 
 class _AppSettings extends AppSettings {
-  const _AppSettings({this.theme = ThemePreference.system, this.language = LanguagePreference.system, this.onboardingCompletedAt}): super._();
+  const _AppSettings({this.theme = ThemePreference.system, this.language = LanguagePreference.system, this.onboardingCompletedAt, this.remindersEnabled = false,  List<int> reminderTimes = const <int>[]}): _reminderTimes = reminderTimes,super._();
   
 
 @override@JsonKey() final  ThemePreference theme;
 @override@JsonKey() final  LanguagePreference language;
 @override final  DateTime? onboardingCompletedAt;
+/// Check-in reminders (decision 0016); they also need the notifications
+/// consent and the Android permission.
+@override@JsonKey() final  bool remindersEnabled;
+/// Local reminder times as minutes after midnight, sorted, at most
+/// [maxReminderTimes].
+ final  List<int> _reminderTimes;
+/// Local reminder times as minutes after midnight, sorted, at most
+/// [maxReminderTimes].
+@override@JsonKey() List<int> get reminderTimes {
+  if (_reminderTimes is EqualUnmodifiableListView) return _reminderTimes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_reminderTimes);
+}
+
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +251,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.language, language) || other.language == language)&&(identical(other.onboardingCompletedAt, onboardingCompletedAt) || other.onboardingCompletedAt == onboardingCompletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.language, language) || other.language == language)&&(identical(other.onboardingCompletedAt, onboardingCompletedAt) || other.onboardingCompletedAt == onboardingCompletedAt)&&(identical(other.remindersEnabled, remindersEnabled) || other.remindersEnabled == remindersEnabled)&&const DeepCollectionEquality().equals(other.reminderTimes, _reminderTimes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,theme,language,onboardingCompletedAt);
+    return Object.hash(runtimeType,theme,language,onboardingCompletedAt,remindersEnabled,const DeepCollectionEquality().hash(_reminderTimes));
 }
 
 @override
 String toString() {
-    return 'AppSettings(theme: $theme, language: $language, onboardingCompletedAt: $onboardingCompletedAt)';
+    return 'AppSettings(theme: $theme, language: $language, onboardingCompletedAt: $onboardingCompletedAt, remindersEnabled: $remindersEnabled, reminderTimes: $reminderTimes)';
 }
 
 
@@ -253,7 +273,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ThemePreference theme, LanguagePreference language, DateTime? onboardingCompletedAt
+ ThemePreference theme, LanguagePreference language, DateTime? onboardingCompletedAt, bool remindersEnabled, List<int> reminderTimes
 });
 
 
@@ -270,12 +290,14 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? theme = null,Object? language = null,Object? onboardingCompletedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? theme = null,Object? language = null,Object? onboardingCompletedAt = freezed,Object? remindersEnabled = null,Object? reminderTimes = null,}) {
   return _then(_AppSettings(
 theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
 as ThemePreference,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as LanguagePreference,onboardingCompletedAt: freezed == onboardingCompletedAt ? _self.onboardingCompletedAt : onboardingCompletedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,remindersEnabled: null == remindersEnabled ? _self.remindersEnabled : remindersEnabled // ignore: cast_nullable_to_non_nullable
+as bool,reminderTimes: null == reminderTimes ? _self._reminderTimes : reminderTimes // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 

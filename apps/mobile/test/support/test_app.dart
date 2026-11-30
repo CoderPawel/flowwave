@@ -8,10 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'auth_fakes.dart';
 import 'fake_http_adapter.dart';
+import 'fake_reminder_notifications.dart';
 import 'test_database.dart';
 
 /// The whole app with an in-memory database, in-memory tokens, a fixed
-/// clock and a fake server.
+/// clock, a fake server and fake notifications.
 class TestApp {
   TestApp({this.apiConfigured = true, this._opener});
 
@@ -21,6 +22,7 @@ class TestApp {
   final InMemoryTokenStore tokens = InMemoryTokenStore();
   final FakeHttpAdapter server = FakeHttpAdapter();
   final FixedZonedClock clock = FixedZonedClock();
+  final FakeReminderNotifications notifications = FakeReminderNotifications();
   int resets = 0;
 
   late ProviderContainer container;
@@ -57,6 +59,7 @@ class TestApp {
             apiConfigured ? testBaseUrl : null,
           ),
           httpClientAdapterProvider.overrideWithValue(server),
+          reminderNotificationsProvider.overrideWithValue(notifications),
         ],
         child: const FlowWaveApp(),
       ),

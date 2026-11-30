@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/check_in/presentation/check_in_form_screen.dart';
 import '../features/check_in/presentation/check_in_screen.dart';
 import '../features/consent/presentation/consent_selection_screen.dart';
 import '../features/insights/presentation/insights_screen.dart';
@@ -93,6 +94,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: Routes.newCheckIn,
+        builder: (context, state) => const CheckInFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.editCheckInPattern,
+        builder: (context, state) =>
+            CheckInFormScreen(checkInId: state.pathParameters['id']),
       ),
       GoRoute(
         path: Routes.settings,

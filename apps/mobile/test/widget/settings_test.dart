@@ -50,6 +50,7 @@ void main() {
 
     expect(find.text('Ustawienia'), findsOneWidget);
     expect(find.text('Motyw'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Dane i prywatność'), 200);
     expect(find.text('Dane i prywatność'), findsOneWidget);
   });
 

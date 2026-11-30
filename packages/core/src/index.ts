@@ -3,6 +3,7 @@ export * from './time/zonedTimestamp.js';
 export * from './data/measurement.js';
 export * from './consent/dataSources.js';
 export * from './consent/consent.js';
+export * from './checkIn/checkIn.js';
 export * from './privacy/forbiddenData.js';
 export * from './sync/syncOperation.js';
 export * from './sync/outbox.js';

@@ -37,6 +37,23 @@ void main() {
     );
   });
 
+  test('saves reminder times sorted and without duplicates', () async {
+    await repository.setReminders(enabled: true, times: [900, 540, 900]);
+    final settings = await repository.load();
+    expect(settings.remindersEnabled, isTrue);
+    expect(settings.reminderTimes, [540, 900]);
+
+    await expectLater(
+      repository.setReminders(enabled: true, times: [1, 2, 3, 4, 5]),
+      throwsArgumentError,
+    );
+    await expectLater(
+      repository.setReminders(enabled: true, times: [1440]),
+      throwsArgumentError,
+    );
+    expect((await repository.load()).reminderTimes, [540, 900]);
+  });
+
   test('watching emits each change once', () async {
     final seen = <ThemePreference>[];
     final subscription = repository.watch().listen((s) => seen.add(s.theme));
