@@ -34,6 +34,8 @@ database column with such a name appears.
   ([0012](../architecture/0012-data-model.md)), but nothing writes it until
   roadmap step N is implemented. Only the synthetic seed
   (`users.is_synthetic = true`) and tests write these tables before then.
+  "Schema only (no step yet)" marks a column no planned step writes; a step
+  that needs it adds it to its plan first.
 
 ## Bookkeeping columns
 
@@ -130,13 +132,19 @@ source: generated; feature: storage and offline sync.
 
 ### `activity_sessions`
 
+Exercise logged on the phone ([0017](../architecture/0017-lifestyle-events.md)) is written now; Health Connect sessions
+arrive in step 8.
+
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `data_source_id`, `activity_type` | Health | User or Health Connect | Rhythm engine | Schema only (steps 7, 8) | Movement affects energy and recovery. |
-| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Health | User or Health Connect | Rhythm engine | Schema only (steps 7, 8) | Timing of the activity. |
-| `intensity`, `intensity_missing_reason` | Health | User | Rhythm engine | Schema only (step 7) | Hard sessions need more recovery. |
-| `source_record_id`, `source_updated_at_utc`, `idempotency_key`, `version` | Low | Health Connect, app | Idempotent import, sync | Schema only (steps 7, 8) | No duplicates; newer versions win. |
-| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Schema only (steps 7, 8) | Bookkeeping. |
+| `id`, `user_id`, `data_source_id` | Health | User or Health Connect | Lifestyle events, rhythm engine | Collected (logged exercise); Health Connect in step 8 | Ownership; logged exercise belongs to the user's `manual_entry` source. |
+| `activity_type` | Health | Health Connect | Rhythm engine | Schema only (step 8) | Movement affects energy and recovery. The quick action does not ask for it. |
+| `activity_type_missing_reason` | Low | Derived | Explanations | Collected | `not_recorded` for logged exercise: the type is explicitly unknown, never guessed. |
+| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Health | User or Health Connect | Lifestyle events, rhythm engine | Collected | Timing and duration of the exercise, in UTC plus the original zone. |
+| `intensity`, `intensity_missing_reason` | Health | User | Lifestyle events, rhythm engine | Collected | Light, moderate or intense: hard sessions need more recovery. |
+| `note` | Sensitive (free text) | User, optional | Event history | Collected | Logged exercise only. The user's own words, at most 280 characters; never logged, never sent to analytics, never used in calculations. |
+| `source_record_id`, `source_updated_at_utc`, `idempotency_key`, `version` | Low | Health Connect, app | Idempotent import, sync | Collected | No duplicates; newer versions win. |
+| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Collected | Bookkeeping and tombstones for deleted events. |
 
 ### `device_usage_buckets`
 
@@ -173,36 +181,46 @@ discarded.
 
 ### `meal_events`
 
+Lifestyle events are logged with the Today quick actions ([0017](../architecture/0017-lifestyle-events.md)).
+
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `meal_type`, `size`, `size_missing_reason` | Health (lifestyle) | User | Rhythm engine | Schema only (step 7) | Meal timing and size affect energy dips. No food descriptions. |
-| `eaten_at_utc`, `eaten_time_zone`, `eaten_utc_offset_minutes` | Behavior | User | Rhythm engine | Schema only (step 7) | When the meal was eaten. |
-| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Schema only (step 7) | Bookkeeping. |
+| `id`, `user_id`, `size`, `size_missing_reason` | Health (lifestyle) | User | Lifestyle events, rhythm engine | Collected | Meal size (light, normal, heavy) affects energy dips. No food descriptions. |
+| `meal_type`, `meal_type_missing_reason` | Health (lifestyle) | User | Rhythm engine | Collected (reason only) | The quick action does not ask which meal, so the reason is `not_recorded`. |
+| `eaten_at_utc`, `eaten_time_zone`, `eaten_utc_offset_minutes` | Behavior | User | Lifestyle events, rhythm engine | Collected | When the meal was eaten. |
+| `note` | Sensitive (free text) | User, optional | Event history | Collected | The user's own words, at most 280 characters. Shown only to the user and included in export; never logged, never sent to analytics or telemetry, never used in calculations. |
+| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | The highest version wins; deleted events are tombstones until purged. |
 
 ### `caffeine_events`
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `amount`, `amount_missing_reason` | Health (lifestyle) | User | Rhythm engine, recommendations | Schema only (step 7) | Caffeine timing affects sleep and focus. No product names. |
-| `consumed_at_utc`, `consumed_time_zone`, `consumed_utc_offset_minutes` | Behavior | User | Rhythm engine | Schema only (step 7) | When caffeine was consumed. |
-| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Schema only (step 7) | Bookkeeping. |
+| `id`, `user_id`, `drink`, `drink_missing_reason` | Health (lifestyle) | User | Lifestyle events, rhythm engine, recommendations | Collected | Coffee, tea, energy drink or other: caffeine timing affects sleep and focus. No product names. |
+| `amount`, `amount_missing_reason` | Health (lifestyle) | User, optional | Rhythm engine | Collected | Rough amount; `user_skipped` when left out. |
+| `consumed_at_utc`, `consumed_time_zone`, `consumed_utc_offset_minutes` | Behavior | User | Lifestyle events, rhythm engine | Collected | When caffeine was consumed. |
+| `note` | Sensitive (free text) | User, optional | Event history | Collected | The user's own words, at most 280 characters. Shown only to the user and included in export; never logged, never sent to analytics or telemetry, never used in calculations. |
+| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | The highest version wins; deleted events are tombstones until purged. |
 
 ### `rest_events`
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `rest_type` | Behavior | User | Rhythm engine | Schema only (step 7) | Breaks and naps support recovery. |
-| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | User | Rhythm engine | Schema only (step 7) | Timing of the rest. |
-| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Schema only (step 7) | Bookkeeping. |
+| `id`, `user_id`, `rest_type` | Behavior | User | Lifestyle events, rhythm engine | Collected | Short breaks, walks, naps and screen-free rest support recovery. |
+| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | User | Lifestyle events, rhythm engine | Collected | Timing and duration of the rest. |
+| `note` | Sensitive (free text) | User, optional | Event history | Collected | The user's own words, at most 280 characters. Shown only to the user and included in export; never logged, never sent to analytics or telemetry, never used in calculations. |
+| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | The highest version wins; deleted events are tombstones until purged. |
 
 ### `focus_sessions`
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `planned_duration_minutes`, `outcome` | Behavior | User | Focus sessions, rhythm engine | Schema only (step 7) | Planned versus actual focus. No task names. |
-| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | Device | Rhythm engine | Schema only (step 7) | When focus happened. |
-| `self_rated_focus`, `self_rated_focus_missing_reason` | Health (self-report) | User | Rhythm engine | Schema only (step 7) | How the session felt. |
-| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Schema only (step 7) | Bookkeeping. |
+| `id`, `user_id`, `outcome` | Behavior | User | Focus sessions, rhythm engine | Collected | A session started and stopped by the user; `completed` when stopped. No task names. |
+| `planned_duration_minutes` | Behavior | User | Focus sessions | Schema only (no step yet) | Planned versus actual focus; the quick action has no plan. |
+| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | Device | Focus sessions, rhythm engine | Collected | When focus happened; the end is empty while the session runs. |
+| `self_rated_focus` | Health (self-report) | User | Rhythm engine | Schema only (no step yet) | How the session felt; the quick action asks no rating. |
+| `self_rated_focus_missing_reason` | Low | Derived | Explanations | Collected | `not_recorded`: the quick action asks no rating. |
+| `note` | Sensitive (free text) | User, optional | Event history | Collected | The user's own words, at most 280 characters. Shown only to the user and included in export; never logged, never sent to analytics or telemetry, never used in calculations. |
+| `version`, `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Sync | Collected | The highest version wins; deleted events are tombstones until purged. |
 
 ### `daily_scores`
 
@@ -284,8 +302,8 @@ encrypted with SQLite3MultipleCiphers (ChaCha20-Poly1305); Android backup is
 disabled, so neither the database nor its key leaves the phone. "Delete data
 on this phone" in the app signs out and empties every table below; the
 database key, which protects nothing once the tables are empty, stays. Signing
-out removes the account data (consent decisions, check-ins and the write
-queue) and keeps the preferences.
+out removes the account data (consent decisions, check-ins, lifestyle events
+and the write queue) and keeps the preferences.
 `apps/mobile/test/core/database/data_inventory_test.dart` fails if a local
 column is missing here.
 
@@ -312,6 +330,21 @@ Account data: removed at sign-out. Decision [0016](../architecture/0016-self-che
 | `note` | Sensitive (free text) | User, optional | Check-in history | Collected | At most 280 characters; never logged and never sent anywhere except the user's own account. |
 | `synced_version` | Low | App | Sync | Collected | The latest version the server confirmed. |
 
+### Phone table `life_events`
+
+Account data: removed at sign-out. Decision [0017](../architecture/0017-lifestyle-events.md). One table for all five event
+types; the server stores each type in its own table.
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `id`, `version` | Low | App | Lifestyle events, sync | Collected | Created when the event is logged; the version counts saved changes so the server keeps the latest. |
+| `type`, `choice`, `amount` | Health (lifestyle) | User | Lifestyle events | Collected | What was logged: meal size, drink and optional amount, exercise intensity, kind of rest, or a focus session. Also used to show recent choices first. |
+| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes` | Behavior | Device clock and time zone | Lifestyle events | Collected | When it happened or started (rule 9). |
+| `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Behavior | Device clock and time zone | Lifestyle events | Collected | End of exercise, rest and stopped focus sessions; empty for meals, caffeine and a running session. |
+| `note` | Sensitive (free text) | User, optional | Event history | Collected | At most 280 characters; never logged and never sent anywhere except the user's own account. |
+| `deleted` | Low | User | Undo and delete | Collected | A deleted event stays until the server has the deletion, so undo and sync work offline. |
+| `synced_version` | Low | App | Sync | Collected | The latest version the server confirmed. |
+
 ### Phone table `consent_decisions`
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
@@ -324,7 +357,7 @@ Account data: removed at sign-out. Decision [0016](../architecture/0016-self-che
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions and check-ins are queued; for a check-in only its latest version waits. |
+| `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions, check-ins and lifestyle events are queued; for a check-in or an event only its latest version waits. |
 | `created_at_utc`, `attempts`, `next_attempt_at_utc`, `status` | Low | App | Offline write queue | Collected | Order, retry with backoff, and refused changes. |
 | `last_error` | Low | App | Offline write queue | Collected | A stable error code such as `validation_failed:scopes`; never a server message or record content. |
 
