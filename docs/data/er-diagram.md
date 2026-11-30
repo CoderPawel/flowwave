@@ -3,8 +3,10 @@
 Tables and relations of the FlowWave database. Columns are described in the
 [data dictionary](data-dictionary.md); decisions in
 [0012](../architecture/0012-data-model.md),
-[0013](../architecture/0013-authentication-and-sessions.md) and
-[0014](../architecture/0014-consent-types-export-and-deletion.md).
+[0013](../architecture/0013-authentication-and-sessions.md),
+[0014](../architecture/0014-consent-types-export-and-deletion.md),
+[0016](../architecture/0016-self-check-in.md) and
+[0017](../architecture/0017-lifestyle-events.md).
 
 Every relation to `users` is `ON DELETE CASCADE`, except `audit_events`
 (`SET NULL`). Relations to `devices` and `health_data_sources` are composite
@@ -125,10 +127,11 @@ erDiagram
         uuid id PK
         uuid user_id FK
         uuid data_source_id FK
-        activity_type activity_type
+        activity_type activity_type "nullable, not_recorded when logged"
         timestamptz start_at_utc
         timestamptz end_at_utc
         activity_intensity intensity "nullable"
+        varchar note "logged exercise, nullable"
         varchar idempotency_key UK "per user"
     }
     device_usage_buckets {
@@ -161,14 +164,19 @@ erDiagram
         uuid id PK
         uuid user_id FK
         timestamptz eaten_at_utc
-        meal_type meal_type
+        meal_type meal_type "nullable, not_recorded when quick-logged"
         portion_size size "nullable"
+        varchar note "nullable, 280 characters"
+        integer version "highest wins"
     }
     caffeine_events {
         uuid id PK
         uuid user_id FK
         timestamptz consumed_at_utc
+        caffeine_drink drink "nullable for older rows"
         portion_size amount "nullable"
+        varchar note "nullable, 280 characters"
+        integer version "highest wins"
     }
     rest_events {
         uuid id PK
@@ -176,6 +184,8 @@ erDiagram
         rest_type rest_type
         timestamptz start_at_utc
         timestamptz end_at_utc "nullable"
+        varchar note "nullable, 280 characters"
+        integer version "highest wins"
     }
     focus_sessions {
         uuid id PK
@@ -185,6 +195,8 @@ erDiagram
         smallint planned_duration_minutes "nullable"
         focus_outcome outcome "nullable"
         smallint self_rated_focus "nullable, 1 to 10"
+        varchar note "nullable, 280 characters"
+        integer version "highest wins"
     }
     daily_scores {
         uuid id PK

@@ -20,7 +20,7 @@ and get explained suggestions for planning the day. Product context:
 | --- | --- | --- |
 | F1 | Check-in in under 8 seconds: energy, focus, and overload (1–10); optional mood, sleepiness, stress (1–5) and a short note; from the dashboard, a notification, or a widget | 6 |
 | F2 | Quick logs for meals (light / normal / heavy), caffeine (type, optional amount), exercise (intensity, duration), rest (type, duration), and focus sessions (start, stop) | 7 |
-| F3 | Manual sleep entry when no wearable data is available | 7 |
+| F3 | Manual sleep entry when no wearable data is available | 8 (moved from 7, [0017](../architecture/0017-lifestyle-events.md)) |
 | F4 | Day timeline showing all inputs, with missing inputs marked as missing | 5, 13 |
 | F5 | Energy Score (0–100) with confidence, factors, missing inputs, and disclaimer | 12 |
 | F6 | Separate consent for health data, device usage, notifications, and analytics, with withdrawal | 4 |

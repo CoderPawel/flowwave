@@ -1,7 +1,7 @@
 # Data flow
 
 - Status: Accepted for the MVP
-- Last updated: 2026-11-29
+- Last updated: 2026-11-30
 
 How data enters FlowWave, where it is stored, how it is turned into estimates,
 and how it is synchronized. Components are described in the
@@ -13,10 +13,11 @@ and how it is synchronized. Components are described in the
 | --- | --- | --- | --- | --- |
 | Check-ins: energy, focus, overload (1–10); optional mood, sleepiness, stress (1–5) and a note of up to 280 characters ([0016](0016-self-check-in.md)) | User | Yes | Yes | |
 | Check-in reminder settings (on or off, up to four times) | User | Yes | No | Notification content beyond the fixed text |
-| Meals (time, size) | User | Yes | Yes | Food descriptions, photos, calories |
-| Caffeine (time, rough amount: small / medium / large) | User | Yes | Yes | Product names |
-| Exercise (start, end, intensity: light / moderate / hard) | User or Health Connect | Yes | Yes | GPS routes |
-| Rest and breaks (start, end) | User | Yes | Yes | |
+| Meals (time, size: light / normal / heavy; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | Food descriptions, photos, calories, which meal it was |
+| Caffeine (time, drink: coffee / tea / energy drink / other, optional rough amount: small / medium / large; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | Product names |
+| Exercise (start, end, intensity: light / moderate / intense; optional note) ([0017](0017-lifestyle-events.md); Health Connect in step 8) | User or Health Connect | Yes | Yes | GPS routes, activity type for logged exercise |
+| Rest and breaks (start, end, kind: short break / walk / nap / screen-free; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | |
+| Focus sessions (start, end once stopped; optional note) ([0017](0017-lifestyle-events.md)) | User | Yes | Yes | Task names, documents, app names |
 | Sleep sessions (start, end, stages if available) | Health Connect or user | Yes | Yes | |
 | Steps | Health Connect | Hourly totals | Hourly totals | Per-step samples |
 | Heart rate | Health Connect | 5-minute min / average / max; daily resting value | Same | Raw beat-level samples |
@@ -58,6 +59,16 @@ created on the phone when the form opens and each saved edit raises a version,
 so a repeated or late request changes nothing and the highest version wins
 ([0016](0016-self-check-in.md)). A reminder notification only opens the form;
 it carries a route name and fixed text, never data.
+
+Lifestyle events (step 7) follow the same pattern with
+`PUT /v1/life-events/{id}`: one body for meals, caffeine, exercise, rest and
+focus sessions, a version per change, and deletion as a version with
+`deleted: true`, so undo, edits and deletions replay safely in any order
+([0017](0017-lifestyle-events.md)). The phone keeps all five types in one
+`life_events` table; the server stores each in its own table. Values the
+quick action does not ask for (which meal, which activity, a focus rating)
+are stored as missing with reason `not_recorded`, and a caffeine amount left
+out as `user_skipped`.
 
 Skipping a check-in creates no row. When the estimate needs that input, it is
 represented as missing with reason `user_skipped` or `not_recorded`

@@ -125,6 +125,21 @@ type:
   the choice, the time, the duration (or a focus session's end), the
   caffeine amount and the note, with Delete.
 - Times shown are wall-clock times in the zone the event was recorded in.
+  A time the phone computes (the start of a just-finished walk) or the user
+  edits gets the offset its own zone had at that moment, from the time zone
+  database of the `timezone` package already used by reminders (0016), so a
+  change across daylight saving time or an event recorded while travelling
+  keeps a correct offset.
+- Recent choices are ordered by when the event ended or happened, because
+  exercise and rest are logged when they end.
+- A focus session left running for more than 24 hours stops at 24 hours,
+  the longest allowed; the confirmation offers the editor to correct it.
+- Without an account, a deleted event is removed from the phone at once,
+  because the server never had it. With an account, the deleted version
+  stays until the server confirms it and is then removed. Undo saves the
+  event again with a version above the deletion either way.
+- A new quick log hides the previous confirmation, which would otherwise
+  cover the bottom of the choice sheet.
 
 ### Manual sleep entry
 
