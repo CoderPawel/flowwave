@@ -104,44 +104,51 @@ source: generated; feature: storage and offline sync.
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `kind`, `source_key` | Low | App | Health import | Schema only (steps 7, 8) | Groups imported records by origin; idempotent reconnection. |
-| `provider_package`, `provider_name` | Low (health app only) | Health Connect data origin | Explanations | Schema only (step 8) | Explanations say which health app a value came from (rule 10). |
-| `recording_device_type`, `recording_device_manufacturer`, `recording_device_model` | Low | Health Connect metadata | Explanations | Schema only (step 8) | Distinguishes a band from a phone, which changes how reliable steps and heart rate are. |
-| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Schema only (steps 7, 8) | Bookkeeping; disconnecting is a tombstone. |
+| `id`, `user_id`, `kind`, `source_key` | Low | App | Health import, lifestyle events | Collected | Groups records by origin: one per app that wrote to Health Connect, the aggregate source, and manual entries. |
+| `provider_package` | Low (health app only) | Health Connect data origin | Explanations | Collected | Explanations say which health app a value came from (rule 10). |
+| `provider_name` | Low | Health Connect data origin | Explanations | Schema only (no step yet) | The app names known packages itself. |
+| `recording_device_type`, `recording_device_manufacturer`, `recording_device_model` | Low | Health Connect metadata | Explanations | Schema only (no step yet) | Would distinguish a band from a phone. Not read in step 8: the app that wrote the data is enough to explain a value ([0018](../architecture/0018-health-connect-import.md)). |
+| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Collected | Bookkeeping; disconnecting is a tombstone. |
 
 ### `health_samples`
 
+Written by the Health Connect import ([0018](../architecture/0018-health-connect-import.md)), with the consent scope of each metric.
+
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `data_source_id`, `metric`, `unit` | Health | Health Connect, with consent | Rhythm engine, scores | Schema only (step 8) | Identifies the aggregate and its unit. |
-| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Health | Health Connect | Rhythm engine | Schema only (step 8) | Interval of the aggregate (rule 9). |
-| `value`, `min_value`, `max_value`, `sample_count` | Health | Health Connect | Rhythm engine, scores | Schema only (step 8) | Hourly steps, 5-minute heart rate, daily resting heart rate. |
-| `value_missing_reason` | Low | Derived | Explanations | Schema only (step 8) | Missing intervals are explicit (rule 12). |
-| `source_record_id`, `source_updated_at_utc`, `idempotency_key` | Low | Health Connect, app | Idempotent import | Schema only (step 8) | Repeated imports never duplicate records (rule 7). |
-| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Schema only (step 8) | Bookkeeping; source deletions become tombstones. |
+| `id`, `user_id`, `data_source_id`, `metric`, `unit` | Health | Health Connect, with consent | Rhythm engine, scores | Collected | Identifies the aggregate and its unit. |
+| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Health | Health Connect | Rhythm engine | Collected | Interval of the aggregate (rule 9). |
+| `value`, `min_value`, `max_value`, `sample_count` | Health | Health Connect | Rhythm engine, scores | Collected | Hourly steps, 5-minute heart rate, resting heart rate. |
+| `value_missing_reason` | Low | Derived | Explanations | Schema only (no step yet) | The import stores no row for an interval without data, so this stays empty. |
+| `data_origins` | Low (health apps only) | Health Connect data origins | Explanations | Collected | Which apps' data an hourly or 5-minute bucket combines (rule 10). |
+| `source_record_id`, `source_updated_at_utc`, `idempotency_key` | Low | Health Connect, app | Idempotent import | Collected | Repeated imports never duplicate records (rule 7). |
+| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Collected | Bookkeeping; source deletions become tombstones. |
 
 ### `sleep_sessions`
 
+Health Connect sleep ([0018](../architecture/0018-health-connect-import.md)) and sleep entered by hand (life event type `sleep`).
+
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `data_source_id` | Low | App | Sleep | Schema only (steps 7, 8) | Ownership and origin (manual entry or Health Connect). |
-| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Health | User or Health Connect | Rhythm engine, scores | Schema only (steps 7, 8) | Sleep timing and duration. |
-| `deep_sleep_minutes`, `light_sleep_minutes`, `rem_sleep_minutes`, `awake_minutes`, `stages_missing_reason` | Health | Health Connect | Rhythm engine | Schema only (step 8) | Sleep quality factors; explicit when the band reports no stages. |
-| `source_record_id`, `source_updated_at_utc`, `idempotency_key`, `version` | Low | Health Connect, app | Idempotent import, sync | Schema only (steps 7, 8) | No duplicates; newer versions win. |
-| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Schema only (steps 7, 8) | Bookkeeping. |
+| `id`, `user_id`, `data_source_id` | Low | App | Sleep | Collected | Ownership and origin (manual entry or the app that wrote it to Health Connect). |
+| `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Health | User or Health Connect | Rhythm engine, scores | Collected | Sleep timing and duration. |
+| `deep_sleep_minutes`, `light_sleep_minutes`, `rem_sleep_minutes`, `awake_minutes`, `stages_missing_reason` | Health | Health Connect | Rhythm engine | Collected | Sleep quality factors; explicit when the band reports no stages or the user entered the night by hand. |
+| `note` | Sensitive (free text) | User, optional | Sleep history | Collected | Manual entries only. At most 280 characters; never logged, never sent to analytics, never used in calculations. |
+| `source_record_id`, `source_updated_at_utc`, `idempotency_key`, `version` | Low | Health Connect, app | Idempotent import, sync | Collected | No duplicates; newer versions win. |
+| `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Collected | Bookkeeping and tombstones. |
 
 ### `activity_sessions`
 
-Exercise logged on the phone ([0017](../architecture/0017-lifestyle-events.md)) is written now; Health Connect sessions
-arrive in step 8.
+Exercise logged on the phone ([0017](../architecture/0017-lifestyle-events.md)) and exercise sessions from Health Connect
+([0018](../architecture/0018-health-connect-import.md)). Health Connect titles, notes and routes are never read.
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `data_source_id` | Health | User or Health Connect | Lifestyle events, rhythm engine | Collected (logged exercise); Health Connect in step 8 | Ownership; logged exercise belongs to the user's `manual_entry` source. |
-| `activity_type` | Health | Health Connect | Rhythm engine | Schema only (step 8) | Movement affects energy and recovery. The quick action does not ask for it. |
+| `id`, `user_id`, `data_source_id` | Health | User or Health Connect | Lifestyle events, rhythm engine | Collected | Ownership; logged exercise belongs to the user's `manual_entry` source, imported exercise to the app that wrote it. |
+| `activity_type` | Health | Health Connect | Rhythm engine | Collected | Walking, running, cycling, strength training, sports or other: movement affects energy and recovery. The quick action does not ask for it. |
 | `activity_type_missing_reason` | Low | Derived | Explanations | Collected | `not_recorded` for logged exercise: the type is explicitly unknown, never guessed. |
 | `start_at_utc`, `start_time_zone`, `start_utc_offset_minutes`, `end_at_utc`, `end_time_zone`, `end_utc_offset_minutes` | Health | User or Health Connect | Lifestyle events, rhythm engine | Collected | Timing and duration of the exercise, in UTC plus the original zone. |
-| `intensity`, `intensity_missing_reason` | Health | User | Lifestyle events, rhythm engine | Collected | Light, moderate or intense: hard sessions need more recovery. |
+| `intensity`, `intensity_missing_reason` | Health | User | Lifestyle events, rhythm engine | Collected | Light, moderate or intense: hard sessions need more recovery. Missing (`source_unavailable`) for imported sessions. |
 | `note` | Sensitive (free text) | User, optional | Event history | Collected | Logged exercise only. The user's own words, at most 280 characters; never logged, never sent to analytics, never used in calculations. |
 | `source_record_id`, `source_updated_at_utc`, `idempotency_key`, `version` | Low | Health Connect, app | Idempotent import, sync | Collected | No duplicates; newer versions win. |
 | `created_at_utc`, `updated_at_utc`, `deleted_at_utc` | Low | Generated | Storage | Collected | Bookkeeping and tombstones for deleted events. |
@@ -285,7 +292,7 @@ Decision [0014](../architecture/0014-consent-types-export-and-deletion.md):
 
 | Consent type | Covers | Stores data |
 | --- | --- | --- |
-| `health_data` | One external source (`health_connect`, `apple_health`) with scopes `sleep_duration`, `steps`, `heart_rate`, `resting_heart_rate` | Imported health records |
+| `health_data` | One external source (`health_connect`, `apple_health`) with scopes `sleep_duration` (sleep sessions and stages), `steps`, `heart_rate`, `resting_heart_rate`, and for Health Connect `exercise_sessions` | Imported health records |
 | `device_usage` | Usage aggregates from the phone | `device_usage_buckets` |
 | `notifications` | Reminders and suggestions as notifications | Nothing; the phone keeps the reminder times in `local_settings` |
 | `analytics` | Product analytics (none is collected yet) | Nothing |
@@ -377,12 +384,16 @@ The rate limiter keeps a counter per client IP address and per hashed email
 for at most one limit window (decision 0013). IP addresses are not written to
 the database, audit events, or logs.
 
-## Declared external sources (not yet integrated)
+## Declared external sources
 
 | Source | Scopes FlowWave may request | Status |
 | --- | --- | --- |
 | Apple Health | `sleep_duration`, `steps`, `heart_rate`, `resting_heart_rate` | Declared only; no adapter exists, nothing is collected. |
-| Health Connect | `sleep_duration`, `steps`, `heart_rate`, `resting_heart_rate` | Declared only; no adapter exists, nothing is collected. Step 8 adds the adapter and any further scopes (exercise). |
+
+Health Connect is integrated since step 8 ([0018](../architecture/0018-health-connect-import.md)). It
+is never asked for active or total calories, distance, HRV or oxygen
+saturation: no FlowWave feature uses them, so their permissions are not
+declared.
 
 ## Deletion
 

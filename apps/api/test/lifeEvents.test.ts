@@ -172,6 +172,36 @@ describe('lifestyle event API against PostgreSQL', { skip: !databaseUrl }, () =>
     assert.equal(older.body.field, 'choice');
   });
 
+  it('saves sleep entered by hand as a manual sleep session without stages', async () => {
+    const { accessToken, userId } = await user();
+    const id = randomUUID();
+    const night = event({ type: 'sleep', choice: null, startAt: at(-705), endAt: at(-240), note: 'Obudziłem się raz' });
+    const response = await put(accessToken, id, night);
+    assert.equal(response.status, 201);
+    assert.equal(response.body.event.type, 'sleep');
+
+    const row = await prisma.sleepSession.findUniqueOrThrow({ where: { id }, include: { dataSource: true } });
+    assert.equal(row.userId, userId);
+    assert.equal(row.dataSource.sourceKey, 'manual_entry');
+    assert.equal(row.idempotencyKey, `manual_entry:${id}`);
+    assert.equal(row.sourceRecordId, null);
+    assert.equal(row.stagesMissingReason, 'not_recorded');
+    assert.equal(row.deepSleepMinutes, null);
+    assert.equal(row.note, 'Obudziłem się raz');
+    assert.equal(row.endAtUtc.getTime() - row.startAtUtc.getTime(), 465 * 60_000);
+
+    const edited = await put(accessToken, id, { ...night, version: 2, endAt: at(-210) });
+    assert.equal(edited.body.outcome, 'updated');
+    assert.equal((await prisma.sleepSession.findUniqueOrThrow({ where: { id } })).version, 2);
+    const deleted = await put(accessToken, id, { ...night, version: 3, endAt: at(-210), deleted: true });
+    assert.equal(deleted.body.outcome, 'updated');
+    assert.ok((await prisma.sleepSession.findUniqueOrThrow({ where: { id } })).deletedAtUtc);
+
+    const short = await put<ErrorBody>(accessToken, randomUUID(), event({ type: 'sleep', choice: null, startAt: at(-20), endAt: at(-5) }));
+    assert.equal(short.status, 400);
+    assert.equal(short.body.field, 'endAt');
+  });
+
   it('starts a focus session and completes it when it is stopped', async () => {
     const { accessToken } = await user();
     const id = randomUUID();

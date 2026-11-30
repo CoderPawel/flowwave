@@ -26,7 +26,7 @@ export const HEALTH_CONNECT_AGGREGATE_SOURCE_KEY = 'health_connect:aggregate';
 export const HEALTH_CONNECT_SOURCE_KEY_PREFIX = 'health_connect:';
 
 export const HEALTH_IMPORT_LIMITS = {
-  maxRecords: 500,
+  maxRecords: 200,
   maxSources: 50,
   maxDataOrigins: 20,
   maxKeyLength: 200,

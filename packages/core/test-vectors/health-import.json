@@ -17,7 +17,7 @@
       "other"
     ],
     "aggregateSourceKey": "health_connect:aggregate",
-    "maxRecords": 500,
+    "maxRecords": 200,
     "stepsPerHourMax": 100000,
     "heartRate": [
       20,

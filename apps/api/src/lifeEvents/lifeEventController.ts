@@ -18,7 +18,7 @@ export class LifeEventController {
   @Put(':id')
   @ApiOperation({
     summary:
-      'Save a lifestyle event (meal, caffeine, exercise, rest, focus session). The ID and version come from the phone; sending a version again is safe. A version with deleted=true deletes the event.',
+      'Save a lifestyle event (meal, caffeine, exercise, rest, focus session, sleep entered by hand). The ID and version come from the phone; sending a version again is safe. A version with deleted=true deletes the event.',
   })
   @ApiCreatedResponse({ type: SaveLifeEventResponse, description: 'Created.' })
   @ApiOkResponse({ type: SaveLifeEventResponse, description: 'Updated, already saved, or superseded by a newer version.' })

@@ -468,6 +468,8 @@ model HealthSample {
   maxValue              Float?          @map("max_value")
   sampleCount           Int?            @map("sample_count")
   valueMissingReason    MissingReason?  @map("value_missing_reason")
+  /// Packages of the apps whose data Health Connect aggregated into this bucket (decision 0018).
+  dataOrigins           String[]        @default([]) @map("data_origins") @db.VarChar(150)
   /// Health Connect record ID; NULL for values computed by the aggregate API.
   sourceRecordId        String?         @map("source_record_id") @db.VarChar(200)
   /// Last modification time at the source; newer imports replace older ones.
@@ -503,6 +505,8 @@ model SleepSession {
   awakeMinutes          Int?           @map("awake_minutes") @db.SmallInt
   /// Set when the source provided no sleep stages at all.
   stagesMissingReason   MissingReason? @map("stages_missing_reason")
+  /// Free text for manual entries; never logged, exported only to the user.
+  note                  String?        @db.VarChar(280)
   sourceRecordId        String?        @map("source_record_id") @db.VarChar(200)
   sourceUpdatedAtUtc    DateTime       @map("source_updated_at_utc") @db.Timestamptz(6)
   idempotencyKey        String         @map("idempotency_key") @db.VarChar(200)

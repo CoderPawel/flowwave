@@ -56,6 +56,14 @@ describe('sameColumnValues', () => {
     assert.equal(sameColumnValues(stored, { c: 0 }), false, 'missing is not zero');
     assert.equal(sameColumnValues(stored, { a: '2026-11-26T10:00:00Z' }), false);
   });
+
+  it('compares arrays element by element', () => {
+    const stored = { origins: ['android', 'com.xiaomi.wearable'] };
+    assert.equal(sameColumnValues(stored, { origins: ['android', 'com.xiaomi.wearable'] }), true);
+    assert.equal(sameColumnValues(stored, { origins: ['com.xiaomi.wearable', 'android'] }), false);
+    assert.equal(sameColumnValues(stored, { origins: ['android'] }), false);
+    assert.equal(sameColumnValues({ origins: null }, { origins: [] }), false);
+  });
 });
 
 describe('translateDatabaseError', () => {

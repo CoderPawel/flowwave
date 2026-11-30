@@ -22,7 +22,7 @@ import { PrismaService } from '../prisma/prismaService.js';
 
 type Tx = Prisma.TransactionClient;
 
-/** The data source of exercise the user enters by hand (decision 0017). */
+/** The data source of exercise and sleep the user enters by hand (decisions 0017 and 0018). */
 export const MANUAL_ENTRY_SOURCE_KEY = 'manual_entry';
 
 export interface SavedLifeEvent extends LifeEventVersion {
@@ -71,7 +71,7 @@ const endColumns = (at: ZonedTimestamp | null) => ({
 });
 
 function requiredEnd(event: LifeEventVersion): ZonedTimestamp {
-  // parseLifeEventVersion requires an end for exercise and rest.
+  // parseLifeEventVersion requires an end for exercise, rest and sleep.
   if (event.endAt === null) throw new Error(`A ${event.type} event without an end passed validation.`);
   return event.endAt;
 }
@@ -204,6 +204,28 @@ export class LifeEventService {
             : null,
       };
     }
+    const sleep = await tx.sleepSession.findUnique({
+      where: { id },
+      include: { dataSource: { select: { sourceKey: true } } },
+    });
+    if (sleep) {
+      const manual = sleep.dataSource.sourceKey === MANUAL_ENTRY_SOURCE_KEY && sleep.sourceRecordId === null;
+      return {
+        userId: sleep.userId,
+        deletedAtUtc: sleep.deletedAtUtc,
+        stored: manual
+          ? version(
+              { ...sleep, startAt: zoned(sleep.startAtUtc, sleep.startTimeZone, sleep.startUtcOffsetMinutes) },
+              {
+                type: 'sleep',
+                endAt: zoned(sleep.endAtUtc, sleep.endTimeZone, sleep.endUtcOffsetMinutes),
+                choice: null,
+                amount: null,
+              },
+            )
+          : null,
+      };
+    }
     const focus = await tx.focusSession.findUnique({ where: { id } });
     if (focus) {
       const fromButton = focus.plannedDurationMinutes === null && focus.selfRatedFocus === null;
@@ -235,23 +257,26 @@ export class LifeEventService {
       case 'caffeine':
         await tx.caffeineEvent.create({ data: { ...common, ...this.caffeineColumns(event) } });
         return;
-      case 'exercise': {
-        const source = await tx.healthDataSource.upsert({
-          where: { userId_sourceKey: { userId, sourceKey: MANUAL_ENTRY_SOURCE_KEY } },
-          create: { userId, kind: 'manual_entry', sourceKey: MANUAL_ENTRY_SOURCE_KEY },
-          update: {},
-          select: { id: true },
-        });
+      case 'exercise':
         await tx.activitySession.create({
           data: {
             ...common,
-            dataSourceId: source.id,
+            dataSourceId: await this.manualSource(tx, userId),
             idempotencyKey: `${MANUAL_ENTRY_SOURCE_KEY}:${id}`,
             ...this.exerciseColumns(event),
           },
         });
         return;
-      }
+      case 'sleep':
+        await tx.sleepSession.create({
+          data: {
+            ...common,
+            dataSourceId: await this.manualSource(tx, userId),
+            idempotencyKey: `${MANUAL_ENTRY_SOURCE_KEY}:${id}`,
+            ...this.sleepColumns(event),
+          },
+        });
+        return;
       case 'rest':
         await tx.restEvent.create({ data: { ...common, ...this.restColumns(event) } });
         return;
@@ -277,9 +302,20 @@ export class LifeEventService {
       exercise: () => tx.activitySession.updateMany({ where, data: { ...common, ...this.exerciseColumns(event) } }),
       rest: () => tx.restEvent.updateMany({ where, data: { ...common, ...this.restColumns(event) } }),
       focus: () => tx.focusSession.updateMany({ where, data: { ...common, ...this.focusColumns(event) } }),
+      sleep: () => tx.sleepSession.updateMany({ where, data: { ...common, ...this.sleepColumns(event) } }),
     };
     const { count } = await updates[event.type]();
     if (count !== 1) throw new ConcurrentWrite();
+  }
+
+  private async manualSource(tx: Tx, userId: string): Promise<string> {
+    const source = await tx.healthDataSource.upsert({
+      where: { userId_sourceKey: { userId, sourceKey: MANUAL_ENTRY_SOURCE_KEY } },
+      create: { userId, kind: 'manual_entry', sourceKey: MANUAL_ENTRY_SOURCE_KEY },
+      update: {},
+      select: { id: true },
+    });
+    return source.id;
   }
 
   private mealColumns(event: LifeEventVersion) {
@@ -337,6 +373,23 @@ export class LifeEventService {
       // Stopped by the user, with no plan to end early against (decision 0017).
       outcome: ended ? ('completed' as const) : null,
       selfRatedFocusMissingReason: ended ? ('not_recorded' as const) : null,
+    };
+  }
+
+  private sleepColumns(event: LifeEventVersion) {
+    const end = requiredEnd(event);
+    return {
+      ...startColumns(event.startAt),
+      endAtUtc: new Date(end.utc),
+      endTimeZone: end.timeZone,
+      endUtcOffsetMinutes: end.utcOffsetMinutes,
+      // Entered by hand: the user is not asked about stages (decision 0018).
+      deepSleepMinutes: null,
+      lightSleepMinutes: null,
+      remSleepMinutes: null,
+      awakeMinutes: null,
+      stagesMissingReason: 'not_recorded' as const,
+      sourceUpdatedAtUtc: this.clock.now(),
     };
   }
 }

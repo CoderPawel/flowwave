@@ -184,7 +184,8 @@ its start.
 - Imported rows are written to the phone's database first, in the same
   transaction that marks them as not uploaded (rule 8).
 - While signed in, one queued operation (`health_upload`) sends the waiting
-  rows in batches of up to 500 with `POST /v1/health-imports`: the data
+  rows in batches of up to 200 (within the API's 100 KB request limit) with
+  `POST /v1/health-imports`: the data
   sources first, then each record with its idempotency key, the source's
   modification time and a `deleted` flag. The server answers per record
   (`inserted`, `unchanged`, `updated`, `stale`, `deleted`, or `rejected` with

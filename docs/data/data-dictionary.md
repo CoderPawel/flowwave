@@ -163,10 +163,10 @@ ID is generated on the device, so repeating a decision is safe.
 | `id` | uuid | no | | Source identifier. |
 | `user_id` | uuid | no | | Owner. |
 | `kind` | health_source_kind | no | enum | How the data arrives. |
-| `source_key` | varchar(200) | no | starts with `kind` | Deterministic client key, e.g. `health_connect:com.mi.health`; unique per user. |
-| `provider_package` | varchar(200) | yes | Android package | Health app that wrote the data to Health Connect. Health providers only. |
-| `provider_name` | varchar(100) | yes | | Display name of the provider, e.g. Mi Fitness. |
-| `recording_device_type` | varchar(32) | yes | Health Connect device types | `watch`, `phone`, `fitness_band`, `ring`, ... |
+| `source_key` | varchar(200) | no | starts with `kind` | Deterministic client key, unique per user: `health_connect:<package>` for the app that wrote a record, `health_connect:aggregate` for buckets Health Connect combined from every app, `manual_entry` for entries made in FlowWave ([0018](../architecture/0018-health-connect-import.md)). |
+| `provider_package` | varchar(200) | yes | Android package | Health app that wrote the data to Health Connect. Health providers only; NULL for the aggregate and manual sources. |
+| `provider_name` | varchar(100) | yes | | Display name of the provider, e.g. Mi Fitness. Not written yet: the app names known packages itself. |
+| `recording_device_type` | varchar(32) | yes | Health Connect device types | `watch`, `phone`, `fitness_band`, `ring`, ... Not read from Health Connect in step 8. |
 | `recording_device_manufacturer` | varchar(100) | yes | | Manufacturer reported by Health Connect. |
 | `recording_device_model` | varchar(100) | yes | | Model reported by Health Connect. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
@@ -176,7 +176,10 @@ ID is generated on the device, so repeating a decision is safe.
 ## `health_samples` (HealthSample)
 
 Aggregates only: steps per hour, heart rate per 5 minutes, resting heart rate
-per day. Raw per-step or per-beat samples are never stored.
+as single measurements. Raw per-step or per-beat samples are never stored.
+Steps and heart rate come from Health Connect's aggregate API under the
+`health_connect:aggregate` source; resting heart rate keeps the app that
+wrote it ([0018](../architecture/0018-health-connect-import.md)).
 
 | Column | Type | Null | Unit / values | Description |
 | --- | --- | --- | --- | --- |
@@ -188,7 +191,7 @@ per day. Raw per-step or per-beat samples are never stored.
 | `start_at_utc` | timestamptz | no | UTC | Interval start. |
 | `start_time_zone` | varchar(64) | no | IANA zone | Zone at start. |
 | `start_utc_offset_minutes` | smallint | no | minutes | Offset at start. |
-| `end_at_utc` | timestamptz | no | UTC | Interval end: 1 hour (steps), 5 minutes (heart rate), ≤ 1 day (resting). |
+| `end_at_utc` | timestamptz | no | UTC | Interval end: 1 hour (steps), 5 minutes (heart rate); for resting heart rate equal to the start (one measurement) or up to 1 day later. |
 | `end_time_zone` | varchar(64) | no | IANA zone | Zone at end. |
 | `end_utc_offset_minutes` | smallint | no | minutes | Offset at end. |
 | `value` | double | yes | `unit`; steps 0–100000 whole, heart rate 20–250 | Sum (steps), average (heart rate) or value (resting heart rate). |
@@ -196,12 +199,13 @@ per day. Raw per-step or per-beat samples are never stored.
 | `max_value` | double | yes | `unit` | Heart rate only: maximum in the interval. |
 | `sample_count` | integer | yes | count | Number of underlying samples, if known. |
 | `value_missing_reason` | missing_reason | yes | enum | Why there is no value for this interval. |
+| `data_origins` | varchar(150)[] | no (empty list) | Android packages, sorted, ≤ 20 | Apps whose data Health Connect aggregated into the bucket; empty for single records, which keep their app as the data source. |
 | `source_record_id` | varchar(200) | yes | | Health Connect record ID; NULL for aggregate API values. |
-| `source_updated_at_utc` | timestamptz | no | UTC | Modification time at the source. |
-| `idempotency_key` | varchar(200) | no | | Import identity, unique per user. |
+| `source_updated_at_utc` | timestamptz | no | UTC | Modification time at the source; for aggregated buckets, when the phone aggregated them. |
+| `idempotency_key` | varchar(200) | no | | Import identity, unique per user: `hc:steps:<start>`, `hc:heart_rate:<start>`, `hc:resting_heart_rate:<record ID>`. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
-| `deleted_at_utc` | timestamptz | yes | UTC | Deleted at the source. |
+| `deleted_at_utc` | timestamptz | yes | UTC | Deleted at the source, or a bucket whose data was deleted. |
 
 ## `sleep_sessions` (SleepSession)
 
@@ -220,11 +224,12 @@ per day. Raw per-step or per-beat samples are never stored.
 | `light_sleep_minutes` | smallint | yes | minutes | Light sleep, if reported. |
 | `rem_sleep_minutes` | smallint | yes | minutes | REM sleep, if reported. |
 | `awake_minutes` | smallint | yes | minutes | Awake time within the session, if reported. Stages together fit in the session. |
-| `stages_missing_reason` | missing_reason | yes | enum | Set when no stage was reported at all. |
-| `source_record_id` | varchar(200) | yes | | Health Connect record ID. |
-| `source_updated_at_utc` | timestamptz | no | UTC | Modification time at the source. |
-| `idempotency_key` | varchar(200) | no | | Import identity, unique per user. |
-| `version` | integer | no | ≥ 1 | Change counter for sync. |
+| `stages_missing_reason` | missing_reason | yes | enum | `source_unavailable` when Health Connect reported no detailed stage; `not_recorded` for sleep entered by hand. |
+| `note` | varchar(280) | yes | ≤ 280 characters | Sleep entered by hand only: optional free text, trimmed; never empty. |
+| `source_record_id` | varchar(200) | yes | | Health Connect record ID; NULL for sleep entered by hand. |
+| `source_updated_at_utc` | timestamptz | no | UTC | Modification time at the source; for manual entries, when the server saved the last version. |
+| `idempotency_key` | varchar(200) | no | | Import identity, unique per user: `hc:sleep:<record ID>` or `manual_entry:<id>`. |
+| `version` | integer | no | ≥ 1 | Change counter for sync; for manual entries, the phone's version. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 | `deleted_at_utc` | timestamptz | yes | UTC | Deleted by the user or at the source. |
@@ -256,7 +261,9 @@ per day. Raw per-step or per-beat samples are never stored.
 | `deleted_at_utc` | timestamptz | yes | UTC | Tombstone. |
 
 Exercise logged on the phone belongs to the user's `manual_entry` data source.
-No GPS routes, calories or distance.
+Exercise imported from Health Connect has its type and the app that wrote it;
+its intensity is missing (`source_unavailable`). Titles and notes from Health
+Connect are never read. No GPS routes, calories or distance.
 
 ## `device_usage_buckets` (DeviceUsageBucket)
 
