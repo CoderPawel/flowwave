@@ -34,6 +34,15 @@ import '../features/consent/domain/consent_catalog.dart';
 import '../features/consent/domain/consent_decision.dart';
 import '../features/consent/domain/consent_repository.dart';
 import '../features/consent/domain/consent_status.dart';
+import '../features/device_usage/data/device_usage_upload_sync_handler.dart';
+import '../features/device_usage/data/dio_device_usage_remote_data_source.dart';
+import '../features/device_usage/data/drift_device_usage_store.dart';
+import '../features/device_usage/data/method_channel_usage_stats_platform.dart';
+import '../features/device_usage/domain/device_usage_auto_collect.dart';
+import '../features/device_usage/domain/device_usage_bucket.dart';
+import '../features/device_usage/domain/device_usage_service.dart';
+import '../features/device_usage/domain/device_usage_store.dart';
+import '../features/device_usage/domain/usage_stats_platform.dart';
 import '../features/health_connect/data/dio_health_import_remote_data_source.dart';
 import '../features/health_connect/data/drift_health_store.dart';
 import '../features/health_connect/data/health_upload_sync_handler.dart';
@@ -161,6 +170,10 @@ final Provider<LogoutCleanup> logoutCleanupProvider = Provider<LogoutCleanup>(
     ..register(
       'health_records, health_sync_states',
       () => ref.read(healthStoreProvider).deleteAll(),
+    )
+    ..register(
+      'device_usage_buckets, device_usage_states',
+      () => ref.read(deviceUsageStoreProvider).deleteAll(),
     ),
 );
 
@@ -369,6 +382,77 @@ final healthSummariesProvider = StreamProvider<List<HealthKindSummary>>(
   (ref) => ref.watch(healthStoreProvider).watchSummaries(),
 );
 
+/// Replaced in tests with a fake usage channel.
+final usageStatsPlatformProvider = Provider<UsageStatsPlatform>(
+  (ref) => MethodChannelUsageStatsPlatform(),
+);
+
+final Provider<DeviceUsageStore> deviceUsageStoreProvider =
+    Provider<DeviceUsageStore>(
+      (ref) => DriftDeviceUsageStore(ref.watch(databaseProvider)),
+    );
+
+final deviceUsageRemoteProvider = Provider<DeviceUsageRemoteDataSource>((ref) {
+  final dio = ref.watch(authenticatedDioProvider);
+  return dio == null
+      ? const UnconfiguredDeviceUsageRemoteDataSource()
+      : DioDeviceUsageRemoteDataSource(dio);
+});
+
+final deviceUsageUploadSyncHandlerProvider =
+    Provider<DeviceUsageUploadSyncHandler>(
+      (ref) => DeviceUsageUploadSyncHandler(
+        store: ref.watch(deviceUsageStoreProvider),
+        remote: ref.watch(deviceUsageRemoteProvider),
+        outbox: ref.watch(outboxRepositoryProvider),
+        consent: ref.watch(consentRepositoryProvider),
+        isSyncEnabled: () => ref.read(authSessionProvider).isSignedIn,
+        now: ref.watch(zonedClockProvider).nowUtc,
+      ),
+    );
+
+final deviceUsageServiceProvider = Provider<DeviceUsageService>(
+  (ref) => DeviceUsageService(
+    platform: ref.watch(usageStatsPlatformProvider),
+    store: ref.watch(deviceUsageStoreProvider),
+    consent: ref.watch(consentRepositoryProvider),
+    clock: ref.watch(zonedClockProvider),
+    uploads: ref.watch(deviceUsageUploadSyncHandlerProvider),
+  ),
+);
+
+/// Collects at startup and when the app returns, at most every 30 minutes.
+final deviceUsageAutoCollectProvider = Provider<DeviceUsageAutoCollect>(
+  (ref) => DeviceUsageAutoCollect(
+    service: ref.watch(deviceUsageServiceProvider),
+    now: ref.watch(zonedClockProvider).nowUtc,
+  ),
+);
+
+/// The consent and Android's usage access. Invalidated when the app returns
+/// to the foreground, because access is changed in Android's settings.
+final deviceUsageAccessProvider = FutureProvider<DeviceUsageAccess>((ref) {
+  ref.watch(consentLogProvider);
+  return ref.watch(deviceUsageServiceProvider).access();
+});
+
+final deviceUsageStateProvider = StreamProvider<DeviceUsageState>(
+  (ref) => ref.watch(deviceUsageStoreProvider).watchState(),
+);
+
+final deviceUsageSummaryProvider = StreamProvider<DeviceUsageSummary>(
+  (ref) => ref.watch(deviceUsageStoreProvider).watchSummary(),
+);
+
+/// While watched, keeps the background job scheduled exactly while the
+/// device usage consent is given, whichever screen changed it.
+final deviceUsageScheduleProvider = Provider<void>((ref) {
+  final service = ref.watch(deviceUsageServiceProvider);
+  ref.listen(consentLogProvider, (_, next) {
+    if (next.hasValue) unawaited(service.applySchedule());
+  }, fireImmediately: true);
+});
+
 final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
   final session = ref.watch(authSessionProvider);
   final outbox = ref.watch(outboxRepositoryProvider);
@@ -376,17 +460,19 @@ final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
   final checkIns = ref.watch(checkInSyncHandlerProvider);
   final lifeEvents = ref.watch(lifeEventSyncHandlerProvider);
   final health = ref.watch(healthUploadSyncHandlerProvider);
+  final deviceUsage = ref.watch(deviceUsageUploadSyncHandlerProvider);
   final now = ref.watch(zonedClockProvider).nowUtc;
   final scheduler = SyncScheduler(
     service: SyncService(
       outbox: outbox,
-      handlers: [consent, checkIns, lifeEvents, health],
+      handlers: [consent, checkIns, lifeEvents, health, deviceUsage],
       isEnabled: () => session.isSignedIn,
       now: now,
     ),
     outbox: outbox,
-    // Consent first: the server needs the grant before health uploads.
-    participants: [consent, checkIns, lifeEvents, health],
+    // Consent first: the server needs the grant before health and device
+    // usage uploads.
+    participants: [consent, checkIns, lifeEvents, health, deviceUsage],
     now: now,
   );
   var signedIn = session.isSignedIn;
@@ -456,6 +542,11 @@ final startupProvider = FutureProvider<AppSettings>((ref) async {
   pendingRoute.open(await reminders.launchPayload());
   await _openHealthConnectRationale(ref, pendingRoute.open);
   unawaited(ref.read(healthAutoImportProvider).onAppStarted());
+  final deviceUsage = ref.read(deviceUsageServiceProvider);
+  ref
+      .read(usageStatsPlatformProvider)
+      .setCollectHandler(() => deviceUsage.collectNow());
+  unawaited(ref.read(deviceUsageAutoCollectProvider).onAppStarted());
   return settings;
 }, retry: _noRetry);
 

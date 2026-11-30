@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// What device usage consent covers.
   ///
   /// In en, this message translates to:
-  /// **'Time per app category, never content or app names. Arrives in a later version.'**
+  /// **'Screen time, unlocks, app switches and time per app category in half-hour blocks. Never app names, content, addresses or typed text.'**
   String get consentDeviceUsageBody;
 
   /// Consent for notifications.
@@ -2268,6 +2268,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Never'**
   String get healthNever;
+
+  /// Settings entry of the phone usage screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time, unlocks and app categories'**
+  String get settingsDeviceUsageSubtitle;
+
+  /// Title of the phone usage screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone usage'**
+  String get deviceUsageTitle;
+
+  /// Introduction on the phone usage screen.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave can measure how you use your phone, as one input to your energy and focus rhythm: scattered attention and late screen time affect many people with ADHD.'**
+  String get deviceUsageIntro;
+
+  /// Section header.
+  ///
+  /// In en, this message translates to:
+  /// **'What is measured'**
+  String get deviceUsageMeasuredTitle;
+
+  /// What is measured.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen-active time per half hour'**
+  String get deviceUsageMeasuredScreen;
+
+  /// What is measured.
+  ///
+  /// In en, this message translates to:
+  /// **'How often you unlock the phone'**
+  String get deviceUsageMeasuredUnlocks;
+
+  /// What is measured.
+  ///
+  /// In en, this message translates to:
+  /// **'How often you switch between apps'**
+  String get deviceUsageMeasuredSwitches;
+
+  /// What is measured.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per app category, such as communication, video or work. Apps are sorted into categories on this phone; app names are never stored or sent.'**
+  String get deviceUsageMeasuredCategories;
+
+  /// Section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Never collected'**
+  String get deviceUsageNeverTitle;
+
+  /// What is never collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Web addresses, page and window titles, notification contents, messages, files, typed text, screenshots, the clipboard and accessibility data.'**
+  String get deviceUsageNeverBody;
+
+  /// Section header.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get deviceUsageHowTitle;
+
+  /// How it works.
+  ///
+  /// In en, this message translates to:
+  /// **'Android asks you to allow usage access for FlowWave in its settings. FlowWave then reads usage events every few hours, only when the battery is not low, and adds them up on this phone. Times without usage access are marked as not measured, never as zero. You can stop at any time.'**
+  String get deviceUsageHowBody;
+
+  /// Grants consent and opens Android's usage access settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and open settings'**
+  String get deviceUsageAllow;
+
+  /// Status when not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured'**
+  String get deviceUsageStatusOff;
+
+  /// Status when measuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring'**
+  String get deviceUsageStatusOn;
+
+  /// Missing permission status.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage access is off'**
+  String get deviceUsageStatusNoAccess;
+
+  /// Missing permission explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'You allowed phone usage in FlowWave, but Android\'s usage access for FlowWave is off. Until you switch it on, these times are recorded as not measured.'**
+  String get deviceUsageNoAccessBody;
+
+  /// Opens Android's usage access settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open usage access settings'**
+  String get deviceUsageOpenSettings;
+
+  /// Shown when the settings cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no usage access settings.'**
+  String get deviceUsageSettingsMissing;
+
+  /// Outdated consent.
+  ///
+  /// In en, this message translates to:
+  /// **'The consent text changed. Allow again to continue measuring.'**
+  String get deviceUsageConsentOutdated;
+
+  /// Time of the last successful collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Last measured: {time}'**
+  String deviceUsageLastRun(String time);
+
+  /// No collection yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured yet'**
+  String get deviceUsageLastRunNever;
+
+  /// Counts of stored buckets.
+  ///
+  /// In en, this message translates to:
+  /// **'Half hours measured: {measured}. Not measured: {missing}.'**
+  String deviceUsageSummary(int measured, int missing);
+
+  /// Last collection failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last reading failed. FlowWave tries again later.'**
+  String get deviceUsageLastError;
+
+  /// Collects now.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get deviceUsageUpdateNow;
+
+  /// After collecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated.'**
+  String get deviceUsageUpdated;
+
+  /// Collection failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read usage data. Try again later.'**
+  String get deviceUsageUpdateFailed;
+
+  /// Withdraws the consent.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop measuring'**
+  String get deviceUsageStop;
+
+  /// Withdrawal dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop measuring phone usage?'**
+  String get deviceUsageStopTitle;
+
+  /// Withdrawal dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave stops measuring and withdraws your consent. Usage access stays on in Android until you switch it off there.'**
+  String get deviceUsageStopBody;
+
+  /// Option in the withdrawal dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete the measured data on this phone and on the server'**
+  String get deviceUsageStopDelete;
+
+  /// After withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring stopped.'**
+  String get deviceUsageStopped;
+
+  /// After withdrawal with deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring stopped and the data deleted.'**
+  String get deviceUsageStoppedDeleted;
+
+  /// Opens settings to remove the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off usage access in Android'**
+  String get deviceUsageRemoveAccess;
+
+  /// Cancel button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get deviceUsageCancel;
+
+  /// Disclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowWave is not a medical device. Phone usage is one rhythm input, not a diagnosis.'**
+  String get deviceUsageNotMedical;
 }
 
 class _AppLocalizationsDelegate

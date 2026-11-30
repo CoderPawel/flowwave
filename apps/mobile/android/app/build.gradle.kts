@@ -59,4 +59,8 @@ dependencies {
     // The client's suspend API is called from the platform channel; this is
     // the coroutines version the client itself depends on.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    // Device usage collection (decision 0019): Google's scheduler for
+    // deferrable background work under Doze and App Standby. Used directly,
+    // because the background engine must register FlowWave's own channel.
+    implementation("androidx.work:work-runtime-ktx:2.11.2")
 }

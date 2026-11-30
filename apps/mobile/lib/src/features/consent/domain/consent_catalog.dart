@@ -35,7 +35,7 @@ enum ConsentStatus { granted, revoked, notAsked, outdated }
 /// with `packages/core/test-vectors/consent-status.json`.
 const Map<ConsentType, String> currentConsentPolicyVersions = {
   ConsentType.healthData: '2026-11-30',
-  ConsentType.deviceUsage: '2026-11-28',
+  ConsentType.deviceUsage: '2026-11-30',
   ConsentType.notifications: '2026-11-28',
   ConsentType.analytics: '2026-11-28',
 };

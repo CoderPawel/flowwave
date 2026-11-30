@@ -28,6 +28,7 @@ abstract final class Routes {
   static const String healthConnectDiagnostics =
       '/settings/health-connect/diagnostics';
   static const String healthConnectRationale = '/health-connect/rationale';
+  static const String deviceUsage = '/settings/device-usage';
   static const String settingsLogin = '/settings/login';
   static const String settingsRegister = '/settings/register';
 }

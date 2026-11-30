@@ -5,6 +5,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../app/failure_messages.dart';
 import '../../../app/providers.dart';
 import '../../../core/errors/error_mapper.dart';
+import '../../device_usage/presentation/device_usage_screen.dart';
 import '../domain/consent_catalog.dart';
 import '../domain/consent_decision.dart';
 import '../domain/consent_status.dart';
@@ -127,11 +128,30 @@ class _ConsentSwitches extends ConsumerWidget {
               ],
             ),
           ),
-        simple(
-          ConsentType.deviceUsage,
-          l10n.consentDeviceUsageTitle,
-          l10n.consentDeviceUsageBody,
-          Icons.phone_android,
+        _ConsentSwitch(
+          key: const ValueKey('consent-device_usage'),
+          icon: Icons.phone_android,
+          title: l10n.consentDeviceUsageTitle,
+          body: l10n.consentDeviceUsageBody,
+          state: consentState(log, ConsentType.deviceUsage),
+          onChanged: (on) async {
+            if (on) {
+              await apply(
+                () => controller.setGranted(
+                  ConsentType.deviceUsage,
+                  granted: true,
+                ),
+              );
+              return;
+            }
+            final deleteData = await showDeviceUsageStopDialog(context);
+            if (deleteData == null) return;
+            await apply(
+              () => ref
+                  .read(deviceUsageServiceProvider)
+                  .withdraw(deleteData: deleteData),
+            );
+          },
         ),
         simple(
           ConsentType.notifications,

@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Sign-in and sync with the FlowWave API. Release builds allow HTTPS only
          (the default for targetSdk 28+); see decision 0013. -->
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -19,6 +20,12 @@
     <uses-permission android:name="android.permission.health.READ_SLEEP"/>
     <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+    <!-- Device usage (decision 0019): granted by the user in Android's usage
+         access settings, opened from FlowWave's education screen after the
+         device_usage consent. Read: event types, times and packages, which
+         are mapped to categories and discarded. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions"/>
     <application
         android:label="FlowWave"
         android:name="${applicationName}"
@@ -89,5 +96,17 @@
         </intent>
         <!-- Health Connect availability check (Android 13 and older). -->
         <package android:name="com.google.android.apps.healthdata"/>
+        <!-- Device usage categories (decision 0019): makes apps with a launcher
+             icon and home screen apps visible, so their declared category
+             can be read. FlowWave never lists installed packages and does
+             not request QUERY_ALL_PACKAGES. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.HOME"/>
+        </intent>
     </queries>
 </manifest>

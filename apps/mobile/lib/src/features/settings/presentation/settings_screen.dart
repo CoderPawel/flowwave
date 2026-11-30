@@ -79,6 +79,14 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push(Routes.healthConnect),
             ),
             ListTile(
+              key: const ValueKey('settings-device-usage'),
+              leading: const Icon(Icons.phone_android),
+              title: Text(l10n.deviceUsageTitle),
+              subtitle: Text(l10n.settingsDeviceUsageSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Routes.deviceUsage),
+            ),
+            ListTile(
               leading: const Icon(Icons.shield_outlined),
               title: Text(l10n.settingsDataPrivacy),
               subtitle: Text(l10n.settingsDataPrivacySubtitle),

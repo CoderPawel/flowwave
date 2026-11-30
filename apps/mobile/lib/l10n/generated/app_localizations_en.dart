@@ -105,7 +105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentDeviceUsageBody =>
-      'Time per app category, never content or app names. Arrives in a later version.';
+      'Screen time, unlocks, app switches and time per app category in half-hour blocks. Never app names, content, addresses or typed text.';
 
   @override
   String get consentNotificationsTitle => 'Reminders';
@@ -1270,4 +1270,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthNever => 'Never';
+
+  @override
+  String get settingsDeviceUsageSubtitle =>
+      'Screen time, unlocks and app categories';
+
+  @override
+  String get deviceUsageTitle => 'Phone usage';
+
+  @override
+  String get deviceUsageIntro =>
+      'FlowWave can measure how you use your phone, as one input to your energy and focus rhythm: scattered attention and late screen time affect many people with ADHD.';
+
+  @override
+  String get deviceUsageMeasuredTitle => 'What is measured';
+
+  @override
+  String get deviceUsageMeasuredScreen => 'Screen-active time per half hour';
+
+  @override
+  String get deviceUsageMeasuredUnlocks => 'How often you unlock the phone';
+
+  @override
+  String get deviceUsageMeasuredSwitches => 'How often you switch between apps';
+
+  @override
+  String get deviceUsageMeasuredCategories =>
+      'Time per app category, such as communication, video or work. Apps are sorted into categories on this phone; app names are never stored or sent.';
+
+  @override
+  String get deviceUsageNeverTitle => 'Never collected';
+
+  @override
+  String get deviceUsageNeverBody =>
+      'Web addresses, page and window titles, notification contents, messages, files, typed text, screenshots, the clipboard and accessibility data.';
+
+  @override
+  String get deviceUsageHowTitle => 'How it works';
+
+  @override
+  String get deviceUsageHowBody =>
+      'Android asks you to allow usage access for FlowWave in its settings. FlowWave then reads usage events every few hours, only when the battery is not low, and adds them up on this phone. Times without usage access are marked as not measured, never as zero. You can stop at any time.';
+
+  @override
+  String get deviceUsageAllow => 'Allow and open settings';
+
+  @override
+  String get deviceUsageStatusOff => 'Not measured';
+
+  @override
+  String get deviceUsageStatusOn => 'Measuring';
+
+  @override
+  String get deviceUsageStatusNoAccess => 'Usage access is off';
+
+  @override
+  String get deviceUsageNoAccessBody =>
+      'You allowed phone usage in FlowWave, but Android\'s usage access for FlowWave is off. Until you switch it on, these times are recorded as not measured.';
+
+  @override
+  String get deviceUsageOpenSettings => 'Open usage access settings';
+
+  @override
+  String get deviceUsageSettingsMissing =>
+      'This phone has no usage access settings.';
+
+  @override
+  String get deviceUsageConsentOutdated =>
+      'The consent text changed. Allow again to continue measuring.';
+
+  @override
+  String deviceUsageLastRun(String time) {
+    return 'Last measured: $time';
+  }
+
+  @override
+  String get deviceUsageLastRunNever => 'Not measured yet';
+
+  @override
+  String deviceUsageSummary(int measured, int missing) {
+    return 'Half hours measured: $measured. Not measured: $missing.';
+  }
+
+  @override
+  String get deviceUsageLastError =>
+      'The last reading failed. FlowWave tries again later.';
+
+  @override
+  String get deviceUsageUpdateNow => 'Update now';
+
+  @override
+  String get deviceUsageUpdated => 'Updated.';
+
+  @override
+  String get deviceUsageUpdateFailed =>
+      'Could not read usage data. Try again later.';
+
+  @override
+  String get deviceUsageStop => 'Stop measuring';
+
+  @override
+  String get deviceUsageStopTitle => 'Stop measuring phone usage?';
+
+  @override
+  String get deviceUsageStopBody =>
+      'FlowWave stops measuring and withdraws your consent. Usage access stays on in Android until you switch it off there.';
+
+  @override
+  String get deviceUsageStopDelete =>
+      'Also delete the measured data on this phone and on the server';
+
+  @override
+  String get deviceUsageStopped => 'Measuring stopped.';
+
+  @override
+  String get deviceUsageStoppedDeleted =>
+      'Measuring stopped and the data deleted.';
+
+  @override
+  String get deviceUsageRemoveAccess => 'Switch off usage access in Android';
+
+  @override
+  String get deviceUsageCancel => 'Cancel';
+
+  @override
+  String get deviceUsageNotMedical =>
+      'FlowWave is not a medical device. Phone usage is one rhythm input, not a diagnosis.';
 }

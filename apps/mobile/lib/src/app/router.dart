@@ -7,6 +7,7 @@ import '../features/auth/presentation/register_screen.dart';
 import '../features/check_in/presentation/check_in_form_screen.dart';
 import '../features/check_in/presentation/check_in_screen.dart';
 import '../features/consent/presentation/consent_selection_screen.dart';
+import '../features/device_usage/presentation/device_usage_screen.dart';
 import '../features/health_connect/presentation/health_connect_diagnostics_screen.dart';
 import '../features/health_connect/presentation/health_connect_rationale_screen.dart';
 import '../features/health_connect/presentation/health_connect_screen.dart';
@@ -132,6 +133,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.healthConnectDiagnostics,
         builder: (context, state) => const HealthConnectDiagnosticsScreen(),
+      ),
+      GoRoute(
+        path: Routes.deviceUsage,
+        builder: (context, state) => const DeviceUsageScreen(),
       ),
       GoRoute(
         path: Routes.healthConnectRationale,
