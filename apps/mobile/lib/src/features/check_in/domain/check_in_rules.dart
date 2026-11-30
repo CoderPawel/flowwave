@@ -1,11 +1,14 @@
+import '../../../core/text/note.dart';
 import '../../../core/time/zoned_timestamp.dart';
 import 'check_in.dart';
+
+export '../../../core/text/note.dart' show codePointLength;
 
 // The same rules as `checkIn` in @flowwave/core. Both are checked against
 // packages/core/test-vectors/check-in.json (decision 0016).
 
 const int checkInFormVersion = 2;
-const int checkInNoteMaxCharacters = 280;
+const int checkInNoteMaxCharacters = noteMaxCharacters;
 const Duration checkInEditWindow = Duration(minutes: 15);
 const Duration checkInMaxClockSkew = Duration(seconds: 300);
 
@@ -49,32 +52,13 @@ class CheckInEditWindowClosed implements Exception {
   String toString() => 'CheckInEditWindowClosed($editableUntil)';
 }
 
-/// Unicode code points, as PostgreSQL counts `varchar(280)`: an emoji is one.
-int codePointLength(String text) => text.runes.length;
-
-/// Trims the note with Dart's `String.trim`, whose character set the API
-/// uses too; an empty note is no note.
+/// Trims the note as the API does; an empty note is no note.
 String? normalizeCheckInNote(Object? value) {
-  if (value == null) return null;
-  if (value is! String) {
-    throw const CheckInRuleViolation('note', 'Expected text or null.');
+  try {
+    return normalizeNote(value);
+  } on InvalidNote catch (error) {
+    throw CheckInRuleViolation('note', error.message);
   }
-  if (value.contains('\u0000')) {
-    throw const CheckInRuleViolation('note', 'Must not contain NUL.');
-  }
-  // Unpaired surrogates appear as runes in the surrogate range.
-  if (value.runes.any((r) => r >= 0xd800 && r <= 0xdfff)) {
-    throw const CheckInRuleViolation('note', 'Must be valid Unicode text.');
-  }
-  final trimmed = value.trim();
-  if (trimmed.isEmpty) return null;
-  if (codePointLength(trimmed) > checkInNoteMaxCharacters) {
-    throw const CheckInRuleViolation(
-      'note',
-      'At most $checkInNoteMaxCharacters characters.',
-    );
-  }
-  return trimmed;
 }
 
 int _scaleValue(CheckInScale scale, Object? value) {

@@ -609,6 +609,62 @@
           "check-ins"
         ]
       }
+    },
+    "/v1/life-events/{id}": {
+      "put": {
+        "operationId": "LifeEventController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLifeEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated, already saved, or superseded by a newer version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveLifeEventResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveLifeEventResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a lifestyle event (meal, caffeine, exercise, rest, focus session). The ID and version come from the phone; sending a version again is safe. A version with deleted=true deletes the event.",
+        "tags": [
+          "life-events"
+        ]
+      }
     }
   },
   "info": {
@@ -1368,6 +1424,163 @@
         },
         "required": [
           "checkIn",
+          "outcome"
+        ]
+      },
+      "SaveLifeEventRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1,
+            "description": "1 when created on the phone, plus one for each saved change."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "meal",
+              "caffeine",
+              "exercise",
+              "rest",
+              "focus"
+            ],
+            "description": "Never changes for an event."
+          },
+          "startAt": {
+            "description": "When it happened (meal, caffeine) or started. At most five minutes in the future.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ZonedTimestampDto"
+              }
+            ]
+          },
+          "endAt": {
+            "nullable": true,
+            "description": "Exercise (1–600 minutes after startAt) and rest (1–720 minutes): required. Focus: null while running, then up to 1440 minutes after startAt. Meal and caffeine: null.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ZonedTimestampDto"
+              }
+            ]
+          },
+          "choice": {
+            "type": "string",
+            "nullable": true,
+            "description": "meal: small, medium, large (shown as light, normal, heavy); caffeine: coffee, tea, energy_drink, other; exercise: light, moderate, hard (hard is shown as intense); rest: short_break, walk, nap, screen_free; focus: null"
+          },
+          "amount": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "nullable": true,
+            "description": "Caffeine only; null when left out."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Trimmed; at most 280 characters. Empty means no note."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "true deletes the event; a later version with false restores it."
+          }
+        },
+        "required": [
+          "version",
+          "type",
+          "startAt",
+          "deleted"
+        ]
+      },
+      "LifeEventResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version the server holds, which can be newer than the one sent."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "meal",
+              "caffeine",
+              "exercise",
+              "rest",
+              "focus"
+            ]
+          },
+          "startAt": {
+            "$ref": "#/components/schemas/ZonedTimestampDto"
+          },
+          "endAt": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ZonedTimestampDto"
+              }
+            ]
+          },
+          "choice": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "type",
+          "startAt",
+          "endAt",
+          "choice",
+          "amount",
+          "note",
+          "deleted"
+        ]
+      },
+      "SaveLifeEventResponse": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/LifeEventResponse"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "unchanged",
+              "superseded"
+            ],
+            "description": "created or updated: saved. unchanged: this version was already saved. superseded: the server holds a newer version."
+          }
+        },
+        "required": [
+          "event",
           "outcome"
         ]
       }

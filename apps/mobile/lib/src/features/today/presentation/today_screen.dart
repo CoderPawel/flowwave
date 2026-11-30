@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../app/widgets/placeholder_view.dart';
 import '../../check_in/presentation/check_in_screen.dart';
+import '../../life_events/presentation/quick_log_card.dart';
+import '../../life_events/presentation/today_events_card.dart';
 
-/// Today: the check-in card, then a placeholder until the rhythm engine adds
-/// estimates. The disclaimer is shown from the start (AGENTS.md rules 1, 2).
+/// Today: the check-in card, quick actions for lifestyle events and the
+/// day's events, then a placeholder until the rhythm engine adds estimates. The disclaimer is shown from the start (AGENTS.md rules 1, 2).
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
 
@@ -16,7 +18,16 @@ class TodayScreen extends StatelessWidget {
       title: l10n.navToday,
       icon: Icons.wb_sunny_outlined,
       description: l10n.todayPlaceholder,
-      header: const TodayCheckInCard(),
+      header: const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TodayCheckInCard(),
+          SizedBox(height: 16),
+          TodayQuickLogCard(),
+          SizedBox(height: 16),
+          TodayEventsCard(),
+        ],
+      ),
       footer: Card(
         child: Padding(
           padding: const EdgeInsets.all(16),

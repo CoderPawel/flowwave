@@ -121,14 +121,28 @@ enum PortionSize {
   @@map("portion_size")
 }
 
+/// Step 7 offers short_break, walk, nap and screen_free; the other values
+/// stay valid for existing rows (decision 0017).
 enum RestType {
   short_break
   nap
   relaxation
   outdoor_break
   other
+  walk
+  screen_free
 
   @@map("rest_type")
+}
+
+/// Kind of caffeinated drink. No product or brand names.
+enum CaffeineDrink {
+  coffee
+  tea
+  energy_drink
+  other
+
+  @@map("caffeine_drink")
 }
 
 enum FocusOutcome {
@@ -506,27 +520,32 @@ model SleepSession {
   @@map("sleep_sessions")
 }
 
-/// Exercise and other physical activity. No GPS routes, calories or distance.
+/// Exercise and other physical activity, imported or entered by the user
+/// (the `manual_entry` data source). No GPS routes, calories or distance.
 model ActivitySession {
-  id                     String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId                 String             @map("user_id") @db.Uuid
-  dataSourceId           String             @map("data_source_id") @db.Uuid
-  activityType           ActivityType       @map("activity_type")
-  startAtUtc             DateTime           @map("start_at_utc") @db.Timestamptz(6)
-  startTimeZone          String             @map("start_time_zone") @db.VarChar(64)
-  startUtcOffsetMinutes  Int                @map("start_utc_offset_minutes") @db.SmallInt
-  endAtUtc               DateTime           @map("end_at_utc") @db.Timestamptz(6)
-  endTimeZone            String             @map("end_time_zone") @db.VarChar(64)
-  endUtcOffsetMinutes    Int                @map("end_utc_offset_minutes") @db.SmallInt
-  intensity              ActivityIntensity?
-  intensityMissingReason MissingReason?     @map("intensity_missing_reason")
-  sourceRecordId         String?            @map("source_record_id") @db.VarChar(200)
-  sourceUpdatedAtUtc     DateTime           @map("source_updated_at_utc") @db.Timestamptz(6)
-  idempotencyKey         String             @map("idempotency_key") @db.VarChar(200)
-  version                Int                @default(1)
-  createdAtUtc           DateTime           @default(now()) @map("created_at_utc") @db.Timestamptz(6)
-  updatedAtUtc           DateTime           @default(now()) @updatedAt @map("updated_at_utc") @db.Timestamptz(6)
-  deletedAtUtc           DateTime?          @map("deleted_at_utc") @db.Timestamptz(6)
+  id                        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                    String             @map("user_id") @db.Uuid
+  dataSourceId              String             @map("data_source_id") @db.Uuid
+  /// Not asked when exercise is entered by hand: then missing with reason not_recorded.
+  activityType              ActivityType?      @map("activity_type")
+  activityTypeMissingReason MissingReason?     @map("activity_type_missing_reason")
+  startAtUtc                DateTime           @map("start_at_utc") @db.Timestamptz(6)
+  startTimeZone             String             @map("start_time_zone") @db.VarChar(64)
+  startUtcOffsetMinutes     Int                @map("start_utc_offset_minutes") @db.SmallInt
+  endAtUtc                  DateTime           @map("end_at_utc") @db.Timestamptz(6)
+  endTimeZone               String             @map("end_time_zone") @db.VarChar(64)
+  endUtcOffsetMinutes       Int                @map("end_utc_offset_minutes") @db.SmallInt
+  intensity                 ActivityIntensity?
+  intensityMissingReason    MissingReason?     @map("intensity_missing_reason")
+  /// Free text for manual entries; never logged, exported only to the user.
+  note                      String?            @db.VarChar(280)
+  sourceRecordId            String?            @map("source_record_id") @db.VarChar(200)
+  sourceUpdatedAtUtc        DateTime           @map("source_updated_at_utc") @db.Timestamptz(6)
+  idempotencyKey            String             @map("idempotency_key") @db.VarChar(200)
+  version                   Int                @default(1)
+  createdAtUtc              DateTime           @default(now()) @map("created_at_utc") @db.Timestamptz(6)
+  updatedAtUtc              DateTime           @default(now()) @updatedAt @map("updated_at_utc") @db.Timestamptz(6)
+  deletedAtUtc              DateTime?          @map("deleted_at_utc") @db.Timestamptz(6)
 
   user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   dataSource HealthDataSource @relation(fields: [dataSourceId, userId], references: [id, userId], onDelete: Cascade)
@@ -624,9 +643,14 @@ model MealEvent {
   eatenAtUtc            DateTime       @map("eaten_at_utc") @db.Timestamptz(6)
   eatenTimeZone         String         @map("eaten_time_zone") @db.VarChar(64)
   eatenUtcOffsetMinutes Int            @map("eaten_utc_offset_minutes") @db.SmallInt
-  mealType              MealType       @map("meal_type")
+  /// Not asked by the step 7 form: then missing with reason not_recorded.
+  mealType              MealType?      @map("meal_type")
+  mealTypeMissingReason MissingReason? @map("meal_type_missing_reason")
+  /// Shown as light (small), normal (medium) and heavy (large).
   size                  PortionSize?
   sizeMissingReason     MissingReason? @map("size_missing_reason")
+  /// Free text; never logged, exported only to the user.
+  note                  String?        @db.VarChar(280)
   version               Int            @default(1)
   createdAtUtc          DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz(6)
   updatedAtUtc          DateTime       @default(now()) @updatedAt @map("updated_at_utc") @db.Timestamptz(6)
@@ -645,8 +669,12 @@ model CaffeineEvent {
   consumedAtUtc            DateTime       @map("consumed_at_utc") @db.Timestamptz(6)
   consumedTimeZone         String         @map("consumed_time_zone") @db.VarChar(64)
   consumedUtcOffsetMinutes Int            @map("consumed_utc_offset_minutes") @db.SmallInt
+  drink                    CaffeineDrink?
+  drinkMissingReason       MissingReason? @map("drink_missing_reason")
   amount                   PortionSize?
   amountMissingReason      MissingReason? @map("amount_missing_reason")
+  /// Free text; never logged, exported only to the user.
+  note                     String?        @db.VarChar(280)
   version                  Int            @default(1)
   createdAtUtc             DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz(6)
   updatedAtUtc             DateTime       @default(now()) @updatedAt @map("updated_at_utc") @db.Timestamptz(6)
@@ -669,6 +697,8 @@ model RestEvent {
   endAtUtc              DateTime? @map("end_at_utc") @db.Timestamptz(6)
   endTimeZone           String?   @map("end_time_zone") @db.VarChar(64)
   endUtcOffsetMinutes   Int?      @map("end_utc_offset_minutes") @db.SmallInt
+  /// Free text; never logged, exported only to the user.
+  note                  String?   @db.VarChar(280)
   version               Int       @default(1)
   createdAtUtc          DateTime  @default(now()) @map("created_at_utc") @db.Timestamptz(6)
   updatedAtUtc          DateTime  @default(now()) @updatedAt @map("updated_at_utc") @db.Timestamptz(6)
@@ -696,6 +726,8 @@ model FocusSession {
   /// 1–10, asked when the session ends.
   selfRatedFocus              Int?           @map("self_rated_focus") @db.SmallInt
   selfRatedFocusMissingReason MissingReason? @map("self_rated_focus_missing_reason")
+  /// Free text; never logged, exported only to the user.
+  note                        String?        @db.VarChar(280)
   version                     Int            @default(1)
   createdAtUtc                DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz(6)
   updatedAtUtc                DateTime       @default(now()) @updatedAt @map("updated_at_utc") @db.Timestamptz(6)

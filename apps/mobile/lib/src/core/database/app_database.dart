@@ -9,15 +9,22 @@ part 'app_database.g.dart';
 /// The on-device source of truth (decision 0007). Opened encrypted by
 /// `openEncryptedDatabase`; tests pass an in-memory executor.
 @DriftDatabase(
-  tables: [LocalSettings, ConsentDecisions, OutboxOperations, CheckIns],
+  tables: [
+    LocalSettings,
+    ConsentDecisions,
+    OutboxOperations,
+    CheckIns,
+    LifeEvents,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  /// Version 2: check-ins and reminder settings (decision 0016). Every
-  /// version's schema is kept in `drift_schemas/` and migrations are tested.
+  /// Version 2: check-ins and reminder settings (decision 0016). Version 3:
+  /// lifestyle events (decision 0017). Every version's schema is kept in
+  /// `drift_schemas/` and migrations are tested.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -31,6 +38,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(checkIns);
         await m.addColumn(localSettings, localSettings.remindersEnabled);
         await m.addColumn(localSettings, localSettings.reminderTimes);
+      }
+      if (from < 3) {
+        await m.createTable(lifeEvents);
+        await m.createIndex(lifeEventsStartAt);
       }
     },
     beforeOpen: (details) async {

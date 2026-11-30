@@ -731,4 +731,209 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderChannelDescription =>
       'Reminders at the times you chose in FlowWave.';
+
+  @override
+  String get quickLogTitle => 'Quick log';
+
+  @override
+  String get quickLogHint =>
+      'Two taps: choose what, then which. The time is now.';
+
+  @override
+  String get quickLogRecent => 'Recent';
+
+  @override
+  String quickLogAgain(String event) {
+    return 'Log again: $event';
+  }
+
+  @override
+  String get lifeEventTypeMeal => 'Meal';
+
+  @override
+  String get lifeEventTypeCaffeine => 'Caffeine';
+
+  @override
+  String get lifeEventTypeExercise => 'Exercise';
+
+  @override
+  String get lifeEventTypeRest => 'Rest';
+
+  @override
+  String get lifeEventTypeFocus => 'Focus session';
+
+  @override
+  String get lifeEventMealSmall => 'Light meal';
+
+  @override
+  String get lifeEventMealMedium => 'Normal meal';
+
+  @override
+  String get lifeEventMealLarge => 'Heavy meal';
+
+  @override
+  String get lifeEventCoffee => 'Coffee';
+
+  @override
+  String get lifeEventTea => 'Tea';
+
+  @override
+  String get lifeEventEnergyDrink => 'Energy drink';
+
+  @override
+  String get lifeEventOtherCaffeine => 'Other caffeine';
+
+  @override
+  String get lifeEventExerciseLight => 'Light exercise';
+
+  @override
+  String get lifeEventExerciseModerate => 'Moderate exercise';
+
+  @override
+  String get lifeEventExerciseHard => 'Intense exercise';
+
+  @override
+  String get lifeEventShortBreak => 'Short break';
+
+  @override
+  String get lifeEventWalk => 'Walk';
+
+  @override
+  String get lifeEventNap => 'Nap';
+
+  @override
+  String get lifeEventScreenFree => 'Screen-free rest';
+
+  @override
+  String get lifeEventAmount => 'Amount (optional)';
+
+  @override
+  String get lifeEventAmountSmall => 'Small';
+
+  @override
+  String get lifeEventAmountMedium => 'Medium';
+
+  @override
+  String get lifeEventAmountLarge => 'Large';
+
+  @override
+  String get lifeEventAmountNotGiven => 'Not given';
+
+  @override
+  String lifeEventMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get lifeEventSheetMeal => 'How big was the meal?';
+
+  @override
+  String get lifeEventSheetCaffeine => 'What did you drink?';
+
+  @override
+  String get lifeEventSheetExercise => 'How intense was it?';
+
+  @override
+  String get lifeEventSheetRest => 'What kind of rest?';
+
+  @override
+  String get lifeEventSheetDurationHint =>
+      'Saved as just finished. You can change the time and duration later.';
+
+  @override
+  String lifeEventLogged(String event) {
+    return 'Saved: $event';
+  }
+
+  @override
+  String lifeEventDeleted(String event) {
+    return 'Deleted: $event';
+  }
+
+  @override
+  String get lifeEventUndo => 'Undo';
+
+  @override
+  String get focusStart => 'Start focus session';
+
+  @override
+  String get focusStop => 'Stop focus session';
+
+  @override
+  String focusRunningSince(String time) {
+    return 'Focus session since $time';
+  }
+
+  @override
+  String get focusStarted => 'Focus session started.';
+
+  @override
+  String focusStopped(String duration) {
+    return 'Focus session saved: $duration.';
+  }
+
+  @override
+  String get todayEventsTitle => 'Today\'s events';
+
+  @override
+  String get todayEventsEmpty => 'Nothing logged yet today.';
+
+  @override
+  String get lifeEventRunning => 'running';
+
+  @override
+  String get lifeEventEditTitle => 'Edit event';
+
+  @override
+  String get lifeEventTime => 'Time';
+
+  @override
+  String get lifeEventFinishedAt => 'Finished at';
+
+  @override
+  String get lifeEventStartedAt => 'Started at';
+
+  @override
+  String get lifeEventEndedAt => 'Ended at';
+
+  @override
+  String lifeEventChangeDate(String date) {
+    return 'Change date, now $date';
+  }
+
+  @override
+  String lifeEventChangeTime(String time) {
+    return 'Change time, now $time';
+  }
+
+  @override
+  String get lifeEventDuration => 'Duration';
+
+  @override
+  String get lifeEventShorter => '5 minutes shorter';
+
+  @override
+  String get lifeEventLonger => '5 minutes longer';
+
+  @override
+  String get lifeEventSave => 'Save';
+
+  @override
+  String get lifeEventDelete => 'Delete';
+
+  @override
+  String get lifeEventUpdated => 'Changes saved.';
+
+  @override
+  String get lifeEventUnchanged => 'Nothing changed.';
+
+  @override
+  String get lifeEventNotFound => 'This event no longer exists.';
+
+  @override
+  String get lifeEventInFuture => 'The time can\'t be in the future.';
+
+  @override
+  String get lifeEventInvalidEnd =>
+      'The end must be after the start and within the allowed length.';
 }

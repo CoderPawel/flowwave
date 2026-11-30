@@ -55,13 +55,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Today'), findsWidgets);
-      expect(
-        find.text(
-          'FlowWave shows personal rhythm estimates based on the data you '
-          'choose to share. They are not medical assessments or diagnoses.',
-        ),
-        findsOneWidget,
+      final disclaimer = find.text(
+        'FlowWave shows personal rhythm estimates based on the data you '
+        'choose to share. They are not medical assessments or diagnoses.',
       );
+      await tester.scrollUntilVisible(disclaimer, 200);
+      expect(disclaimer, findsOneWidget);
       expect(
         (await app.container.read(settingsRepositoryProvider).load())
             .onboardingCompleted,

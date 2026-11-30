@@ -278,6 +278,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/life-events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a lifestyle event (meal, caffeine, exercise, rest, focus session). The ID and version come from the phone; sending a version again is safe. A version with deleted=true deletes the event. */
+        put: operations["LifeEventController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -534,6 +551,53 @@ export interface components {
         };
         SaveCheckInResponse: {
             checkIn: components["schemas"]["CheckInResponse"];
+            /**
+             * @description created or updated: saved. unchanged: this version was already saved. superseded: the server holds a newer version.
+             * @enum {string}
+             */
+            outcome: "created" | "updated" | "unchanged" | "superseded";
+        };
+        SaveLifeEventRequest: {
+            /** @description 1 when created on the phone, plus one for each saved change. */
+            version: number;
+            /**
+             * @description Never changes for an event.
+             * @enum {string}
+             */
+            type: "meal" | "caffeine" | "exercise" | "rest" | "focus";
+            /** @description When it happened (meal, caffeine) or started. At most five minutes in the future. */
+            startAt: components["schemas"]["ZonedTimestampDto"];
+            /** @description Exercise (1–600 minutes after startAt) and rest (1–720 minutes): required. Focus: null while running, then up to 1440 minutes after startAt. Meal and caffeine: null. */
+            endAt?: components["schemas"]["ZonedTimestampDto"] | null;
+            /** @description meal: small, medium, large (shown as light, normal, heavy); caffeine: coffee, tea, energy_drink, other; exercise: light, moderate, hard (hard is shown as intense); rest: short_break, walk, nap, screen_free; focus: null */
+            choice?: string | null;
+            /**
+             * @description Caffeine only; null when left out.
+             * @enum {string|null}
+             */
+            amount?: "small" | "medium" | "large" | null;
+            /** @description Trimmed; at most 280 characters. Empty means no note. */
+            note?: string | null;
+            /** @description true deletes the event; a later version with false restores it. */
+            deleted: boolean;
+        };
+        LifeEventResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @description The version the server holds, which can be newer than the one sent. */
+            version: number;
+            /** @enum {string} */
+            type: "meal" | "caffeine" | "exercise" | "rest" | "focus";
+            startAt: components["schemas"]["ZonedTimestampDto"];
+            endAt: components["schemas"]["ZonedTimestampDto"] | null;
+            choice: string | null;
+            /** @enum {string|null} */
+            amount: "small" | "medium" | "large" | null;
+            note: string | null;
+            deleted: boolean;
+        };
+        SaveLifeEventResponse: {
+            event: components["schemas"]["LifeEventResponse"];
             /**
              * @description created or updated: saved. unchanged: this version was already saved. superseded: the server holds a newer version.
              * @enum {string}
@@ -999,6 +1063,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaveCheckInResponse"];
+                };
+            };
+        };
+    };
+    LifeEventController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveLifeEventRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated, already saved, or superseded by a newer version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveLifeEventResponse"];
+                };
+            };
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveLifeEventResponse"];
                 };
             };
         };

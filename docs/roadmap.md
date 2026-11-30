@@ -19,8 +19,8 @@ is collected.
 | 3 | Data model in Prisma | Yes | Done ([#4](https://github.com/CoderPawel/flowwave/pull/4), [0012](architecture/0012-data-model.md), [data dictionary](data/data-dictionary.md)) |
 | 4 | Authentication, consent, export, deletion | Yes | Done ([#5](https://github.com/CoderPawel/flowwave/pull/5), [0013](architecture/0013-authentication-and-sessions.md), [0014](architecture/0014-consent-types-export-and-deletion.md)) |
 | 5 | Flutter app foundation | Yes | Done ([#6](https://github.com/CoderPawel/flowwave/pull/6), [0015](architecture/0015-flutter-app-architecture.md)) |
-| 6 | Self check-in | Yes | Done in a pull request ([0016](architecture/0016-self-check-in.md)) |
-| 7 | Lifestyle events and focus sessions | Yes | Planned |
+| 6 | Self check-in | Yes | Done ([#7](https://github.com/CoderPawel/flowwave/pull/7), [0016](architecture/0016-self-check-in.md)) |
+| 7 | Lifestyle events and focus sessions | Yes | Done in a pull request ([0017](architecture/0017-lifestyle-events.md)) |
 | 8 | Health Connect | Yes | Planned |
 | 9 | Android device-usage aggregation | Yes | Planned |
 | 10 | Offline-first synchronization | Yes | Planned |
@@ -141,12 +141,34 @@ and is included in export and deletion. Three dependencies are added and
 explained in 0016: `flutter_local_notifications`, `timezone`, and the Android
 build library `desugar_jdk_libs`.
 
-**Step 7. Lifestyle events.** Adopted as written. Addition: manual sleep entry
-from the MVP scope stays, because the pilot includes users without a wearable.
+**Step 7. Lifestyle events.** Adopted: meal (light, normal, heavy), caffeine
+(coffee, tea, energy drink, other; optional amount), exercise (light,
+moderate, intense; duration), rest (short break, walk, nap, screen-free rest;
+duration) and focus sessions started and stopped by hand; at most two taps
+for common events from Today's quick actions, recent choices first, editing,
+offline save, the current time zone and an optional note; Flutter UI, domain
+models, Drift storage, `PUT /v1/life-events/{id}`, Prisma persistence and
+tests ([0017](architecture/0017-lifestyle-events.md)). Changes and additions:
+the step 3 event tables are reused, so the prompt's words map to the stored
+values (light, normal and heavy meals are `small`, `medium`, `large`;
+intense exercise is `hard`), `rest_type` gains `walk` and `screen_free`, and
+caffeine gains a `drink` column; values the quick action does not ask for
+(which meal, which activity, a focus rating) are stored as missing with
+reason `not_recorded` instead of guessed (rules 11, 12); logged exercise is
+an activity session of the user's `manual_entry` source; one endpoint and
+one phone table serve all five types, with a version per change as in step 6
+and deletion as a version, so Undo works offline (rule 7); events can be
+edited at any time, including their time; exercise and rest are logged as
+just finished with the last duration used for that choice. Manual sleep
+entry, planned here from the MVP scope, moves to step 8 because a manual
+night and an imported night of the same date are a Health Connect question.
 
 **Step 8. Health Connect.** Adopted, except: Zepp Life cannot be supported
 because it does not write to Health Connect; testing steps use Mi Fitness
-([0006](architecture/0006-health-connect-wearable-gateway.md)). Active and
+([0006](architecture/0006-health-connect-wearable-gateway.md)). Addition:
+manual sleep entry from the MVP scope, moved from step 7 because the pilot
+includes users without a wearable
+([0017](architecture/0017-lifestyle-events.md)). Active and
 total calories, distance, HRV, and oxygen saturation are deferred until a
 feature uses them, because no step 11–14 calculation needs them (rule 4).
 
@@ -191,3 +213,4 @@ steps 3–12 exists and is not required for the Android pilot.
 | 2026-11-28 | Copilot prompt 4 (authentication and privacy), pasted in full | Implemented as step 4. Changes from the prompt: opaque hashed tokens instead of JWTs; in-memory rate limits; registration off by default in production; optional data deletion on consent withdrawal; retention job added; no sign-in screen until step 5. Prompt saved in [`docs/prompts`](prompts/prompt-04-auth-privacy.md). |
 | 2026-11-28 | Copilot prompt 5 (Flutter foundation), pasted in full | Implemented as step 5. Changes from the prompt: account optional; database encryption with SQLite3MultipleCiphers; Dio replaces `http`; consent applied on the phone at once and queued for upload; export download deferred; Health Connect not added. Prompt saved in [`docs/prompts`](prompts/prompt-05-flutter-foundation.md). |
 | 2026-11-29 | Copilot prompt 6 (check-in), pasted in full | Implemented as step 6. Changes from the prompt: the step 3 check-in kept as form version 1; idempotent `PUT` with a version per edit; edit window measured with the phone's time of the edit; a new check-in within 15 minutes opens the last one; reminders off by default, consent-gated, inexact, with fixed text. Prompt saved in [`docs/prompts`](prompts/prompt-06-check-in.md). |
+| 2026-11-30 | Copilot prompt 7 (lifestyle events), pasted in full | Implemented as step 7. Changes from the prompt: step 3 tables reused with the prompt's labels mapped to stored values; unasked values stored as `not_recorded`; one idempotent `PUT /v1/life-events/{id}` with a version per change and deletion as a version; exercise logged as a `manual_entry` activity session; manual sleep entry moved to step 8. Prompt saved in [`docs/prompts`](prompts/prompt-07-lifestyle-events.md). |

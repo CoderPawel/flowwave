@@ -261,7 +261,14 @@ export async function seedSyntheticData(prisma: PrismaService): Promise<SeedSumm
     });
     await client.mealEvent.upsert({
       where: { id: id('meal') },
-      create: { id: id('meal'), userId, ...zoned('eaten', `${day}T11:30:00Z`), mealType: 'lunch', size: 'medium' },
+      // The third day is a step 7 quick log: a size and no meal type (decision 0017).
+      create: {
+        id: id('meal'),
+        userId,
+        ...zoned('eaten', `${day}T11:30:00Z`),
+        ...(dayIndex === 2 ? { mealTypeMissingReason: 'not_recorded' as const } : { mealType: 'lunch' as const }),
+        size: 'medium',
+      },
       update: {},
     });
     await client.caffeineEvent.upsert({
@@ -270,6 +277,7 @@ export async function seedSyntheticData(prisma: PrismaService): Promise<SeedSumm
         id: id('caffeine'),
         userId,
         ...zoned('consumed', `${day}T07:15:00Z`),
+        drink: dayIndex === 1 ? 'tea' : 'coffee',
         ...(dayIndex === 2 ? { amountMissingReason: 'user_skipped' as const } : { amount: 'small' as const }),
       },
       update: {},

@@ -89,6 +89,59 @@ class CheckIns extends Table {
   ];
 }
 
+/// Lifestyle events of all five types (decision 0017); the server keeps one
+/// table per type. Account data: removed at sign-out.
+@DataClassName('LifeEventRow')
+@TableIndex(name: 'life_events_start_at', columns: {#startAtUtc})
+class LifeEvents extends Table {
+  /// UUID generated when the event is logged; also the outbox operation ID.
+  TextColumn get id => text()();
+
+  /// `meal`, `caffeine`, `exercise`, `rest` or `focus`. Never changes.
+  TextColumn get type => text()();
+
+  /// Meal size, drink, exercise intensity or kind of rest; `null` for focus.
+  TextColumn get choice => text().nullable()();
+
+  /// Caffeine only; `null` when left out.
+  TextColumn get amount => text().nullable()();
+
+  /// When it happened, or started.
+  DateTimeColumn get startAtUtc => dateTime()();
+  TextColumn get startTimeZone => text()();
+  IntColumn get startUtcOffsetMinutes => integer()();
+
+  /// End of exercise, rest and a stopped focus session.
+  DateTimeColumn get endAtUtc => dateTime().nullable()();
+  TextColumn get endTimeZone => text().nullable()();
+  IntColumn get endUtcOffsetMinutes => integer().nullable()();
+
+  /// Trimmed free text, at most 280 characters; never empty.
+  TextColumn get note => text().nullable()();
+
+  /// Kept until the server has the deletion, so undo and sync work offline.
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  /// 1 when logged, plus one for each saved change.
+  IntColumn get version => integer()();
+
+  /// The highest version the server confirmed; `null` until the first.
+  IntColumn get syncedVersion => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (type IN ('meal', 'caffeine', 'exercise', 'rest', 'focus'))",
+    'CHECK ((end_at_utc IS NULL) = (end_time_zone IS NULL) '
+        'AND (end_at_utc IS NULL) = (end_utc_offset_minutes IS NULL))',
+    'CHECK (note IS NULL OR length(note) > 0)',
+    'CHECK (version >= 1)',
+    'CHECK (synced_version IS NULL OR synced_version >= 1)',
+  ];
+}
+
 /// The user's consent decisions on this phone, an append-only log like the
 /// server's `consent_decisions` (decision 0014). Account data: removed at
 /// sign-out.

@@ -8,6 +8,7 @@ import '../features/check_in/presentation/check_in_form_screen.dart';
 import '../features/check_in/presentation/check_in_screen.dart';
 import '../features/consent/presentation/consent_selection_screen.dart';
 import '../features/insights/presentation/insights_screen.dart';
+import '../features/life_events/presentation/life_event_edit_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/privacy/presentation/data_privacy_screen.dart';
 import '../features/privacy/presentation/privacy_intro_screen.dart';
@@ -103,6 +104,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.editCheckInPattern,
         builder: (context, state) =>
             CheckInFormScreen(checkInId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: Routes.editLifeEventPattern,
+        builder: (context, state) =>
+            LifeEventEditScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: Routes.settings,

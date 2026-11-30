@@ -46,7 +46,8 @@ missing here.
 | `activity_intensity` | `light`, `moderate`, `hard` |
 | `meal_type` | `breakfast`, `lunch`, `dinner`, `snack`, `other` |
 | `portion_size` | `small`, `medium`, `large` |
-| `rest_type` | `short_break`, `nap`, `relaxation`, `outdoor_break`, `other` |
+| `rest_type` | `short_break`, `nap`, `relaxation`, `outdoor_break`, `other`, `walk`, `screen_free` (the API accepts only `short_break`, `walk`, `nap`, `screen_free`; [0017](../architecture/0017-lifestyle-events.md)) |
+| `caffeine_drink` | `coffee`, `tea`, `energy_drink`, `other` |
 | `focus_outcome` | `completed`, `ended_early`, `interrupted` |
 | `score_type` | `energy`, `intensity_debt` |
 | `calculation_status` | `computed`, `insufficient_data` |
@@ -235,23 +236,26 @@ per day. Raw per-step or per-beat samples are never stored.
 | `id` | uuid | no | | Session identifier. |
 | `user_id` | uuid | no | | Owner. |
 | `data_source_id` | uuid | no | | Source; same user. |
-| `activity_type` | activity_type | no | enum | Kind of activity. |
+| `activity_type` | activity_type | yes | enum | Kind of activity. |
+| `activity_type_missing_reason` | missing_reason | yes | enum | `not_recorded` for exercise logged on the phone, which records intensity only ([0017](../architecture/0017-lifestyle-events.md)). Exactly one of the type and this reason is set. |
 | `start_at_utc` | timestamptz | no | UTC | Start. |
 | `start_time_zone` | varchar(64) | no | IANA zone | Zone at start. |
 | `start_utc_offset_minutes` | smallint | no | minutes | Offset at start. |
 | `end_at_utc` | timestamptz | no | UTC | End; at most 24 hours after start. |
 | `end_time_zone` | varchar(64) | no | IANA zone | Zone at end. |
 | `end_utc_offset_minutes` | smallint | no | minutes | Offset at end. |
-| `intensity` | activity_intensity | yes | enum | User-rated or derived intensity. |
+| `intensity` | activity_intensity | yes | enum | User-rated or derived intensity. Logged exercise: light, moderate or hard (shown as intense). |
 | `intensity_missing_reason` | missing_reason | yes | enum | Why intensity is unknown (Health Connect does not provide it). |
-| `source_record_id` | varchar(200) | yes | | Health Connect record ID. |
-| `source_updated_at_utc` | timestamptz | no | UTC | Modification time at the source. |
-| `idempotency_key` | varchar(200) | no | | Import identity, unique per user. |
-| `version` | integer | no | ≥ 1 | Change counter for sync. |
+| `source_record_id` | varchar(200) | yes | | Health Connect record ID; NULL for logged exercise. |
+| `source_updated_at_utc` | timestamptz | no | UTC | Modification time at the source; for logged exercise, when the server saved the last version. |
+| `idempotency_key` | varchar(200) | no | | Import identity, unique per user; `manual_entry:<id>` for logged exercise. |
+| `note` | varchar(280) | yes | ≤ 280 characters | Logged exercise only: optional free text, trimmed; never empty. |
+| `version` | integer | no | ≥ 1 | Change counter for sync; for logged exercise, the phone's version. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 | `deleted_at_utc` | timestamptz | yes | UTC | Tombstone. |
 
+Exercise logged on the phone belongs to the user's `manual_entry` data source.
 No GPS routes, calories or distance.
 
 ## `device_usage_buckets` (DeviceUsageBucket)
@@ -323,10 +327,12 @@ memory on the phone and discarded; they never reach the database.
 | `eaten_at_utc` | timestamptz | no | UTC | When the meal was eaten. |
 | `eaten_time_zone` | varchar(64) | no | IANA zone | Zone at that time. |
 | `eaten_utc_offset_minutes` | smallint | no | minutes | Offset at that time. |
-| `meal_type` | meal_type | no | enum | Which meal. |
-| `size` | portion_size | yes | enum | Rough size chosen by the user. |
+| `meal_type` | meal_type | yes | enum | Which meal. |
+| `meal_type_missing_reason` | missing_reason | yes | enum | `not_recorded` for meals logged with the quick action, which asks only for the size. Exactly one of the type and this reason is set. |
+| `size` | portion_size | yes | enum | Rough size chosen by the user: small, medium, large (shown as light, normal, heavy). |
 | `size_missing_reason` | missing_reason | yes | enum | Why size is absent. |
-| `version` | integer | no | ≥ 1 | Change counter for sync. |
+| `note` | varchar(280) | yes | ≤ 280 characters | Optional free text, trimmed; never empty. |
+| `version` | integer | no | ≥ 1 | Change counter for sync; the phone's version. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 | `deleted_at_utc` | timestamptz | yes | UTC | Tombstone. |
@@ -342,9 +348,12 @@ No food descriptions, photos or calories.
 | `consumed_at_utc` | timestamptz | no | UTC | When caffeine was consumed. |
 | `consumed_time_zone` | varchar(64) | no | IANA zone | Zone at that time. |
 | `consumed_utc_offset_minutes` | smallint | no | minutes | Offset at that time. |
+| `drink` | caffeine_drink | yes | enum | Coffee, tea, energy drink or other. |
+| `drink_missing_reason` | missing_reason | yes | enum | `not_recorded` for rows saved before the drink was asked. Exactly one of the drink and this reason is set. |
 | `amount` | portion_size | yes | enum | Rough amount. |
-| `amount_missing_reason` | missing_reason | yes | enum | Why the amount is absent. |
-| `version` | integer | no | ≥ 1 | Change counter for sync. |
+| `amount_missing_reason` | missing_reason | yes | enum | Why the amount is absent; `user_skipped` when left out. |
+| `note` | varchar(280) | yes | ≤ 280 characters | Optional free text, trimmed; never empty. |
+| `version` | integer | no | ≥ 1 | Change counter for sync; the phone's version. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 | `deleted_at_utc` | timestamptz | yes | UTC | Tombstone. |
@@ -364,10 +373,13 @@ No product names.
 | `end_at_utc` | timestamptz | yes | UTC | End; NULL while in progress. |
 | `end_time_zone` | varchar(64) | yes | IANA zone | Zone at end; set together with the end. |
 | `end_utc_offset_minutes` | smallint | yes | minutes | Offset at end. |
-| `version` | integer | no | ≥ 1 | Change counter for sync. |
+| `note` | varchar(280) | yes | ≤ 280 characters | Optional free text, trimmed; never empty. |
+| `version` | integer | no | ≥ 1 | Change counter for sync; the phone's version. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 | `deleted_at_utc` | timestamptz | yes | UTC | Tombstone. |
+
+Rest logged on the phone always has an end: it is logged as just finished.
 
 ## `focus_sessions` (FocusSession)
 
@@ -382,10 +394,11 @@ No product names.
 | `end_time_zone` | varchar(64) | yes | IANA zone | Zone at end. |
 | `end_utc_offset_minutes` | smallint | yes | minutes | Offset at end. |
 | `planned_duration_minutes` | smallint | yes | minutes, 1–720 | The user's plan; NULL means no plan. |
-| `outcome` | focus_outcome | yes | enum | How the session ended; set iff it ended. |
+| `outcome` | focus_outcome | yes | enum | How the session ended; set iff it ended. Sessions started and stopped with the quick action end as `completed`. |
 | `self_rated_focus` | smallint | yes | scale 1–10 | Rating asked at the end. |
-| `self_rated_focus_missing_reason` | missing_reason | yes | enum | Why the rating is absent after the end. |
-| `version` | integer | no | ≥ 1 | Change counter for sync. |
+| `self_rated_focus_missing_reason` | missing_reason | yes | enum | Why the rating is absent after the end; `not_recorded` for the quick action, which asks no rating. |
+| `note` | varchar(280) | yes | ≤ 280 characters | Optional free text, trimmed; never empty. |
+| `version` | integer | no | ≥ 1 | Change counter for sync; the phone's version. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 | `deleted_at_utc` | timestamptz | yes | UTC | Tombstone. |

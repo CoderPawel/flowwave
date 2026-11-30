@@ -169,10 +169,13 @@ The app works without an account; see [`apps/mobile/README.md`](apps/mobile/READ
   Account deletion removes all server data at once.
 - **Sync** operations carry a client-generated ID. Repeating an operation
   returns the stored result; reusing an ID for a different change is rejected.
-  Check-ins are written whole with a version per edit, so the highest version
-  wins whatever the order of requests.
+  Check-ins and lifestyle events are written whole with a version per edit,
+  so the highest version wins whatever the order of requests.
 - **Check-ins** take four taps, are saved on the phone first, and can be
   edited for 15 minutes. Optional reminders need the notifications consent
   and only open the form; their text never contains data.
+- **Lifestyle events** (meal, caffeine, exercise, rest, focus session) are
+  logged from Today in two taps, recent choices first, offline, with the
+  current time zone. They can be edited or deleted at any time, with Undo.
 - **Recommendations** always include an explanation built from the inputs and a
   disclaimer that the estimate is not a medical assessment.

@@ -11,6 +11,7 @@ import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/ids.dart';
+import '../../../core/text/code_point_limit.dart';
 import '../domain/check_in.dart';
 import '../domain/check_in_rules.dart';
 import 'check_in_labels.dart';
@@ -271,7 +272,7 @@ class _CheckInFormScreenState extends ConsumerState<CheckInFormScreen> {
                 maxLines: 5,
                 textCapitalization: TextCapitalization.sentences,
                 inputFormatters: const [
-                  _CodePointLimit(checkInNoteMaxCharacters),
+                  CodePointLimit(checkInNoteMaxCharacters),
                 ],
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
@@ -350,18 +351,4 @@ class _Notice extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Limits the note in code points, the unit the API counts, rather than
-/// UTF-16 units or grapheme clusters.
-class _CodePointLimit extends TextInputFormatter {
-  const _CodePointLimit(this.max);
-
-  final int max;
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) => codePointLength(newValue.text) > max ? oldValue : newValue;
 }

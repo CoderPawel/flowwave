@@ -38,7 +38,7 @@ lib/
 ```
 
 Features: `startup`, `auth`, `privacy`, `consent`, `onboarding`, `today`,
-`check_in`, `reminders`, `timeline`, `insights` (the last two are
+`check_in`, `life_events`, `reminders`, `timeline`, `insights` (the last two are
 placeholders), and `settings`. Screens read data through repository interfaces; tests override
 the providers in `lib/src/app/providers.dart`.
 
@@ -128,6 +128,29 @@ See [decision 0016](../../docs/architecture/0016-self-check-in.md).
   change. A reminder carries only the route `/check-in/new`, which the app
   opens on top of Today, also when the reminder started the app.
 
+## Lifestyle events
+
+See [decision 0017](../../docs/architecture/0017-lifestyle-events.md).
+
+- Today has a quick-log card. Recent choices come first and log the same
+  again in one tap. A type button (meal, caffeine, exercise, rest) opens its
+  choices and a choice saves at once with the time set to now: two taps.
+  Exercise and rest are logged as just finished, using the duration last
+  used for that choice or a default. Caffeine can take an optional amount in
+  the same sheet. The focus button starts a session in one tap and stops it
+  in one tap.
+- Each log is confirmed with Undo. Today lists the day's events; tapping one
+  opens the editor (`/events/:id/edit`) for the choice, date and time,
+  duration or focus end, amount and note, with Delete and Undo.
+- `DriftLifeEventRepository` keeps all five types in the `life_events` table.
+  Every change raises the version; while signed in the queued upload is
+  replaced by each new version and sent with `PUT /v1/life-events/{id}`. A
+  deletion is a version with `deleted: true`; without an account the row is
+  removed at once, with one it is removed when the server has the deletion.
+- Times are shown as wall-clock times in the zone they were recorded in.
+  Times computed or edited on the phone get the offset of their own moment
+  from the `timezone` database (`core/time/zone_rules.dart`).
+
 ## Localization and accessibility
 
 English and Polish (`lib/l10n/*.arb`). The phone's language is used unless
@@ -139,11 +162,13 @@ target size, labels, and text contrast on each screen.
 
 - `test/core`, `test/features/*`: repositories against an in-memory Drift
   database, the sync service, error mapping, the encrypted database (a real
-  SQLite3MultipleCiphers file), and the consent rules against the shared
-  vectors in `packages/core/test-vectors`.
+  SQLite3MultipleCiphers file), and the consent, check-in and lifestyle event
+  rules against the shared vectors in `packages/core/test-vectors`.
 - `test/widget`: the app with a fake server (`test/support/test_app.dart`):
   first start, sign-in and registration, settings, data and privacy, startup
   failures, check-ins (four taps, offline save, retry, duplicates, the edit
-  window, Polish labels), reminders and opening the form from a reminder,
-  and accessibility. Notifications are replaced by
+  window, Polish labels), lifestyle events (two taps per type, recent first,
+  focus start and stop, editing, delete and undo, offline save, retry, sign-out,
+  Polish labels), reminders and opening the form from a reminder, and
+  accessibility. Notifications are replaced by
   `test/support/fake_reminder_notifications.dart`.
