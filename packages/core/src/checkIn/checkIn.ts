@@ -1,4 +1,6 @@
-import { IdempotencyConflictError, ValidationError } from '../errors.js';
+import { NOTE_MAX_CHARACTERS, normalizeNote } from '../data/note.js';
+import { ValidationError } from '../errors.js';
+import { resolveVersionedWrite, type VersionedWriteOutcome } from '../sync/versionedWrite.js';
 import { parseZonedTimestamp, type ZonedTimestamp } from '../time/zonedTimestamp.js';
 
 /**
@@ -26,8 +28,7 @@ export const CHECK_IN_SCALES: Readonly<Record<CheckInScaleField, { readonly min:
   stress: { min: 1, max: 5 },
 };
 
-/** Counted in Unicode code points, as PostgreSQL counts `varchar(280)`. */
-export const CHECK_IN_NOTE_MAX_CHARACTERS = 280;
+export const CHECK_IN_NOTE_MAX_CHARACTERS = NOTE_MAX_CHARACTERS;
 export const CHECK_IN_EDIT_WINDOW_MINUTES = 15;
 /** Check-ins are saved offline, but not dated in the future beyond clock drift. */
 export const CHECK_IN_MAX_CLOCK_SKEW_SECONDS = 300;
@@ -62,31 +63,11 @@ export interface StoredCheckInVersion {
   readonly values: CheckInValues;
 }
 
-export type CheckInWriteOutcome = 'created' | 'updated' | 'unchanged' | 'superseded';
-
-// The characters Dart's String.trim removes, so phone and server trim alike.
-const EDGE_WHITESPACE =
-  /^[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+|[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$/g;
-const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
-
-export function codePointLength(text: string): number {
-  let length = 0;
-  for (const _ of text) length += 1;
-  return length;
-}
+export type CheckInWriteOutcome = VersionedWriteOutcome;
 
 /** Trims the note; an empty note is no note. */
 export function normalizeCheckInNote(value: unknown): string | null {
-  if (value === undefined || value === null) return null;
-  if (typeof value !== 'string') throw new ValidationError('note', 'Expected text or null.');
-  if (value.includes('\u0000')) throw new ValidationError('note', 'Must not contain NUL characters.');
-  if (LONE_SURROGATE.test(value)) throw new ValidationError('note', 'Must be valid Unicode text.');
-  const trimmed = value.replace(EDGE_WHITESPACE, '');
-  if (trimmed.length === 0) return null;
-  if (codePointLength(trimmed) > CHECK_IN_NOTE_MAX_CHARACTERS) {
-    throw new ValidationError('note', `At most ${CHECK_IN_NOTE_MAX_CHARACTERS} characters.`);
-  }
-  return trimmed;
+  return normalizeNote(value);
 }
 
 function scaleValue(field: CheckInScaleField, value: unknown): number {
@@ -165,23 +146,18 @@ export function sameCheckInContent(
 }
 
 /**
- * Decides what a received version does to the stored check-in. Versions can
- * arrive in any order and any number of times: the highest one wins, and a
- * repeated version must have the same content.
+ * Decides what a received version does to the stored check-in: the highest
+ * version wins (`resolveVersionedWrite`), and the time of a check-in never
+ * changes.
  */
 export function resolveCheckInWrite(
   checkInId: string,
   stored: StoredCheckInVersion | null,
   incoming: CheckInVersion,
 ): CheckInWriteOutcome {
-  if (stored === null) return 'created';
-  if (incoming.version < stored.version) return 'superseded';
-  if (incoming.version === stored.version) {
-    if (sameCheckInContent(stored, incoming)) return 'unchanged';
-    throw new IdempotencyConflictError(`${checkInId}@${incoming.version}`);
-  }
-  if (!sameZoned(stored.recordedAt, incoming.recordedAt)) {
+  const outcome = resolveVersionedWrite<StoredCheckInVersion>(checkInId, stored, incoming, sameCheckInContent);
+  if (outcome === 'updated' && stored !== null && !sameZoned(stored.recordedAt, incoming.recordedAt)) {
     throw new ValidationError('recordedAt', 'The time of a check-in cannot change.');
   }
-  return 'updated';
+  return outcome;
 }

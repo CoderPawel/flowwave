@@ -1,0 +1,961 @@
+{
+  "description": "Lifestyle event validation and write rules (decision 0017). Checked by packages/core/test/lifeEventVectors.test.ts and apps/mobile/test/features/life_events/life_event_vectors_test.dart. Each case applies 'patch' to 'base' and deletes the keys in 'remove'; 'noteRepeat' sets the note to 'text' repeated 'times' times. Cases marked serverOnly need time zone rules the phone does not check, because it creates its own timestamps.",
+  "constants": {
+    "types": [
+      "meal",
+      "caffeine",
+      "exercise",
+      "rest",
+      "focus"
+    ],
+    "choices": {
+      "meal": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "caffeine": [
+        "coffee",
+        "tea",
+        "energy_drink",
+        "other"
+      ],
+      "exercise": [
+        "light",
+        "moderate",
+        "hard"
+      ],
+      "rest": [
+        "short_break",
+        "walk",
+        "nap",
+        "screen_free"
+      ],
+      "focus": []
+    },
+    "caffeineAmounts": [
+      "small",
+      "medium",
+      "large"
+    ],
+    "durationMinutes": {
+      "exercise": [
+        1,
+        600
+      ],
+      "rest": [
+        1,
+        720
+      ],
+      "focus": [
+        0,
+        1440
+      ]
+    },
+    "noteMaxCharacters": 280,
+    "maxClockSkewSeconds": 300
+  },
+  "now": "2026-11-30T10:00:00.000Z",
+  "base": {
+    "version": 1,
+    "type": "caffeine",
+    "startAt": {
+      "utc": "2026-11-30T09:30:00.000Z",
+      "timeZone": "Europe/Warsaw",
+      "utcOffsetMinutes": 60
+    },
+    "endAt": null,
+    "choice": "coffee",
+    "amount": null,
+    "note": null,
+    "deleted": false
+  },
+  "parse": [
+    {
+      "name": "coffee without an amount",
+      "valid": true,
+      "expected": {
+        "type": "caffeine",
+        "choice": "coffee",
+        "amount": null,
+        "endAt": null,
+        "note": null,
+        "deleted": false
+      }
+    },
+    {
+      "name": "coffee with an amount",
+      "valid": true,
+      "patch": {
+        "amount": "medium"
+      },
+      "expected": {
+        "amount": "medium"
+      }
+    },
+    {
+      "name": "the amount may be left out",
+      "valid": true,
+      "remove": [
+        "amount"
+      ],
+      "expected": {
+        "amount": null
+      }
+    },
+    {
+      "name": "tea, small",
+      "valid": true,
+      "patch": {
+        "choice": "tea",
+        "amount": "small"
+      }
+    },
+    {
+      "name": "energy drink, large",
+      "valid": true,
+      "patch": {
+        "choice": "energy_drink",
+        "amount": "large"
+      }
+    },
+    {
+      "name": "other caffeine",
+      "valid": true,
+      "patch": {
+        "choice": "other"
+      }
+    },
+    {
+      "name": "light meal (stored as small)",
+      "valid": true,
+      "patch": {
+        "type": "meal",
+        "choice": "small"
+      },
+      "expected": {
+        "type": "meal",
+        "choice": "small"
+      }
+    },
+    {
+      "name": "normal meal (stored as medium)",
+      "valid": true,
+      "patch": {
+        "type": "meal",
+        "choice": "medium"
+      }
+    },
+    {
+      "name": "heavy meal (stored as large)",
+      "valid": true,
+      "patch": {
+        "type": "meal",
+        "choice": "large"
+      }
+    },
+    {
+      "name": "endAt may be left out for a meal",
+      "valid": true,
+      "patch": {
+        "type": "meal",
+        "choice": "medium"
+      },
+      "remove": [
+        "endAt"
+      ],
+      "expected": {
+        "endAt": null
+      }
+    },
+    {
+      "name": "moderate exercise for 30 minutes",
+      "valid": true,
+      "patch": {
+        "type": "exercise",
+        "choice": "moderate",
+        "startAt": {
+          "utc": "2026-11-30T09:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "expected": {
+        "type": "exercise",
+        "choice": "moderate"
+      }
+    },
+    {
+      "name": "intense exercise (stored as hard)",
+      "valid": true,
+      "patch": {
+        "type": "exercise",
+        "choice": "hard",
+        "startAt": {
+          "utc": "2026-11-30T09:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:45:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "light exercise for the longest time, 600 minutes",
+      "valid": true,
+      "patch": {
+        "type": "exercise",
+        "choice": "light",
+        "startAt": {
+          "utc": "2026-11-29T23:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a one-minute short break",
+      "valid": true,
+      "patch": {
+        "type": "rest",
+        "choice": "short_break",
+        "startAt": {
+          "utc": "2026-11-30T09:29:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a walk",
+      "valid": true,
+      "patch": {
+        "type": "rest",
+        "choice": "walk",
+        "startAt": {
+          "utc": "2026-11-30T09:10:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "screen-free rest",
+      "valid": true,
+      "patch": {
+        "type": "rest",
+        "choice": "screen_free",
+        "startAt": {
+          "utc": "2026-11-30T09:15:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a nap of the longest time, 720 minutes",
+      "valid": true,
+      "patch": {
+        "type": "rest",
+        "choice": "nap",
+        "startAt": {
+          "utc": "2026-11-29T21:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a running focus session",
+      "valid": true,
+      "patch": {
+        "type": "focus",
+        "choice": null,
+        "endAt": null
+      },
+      "expected": {
+        "type": "focus",
+        "choice": null,
+        "endAt": null
+      }
+    },
+    {
+      "name": "a focus session may leave out choice and endAt",
+      "valid": true,
+      "patch": {
+        "type": "focus"
+      },
+      "remove": [
+        "choice",
+        "endAt"
+      ],
+      "expected": {
+        "choice": null,
+        "endAt": null
+      }
+    },
+    {
+      "name": "a focus session stopped after 30 seconds",
+      "valid": true,
+      "patch": {
+        "type": "focus",
+        "choice": null,
+        "startAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:30.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a focus session of 24 hours",
+      "valid": true,
+      "patch": {
+        "type": "focus",
+        "choice": null,
+        "startAt": {
+          "utc": "2026-11-29T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a deleted event",
+      "valid": true,
+      "patch": {
+        "deleted": true
+      },
+      "expected": {
+        "deleted": true
+      }
+    },
+    {
+      "name": "a note is trimmed",
+      "valid": true,
+      "patch": {
+        "note": "  Po obiedzie \n"
+      },
+      "expected": {
+        "note": "Po obiedzie"
+      }
+    },
+    {
+      "name": "a note of spaces is no note",
+      "valid": true,
+      "patch": {
+        "note": "   "
+      },
+      "expected": {
+        "note": null
+      }
+    },
+    {
+      "name": "280 characters with emoji",
+      "valid": true,
+      "noteRepeat": {
+        "text": "😀",
+        "times": 280
+      }
+    },
+    {
+      "name": "started five minutes ahead (clock drift)",
+      "valid": true,
+      "patch": {
+        "startAt": {
+          "utc": "2026-11-30T10:05:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "logged in another time zone",
+      "valid": true,
+      "patch": {
+        "startAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Asia/Tokyo",
+          "utcOffsetMinutes": 540
+        }
+      }
+    },
+    {
+      "name": "type missing",
+      "valid": false,
+      "field": "type",
+      "remove": [
+        "type"
+      ]
+    },
+    {
+      "name": "unknown type",
+      "valid": false,
+      "field": "type",
+      "patch": {
+        "type": "sleep"
+      }
+    },
+    {
+      "name": "the label instead of the stored meal value",
+      "valid": false,
+      "field": "choice",
+      "patch": {
+        "type": "meal",
+        "choice": "light"
+      }
+    },
+    {
+      "name": "a meal without a choice",
+      "valid": false,
+      "field": "choice",
+      "patch": {
+        "type": "meal",
+        "choice": null
+      }
+    },
+    {
+      "name": "caffeine without a drink",
+      "valid": false,
+      "field": "choice",
+      "remove": [
+        "choice"
+      ]
+    },
+    {
+      "name": "intense instead of hard",
+      "valid": false,
+      "field": "choice",
+      "patch": {
+        "type": "exercise",
+        "choice": "intense",
+        "startAt": {
+          "utc": "2026-11-30T09:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a rest type step 7 does not offer",
+      "valid": false,
+      "field": "choice",
+      "patch": {
+        "type": "rest",
+        "choice": "relaxation",
+        "startAt": {
+          "utc": "2026-11-30T09:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a focus session with a choice",
+      "valid": false,
+      "field": "choice",
+      "patch": {
+        "type": "focus",
+        "choice": "moderate"
+      }
+    },
+    {
+      "name": "a meal with an amount",
+      "valid": false,
+      "field": "amount",
+      "patch": {
+        "type": "meal",
+        "choice": "small",
+        "amount": "small"
+      }
+    },
+    {
+      "name": "an unknown amount",
+      "valid": false,
+      "field": "amount",
+      "patch": {
+        "amount": "huge"
+      }
+    },
+    {
+      "name": "startAt missing",
+      "valid": false,
+      "field": "startAt",
+      "remove": [
+        "startAt"
+      ]
+    },
+    {
+      "name": "startAt without an offset",
+      "valid": false,
+      "field": "startAt",
+      "patch": {
+        "startAt": "2026-11-30T10:30:00"
+      }
+    },
+    {
+      "name": "started six minutes in the future",
+      "valid": false,
+      "field": "startAt",
+      "patch": {
+        "startAt": {
+          "utc": "2026-11-30T10:06:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a meal with an end",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "meal",
+        "choice": "small",
+        "endAt": {
+          "utc": "2026-11-30T09:40:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "exercise without an end",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "exercise",
+        "choice": "light",
+        "endAt": null
+      }
+    },
+    {
+      "name": "exercise ending when it starts",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "exercise",
+        "choice": "light",
+        "startAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "exercise ending before it starts",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "exercise",
+        "choice": "light",
+        "startAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "exercise of 30 seconds",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "exercise",
+        "choice": "light",
+        "startAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:30.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "exercise of 601 minutes",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "exercise",
+        "choice": "light",
+        "startAt": {
+          "utc": "2026-11-29T23:29:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "rest of 721 minutes",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "rest",
+        "choice": "nap",
+        "startAt": {
+          "utc": "2026-11-29T21:29:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "rest ending six minutes in the future",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "rest",
+        "choice": "walk",
+        "startAt": {
+          "utc": "2026-11-30T09:50:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T10:06:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a focus session ending when it starts",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "focus",
+        "choice": null,
+        "startAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a focus session longer than 24 hours",
+      "valid": false,
+      "field": "endAt",
+      "patch": {
+        "type": "focus",
+        "choice": null,
+        "startAt": {
+          "utc": "2026-11-29T09:29:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        },
+        "endAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "deleted missing",
+      "valid": false,
+      "field": "deleted",
+      "remove": [
+        "deleted"
+      ]
+    },
+    {
+      "name": "deleted as text",
+      "valid": false,
+      "field": "deleted",
+      "patch": {
+        "deleted": "yes"
+      }
+    },
+    {
+      "name": "version 0",
+      "valid": false,
+      "field": "version",
+      "patch": {
+        "version": 0
+      }
+    },
+    {
+      "name": "version 1.5",
+      "valid": false,
+      "field": "version",
+      "patch": {
+        "version": 1.5
+      }
+    },
+    {
+      "name": "note with a NUL character",
+      "valid": false,
+      "field": "note",
+      "patch": {
+        "note": "a\u0000b"
+      }
+    },
+    {
+      "name": "note as a number",
+      "valid": false,
+      "field": "note",
+      "patch": {
+        "note": 5
+      }
+    },
+    {
+      "name": "281 characters",
+      "valid": false,
+      "field": "note",
+      "noteRepeat": {
+        "text": "😀",
+        "times": 281
+      }
+    },
+    {
+      "name": "startAt offset does not match the zone",
+      "valid": false,
+      "field": "startAt",
+      "patch": {
+        "startAt": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 120
+        }
+      },
+      "serverOnly": true
+    }
+  ],
+  "write": [
+    {
+      "name": "a new event is created",
+      "stored": null,
+      "incoming": {
+        "version": 1
+      },
+      "outcome": "created"
+    },
+    {
+      "name": "a new event may arrive at a later version",
+      "stored": null,
+      "incoming": {
+        "version": 2
+      },
+      "outcome": "created"
+    },
+    {
+      "name": "a repeated version is unchanged",
+      "stored": {
+        "version": 2
+      },
+      "incoming": {
+        "version": 2
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "name": "a repeated version with another choice conflicts",
+      "stored": {
+        "version": 2
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "choice": "tea"
+        }
+      },
+      "error": "idempotency_conflict"
+    },
+    {
+      "name": "a repeated version with another note conflicts",
+      "stored": {
+        "version": 1
+      },
+      "incoming": {
+        "version": 1,
+        "patch": {
+          "note": "x"
+        }
+      },
+      "error": "idempotency_conflict"
+    },
+    {
+      "name": "a higher version updates",
+      "stored": {
+        "version": 1
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "amount": "large"
+        }
+      },
+      "outcome": "updated"
+    },
+    {
+      "name": "the time of an event can change",
+      "stored": {
+        "version": 1
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "startAt": {
+            "utc": "2026-11-30T08:00:00.000Z",
+            "timeZone": "Europe/Warsaw",
+            "utcOffsetMinutes": 60
+          }
+        }
+      },
+      "outcome": "updated"
+    },
+    {
+      "name": "a lower version arriving late is superseded",
+      "stored": {
+        "version": 3
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "choice": "tea"
+        }
+      },
+      "outcome": "superseded"
+    },
+    {
+      "name": "a deletion is an update",
+      "stored": {
+        "version": 1
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "deleted": true
+        }
+      },
+      "outcome": "updated"
+    },
+    {
+      "name": "a repeated deletion is unchanged",
+      "stored": {
+        "version": 2,
+        "patch": {
+          "deleted": true
+        }
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "deleted": true
+        }
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "name": "undo after a deletion is an update",
+      "stored": {
+        "version": 2,
+        "patch": {
+          "deleted": true
+        }
+      },
+      "incoming": {
+        "version": 3
+      },
+      "outcome": "updated"
+    },
+    {
+      "name": "the type of an event cannot change",
+      "stored": {
+        "version": 1
+      },
+      "incoming": {
+        "version": 2,
+        "patch": {
+          "type": "meal",
+          "choice": "small"
+        }
+      },
+      "error": "conflict"
+    }
+  ]
+}

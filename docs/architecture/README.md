@@ -26,11 +26,12 @@ it with a new one instead.
 | [0009](0009-flutter-mobile-app.md) | Flutter mobile app | Accepted; database encryption refined by 0015 |
 | [0010](0010-prisma-schema-and-data-access.md) | Prisma for the schema and data access | Accepted |
 | [0011](0011-monorepo-layout-and-tooling.md) | Monorepo layout and tooling | Accepted |
-| [0012](0012-data-model.md) | Data model | Accepted |
+| [0012](0012-data-model.md) | Data model | Accepted; event tables adapted by 0016 and 0017 |
 | [0013](0013-authentication-and-sessions.md) | Authentication and sessions | Accepted |
 | [0014](0014-consent-types-export-and-deletion.md) | Consent types, data export, and account deletion | Accepted |
 | [0015](0015-flutter-app-architecture.md) | Flutter app architecture | Accepted |
-| [0016](0016-self-check-in.md) | Self check-in | Accepted |
+| [0016](0016-self-check-in.md) | Self check-in | Accepted; versioned write shared with 0017 |
+| [0017](0017-lifestyle-events.md) | Lifestyle events | Accepted |
 
 ## Template
 
