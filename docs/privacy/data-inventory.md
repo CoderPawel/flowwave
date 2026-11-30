@@ -156,18 +156,21 @@ Exercise logged on the phone ([0017](../architecture/0017-lifestyle-events.md)) 
 ### `device_usage_buckets`
 
 Requires the `device_usage` consent (checked by the import repository) and the Android usage access
-permission. Package names are mapped to a category on the phone and
-discarded.
+permission. Uploaded by `POST /v1/device-usage` (decision
+[0019](../architecture/0019-device-usage-aggregation.md)); the device is taken from the access
+token. Package names are mapped to one of ten categories in memory on the phone and discarded:
+neither the phone nor the server stores them, and the server refuses payloads that contain app
+names or package names.
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `device_id` | Low | App | Usage aggregation | Schema only (step 9) | Ownership; which phone measured. |
-| `bucket_start_at_utc`, `bucket_start_time_zone`, `bucket_start_utc_offset_minutes`, `bucket_duration_minutes` | Behavior | Phone | Rhythm engine | Schema only (step 9) | 30-minute slot. |
-| `screen_on_seconds`, `unlock_count`, `app_switch_count` | Behavior | `UsageStatsManager` | Rhythm engine, overdrive detection | Schema only (step 9) | Fragmented attention and late screen use are rhythm factors. |
-| `productivity_seconds`, `communication_seconds`, `social_seconds`, `entertainment_seconds`, `games_seconds`, `information_seconds`, `other_seconds` | Behavior | `UsageStatsManager`, categorized on the phone | Rhythm engine | Schema only (step 9) | What kind of use, without which apps. |
-| `missing_reason` | Low | Derived | Explanations | Schema only (step 9) | Unmeasured slots are explicit, not zero. |
-| `idempotency_key`, `source_updated_at_utc` | Low | App | Idempotent upload | Schema only (step 9) | Re-uploads never duplicate a slot. |
-| `created_at_utc`, `updated_at_utc` | Low | Generated | Storage | Schema only (step 9) | Bookkeeping. |
+| `id`, `user_id`, `device_id` | Low | App | Usage aggregation | Collected | Ownership; which phone measured. |
+| `bucket_start_at_utc`, `bucket_start_time_zone`, `bucket_start_utc_offset_minutes`, `bucket_duration_minutes` | Behavior | Phone | Rhythm engine | Collected | 30-minute slot. |
+| `screen_on_seconds`, `unlock_count`, `app_switch_count` | Behavior | `UsageStatsManager` | Rhythm engine, overdrive detection | Collected | Fragmented attention and late screen use are rhythm factors. |
+| `work_seconds`, `communication_seconds`, `social_seconds`, `video_seconds`, `games_seconds`, `browser_seconds`, `productivity_seconds`, `health_seconds`, `navigation_seconds`, `other_seconds` | Behavior | `UsageStatsManager`, categorized on the phone | Rhythm engine | Collected | What kind of use, without which apps. |
+| `missing_reason` | Low | Derived | Explanations | Collected | Unmeasured slots are explicit, not zero. |
+| `idempotency_key`, `source_updated_at_utc` | Low | App | Idempotent upload | Collected | Re-uploads never duplicate a slot. |
+| `created_at_utc`, `updated_at_utc` | Low | Generated | Storage | Collected | Bookkeeping. |
 
 ### `check_ins`
 

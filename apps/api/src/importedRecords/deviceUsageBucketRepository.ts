@@ -1,22 +1,22 @@
 import { Injectable } from '@nestjs/common';
-import { assertNoForbiddenFields, isMissingReason, ValidationError, type MissingReason, type ZonedTimestamp } from '@flowwave/core';
+import {
+  assertNoForbiddenFields,
+  DEVICE_USAGE_CATEGORIES,
+  isMissingReason,
+  ValidationError,
+  type DeviceUsageCategory,
+  type MissingReason,
+  type ZonedTimestamp,
+} from '@flowwave/core';
 import { ConsentService } from '../consent/consentService.js';
 import { PrismaService } from '../prisma/prismaService.js';
 import { importIdempotently, type ImportResult } from './idempotentImport.js';
 import { requireActiveDevice, requireUuid } from './ownership.js';
 import { requireDate, requireNonBlank, zonedColumns } from './zonedColumns.js';
 
-/** Categories FlowWave stores. Package names are mapped to these on the phone and discarded. */
-export const USAGE_CATEGORIES = [
-  'productivity',
-  'communication',
-  'social',
-  'entertainment',
-  'games',
-  'information',
-  'other',
-] as const;
-export type UsageCategory = (typeof USAGE_CATEGORIES)[number];
+/** Categories FlowWave stores (decision 0019). Package names are mapped to these on the phone and discarded. */
+export const USAGE_CATEGORIES = DEVICE_USAGE_CATEGORIES;
+export type UsageCategory = DeviceUsageCategory;
 
 export type DeviceUsageMetrics =
   | {
@@ -101,13 +101,7 @@ function metricColumns(metrics: DeviceUsageMetrics) {
       screenOnSeconds: null,
       unlockCount: null,
       appSwitchCount: null,
-      productivitySeconds: null,
-      communicationSeconds: null,
-      socialSeconds: null,
-      entertainmentSeconds: null,
-      gamesSeconds: null,
-      informationSeconds: null,
-      otherSeconds: null,
+      ...categoryColumns(null),
     };
   }
   const unknown = Object.keys(metrics.categorySeconds).filter(
@@ -123,12 +117,27 @@ function metricColumns(metrics: DeviceUsageMetrics) {
     screenOnSeconds: metrics.screenOnSeconds,
     unlockCount: metrics.unlockCount,
     appSwitchCount: metrics.appSwitchCount,
-    productivitySeconds: seconds.productivity,
-    communicationSeconds: seconds.communication,
-    socialSeconds: seconds.social,
-    entertainmentSeconds: seconds.entertainment,
-    gamesSeconds: seconds.games,
-    informationSeconds: seconds.information,
-    otherSeconds: seconds.other,
+    ...categoryColumns(seconds),
+  };
+}
+
+function categoryColumns(seconds: Readonly<Record<UsageCategory, number>> | null) {
+  const value = (category: UsageCategory): number | null => {
+    if (seconds === null) return null;
+    const raw = seconds[category];
+    if (typeof raw !== 'number') throw new ValidationError(`metrics.categorySeconds.${category}`, 'Required.');
+    return raw;
+  };
+  return {
+    workSeconds: value('work'),
+    communicationSeconds: value('communication'),
+    socialSeconds: value('social'),
+    videoSeconds: value('video'),
+    gamesSeconds: value('games'),
+    browserSeconds: value('browser'),
+    productivitySeconds: value('productivity'),
+    healthSeconds: value('health'),
+    navigationSeconds: value('navigation'),
+    otherSeconds: value('other'),
   };
 }

@@ -217,10 +217,11 @@ $sql$, '23514');
 -- Device usage buckets -------------------------------------------------------------
 INSERT INTO device_usage_buckets (user_id, device_id, bucket_start_at_utc, bucket_start_time_zone,
                                   bucket_start_utc_offset_minutes, screen_on_seconds, unlock_count, app_switch_count,
-                                  productivity_seconds, communication_seconds, social_seconds, entertainment_seconds,
-                                  games_seconds, information_seconds, other_seconds, idempotency_key, source_updated_at_utc)
+                                  work_seconds, communication_seconds, social_seconds, video_seconds, games_seconds,
+                                  browser_seconds, productivity_seconds, health_seconds, navigation_seconds,
+                                  other_seconds, idempotency_key, source_updated_at_utc)
 VALUES ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000d1',
-        '2026-11-26T07:00:00Z', 'Europe/Budapest', 60, 900, 4, 12, 600, 120, 60, 0, 0, 60, 30,
+        '2026-11-26T07:00:00Z', 'Europe/Budapest', 60, 900, 4, 12, 300, 120, 60, 0, 0, 60, 300, 0, 0, 30,
         'usage:2026-11-26T07:00Z', now());
 SELECT pg_temp.expect_failure($sql$
     INSERT INTO device_usage_buckets (user_id, device_id, bucket_start_at_utc, bucket_start_time_zone,
@@ -232,10 +233,11 @@ $sql$, '23514');
 SELECT pg_temp.expect_failure($sql$
     INSERT INTO device_usage_buckets (user_id, device_id, bucket_start_at_utc, bucket_start_time_zone,
                                       bucket_start_utc_offset_minutes, screen_on_seconds, unlock_count, app_switch_count,
-                                      productivity_seconds, communication_seconds, social_seconds, entertainment_seconds,
-                                      games_seconds, information_seconds, other_seconds, idempotency_key, source_updated_at_utc)
+                                      work_seconds, communication_seconds, social_seconds, video_seconds, games_seconds,
+                                      browser_seconds, productivity_seconds, health_seconds, navigation_seconds,
+                                      other_seconds, idempotency_key, source_updated_at_utc)
     VALUES ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000d1',
-            '2026-11-26T08:00:00Z', 'UTC', 0, 100, 1, 1, 100, 100, 0, 0, 0, 0, 0, 'categories-exceed-screen', now())
+            '2026-11-26T08:00:00Z', 'UTC', 0, 100, 1, 1, 0, 0, 0, 0, 0, 0, 0, 50, 51, 0, 'categories-exceed-screen', now())
 $sql$, '23514');
 SELECT pg_temp.expect_failure($sql$
     INSERT INTO device_usage_buckets (user_id, device_id, bucket_start_at_utc, bucket_start_time_zone,
@@ -249,6 +251,16 @@ SELECT pg_temp.expect_failure($sql$
     VALUES ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000d1',
             '2026-11-26T07:00:00Z', 'UTC', 0, 'no_consent', 'same-bucket-other-key', now())
 $sql$, '23505');
+
+-- A measured bucket needs every category, including the ones added in step 9.
+SELECT pg_temp.expect_failure($sql$
+    INSERT INTO device_usage_buckets (user_id, device_id, bucket_start_at_utc, bucket_start_time_zone,
+                                      bucket_start_utc_offset_minutes, screen_on_seconds, unlock_count, app_switch_count,
+                                      communication_seconds, social_seconds, video_seconds, games_seconds, browser_seconds,
+                                      productivity_seconds, other_seconds, idempotency_key, source_updated_at_utc)
+    VALUES ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000d1',
+            '2026-11-26T09:00:00Z', 'UTC', 0, 100, 1, 1, 0, 0, 0, 0, 0, 0, 0, 'without-new-categories', now())
+$sql$, '23514');
 
 -- Life events ------------------------------------------------------------------------
 INSERT INTO meal_events (user_id, eaten_at_utc, eaten_time_zone, eaten_utc_offset_minutes, meal_type, size_missing_reason)
