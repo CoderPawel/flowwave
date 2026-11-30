@@ -14,6 +14,12 @@ export const FORBIDDEN_DATA_KEYS: Readonly<Record<string, readonly string[]>> = 
   messages: ['message', 'messages', 'messagebody', 'messagetext', 'messagecontent', 'chatmessage', 'emailbody'],
   file_names: ['filename', 'filenames', 'filepath', 'filepaths', 'documentname', 'documentpath'],
   keystrokes: ['keystroke', 'keystrokes', 'keypress', 'keypresses', 'keylog', 'typedtext', 'keyboardinput'],
+  page_titles: ['pagetitle', 'pagetitles', 'tabtitle', 'tabtitles', 'webtitle'],
+  notification_contents: ['notificationtext', 'notificationtitle', 'notificationbody', 'notificationcontent', 'notificationcontents'],
+  screenshots: ['screenshot', 'screenshots', 'screencapture', 'screenimage'],
+  clipboard: ['clipboard', 'clipboardtext', 'clipboardcontent', 'clipboardcontents'],
+  accessibility_data: ['accessibilityevent', 'accessibilityevents', 'accessibilitynode', 'accessibilitytext', 'accessibilitydata'],
+  app_identifiers: ['packagename', 'packagenames', 'appname', 'appnames', 'applicationname', 'applicationnames', 'appidentifier', 'bundleid'],
 };
 
 const FORBIDDEN_KEY_SET: ReadonlySet<string> = new Set(Object.values(FORBIDDEN_DATA_KEYS).flat());

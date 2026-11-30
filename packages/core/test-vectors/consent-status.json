@@ -2,7 +2,7 @@
   "description": "Consent status cases shared by @flowwave/core and the Flutter app (decisions 0009 and 0015). Each case gives an append-only decision log in recording order and the expected status for one subject. When two decisions have the same decidedAt, the one recorded later wins.",
   "currentPolicyVersions": {
     "health_data": "2026-11-30",
-    "device_usage": "2026-11-28",
+    "device_usage": "2026-11-30",
     "notifications": "2026-11-28",
     "analytics": "2026-11-28"
   },
@@ -57,6 +57,22 @@
         }
       ],
       "expected": { "status": "revoked", "scopes": [] }
+    },
+    {
+      "name": "device usage granted under the text before measurement existed is outdated",
+      "subject": { "type": "device_usage", "sourceId": null },
+      "log": [
+        {
+          "id": "6d9c0a3e-0c1f-4b8e-9a51-2a6f0f8d1020",
+          "type": "device_usage",
+          "sourceId": null,
+          "state": "granted",
+          "scopes": [],
+          "policyVersion": "2026-11-28",
+          "decidedAt": { "utc": "2026-11-28T09:00:00.000Z", "timeZone": "Europe/Budapest", "utcOffsetMinutes": 60 }
+        }
+      ],
+      "expected": { "status": "outdated", "scopes": [] }
     },
     {
       "name": "order is by decision time, not by recording order",

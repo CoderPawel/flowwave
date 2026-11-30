@@ -27,7 +27,7 @@ export const CURRENT_CONSENT_POLICY_VERSION = '2026-11-30';
 /** Current consent text version per type, so changing one text does not invalidate the others. */
 export const CURRENT_CONSENT_POLICY_VERSIONS: Readonly<Record<ConsentType, string>> = {
   health_data: CURRENT_CONSENT_POLICY_VERSION,
-  device_usage: '2026-11-28',
+  device_usage: CURRENT_CONSENT_POLICY_VERSION,
   notifications: '2026-11-28',
   analytics: '2026-11-28',
 };
