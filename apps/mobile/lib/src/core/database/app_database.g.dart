@@ -2632,6 +2632,864 @@ class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
   }
 }
 
+class $LifeEventsTable extends LifeEvents
+    with TableInfo<$LifeEventsTable, LifeEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LifeEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _choiceMeta = const VerificationMeta('choice');
+  @override
+  late final GeneratedColumn<String> choice = GeneratedColumn<String>(
+    'choice',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<String> amount = GeneratedColumn<String>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startAtUtcMeta = const VerificationMeta(
+    'startAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startAtUtc = GeneratedColumn<DateTime>(
+    'start_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startTimeZoneMeta = const VerificationMeta(
+    'startTimeZone',
+  );
+  @override
+  late final GeneratedColumn<String> startTimeZone = GeneratedColumn<String>(
+    'start_time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startUtcOffsetMinutesMeta =
+      const VerificationMeta('startUtcOffsetMinutes');
+  @override
+  late final GeneratedColumn<int> startUtcOffsetMinutes = GeneratedColumn<int>(
+    'start_utc_offset_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endAtUtcMeta = const VerificationMeta(
+    'endAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endAtUtc = GeneratedColumn<DateTime>(
+    'end_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endTimeZoneMeta = const VerificationMeta(
+    'endTimeZone',
+  );
+  @override
+  late final GeneratedColumn<String> endTimeZone = GeneratedColumn<String>(
+    'end_time_zone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endUtcOffsetMinutesMeta =
+      const VerificationMeta('endUtcOffsetMinutes');
+  @override
+  late final GeneratedColumn<int> endUtcOffsetMinutes = GeneratedColumn<int>(
+    'end_utc_offset_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedVersionMeta = const VerificationMeta(
+    'syncedVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncedVersion = GeneratedColumn<int>(
+    'synced_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    choice,
+    amount,
+    startAtUtc,
+    startTimeZone,
+    startUtcOffsetMinutes,
+    endAtUtc,
+    endTimeZone,
+    endUtcOffsetMinutes,
+    note,
+    deleted,
+    version,
+    syncedVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'life_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LifeEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('choice')) {
+      context.handle(
+        _choiceMeta,
+        choice.isAcceptableOrUnknown(data['choice']!, _choiceMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('start_at_utc')) {
+      context.handle(
+        _startAtUtcMeta,
+        startAtUtc.isAcceptableOrUnknown(
+          data['start_at_utc']!,
+          _startAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startAtUtcMeta);
+    }
+    if (data.containsKey('start_time_zone')) {
+      context.handle(
+        _startTimeZoneMeta,
+        startTimeZone.isAcceptableOrUnknown(
+          data['start_time_zone']!,
+          _startTimeZoneMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startTimeZoneMeta);
+    }
+    if (data.containsKey('start_utc_offset_minutes')) {
+      context.handle(
+        _startUtcOffsetMinutesMeta,
+        startUtcOffsetMinutes.isAcceptableOrUnknown(
+          data['start_utc_offset_minutes']!,
+          _startUtcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startUtcOffsetMinutesMeta);
+    }
+    if (data.containsKey('end_at_utc')) {
+      context.handle(
+        _endAtUtcMeta,
+        endAtUtc.isAcceptableOrUnknown(data['end_at_utc']!, _endAtUtcMeta),
+      );
+    }
+    if (data.containsKey('end_time_zone')) {
+      context.handle(
+        _endTimeZoneMeta,
+        endTimeZone.isAcceptableOrUnknown(
+          data['end_time_zone']!,
+          _endTimeZoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('end_utc_offset_minutes')) {
+      context.handle(
+        _endUtcOffsetMinutesMeta,
+        endUtcOffsetMinutes.isAcceptableOrUnknown(
+          data['end_utc_offset_minutes']!,
+          _endUtcOffsetMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('synced_version')) {
+      context.handle(
+        _syncedVersionMeta,
+        syncedVersion.isAcceptableOrUnknown(
+          data['synced_version']!,
+          _syncedVersionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LifeEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LifeEventRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      choice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}choice'],
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amount'],
+      ),
+      startAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_at_utc'],
+      )!,
+      startTimeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_time_zone'],
+      )!,
+      startUtcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_utc_offset_minutes'],
+      )!,
+      endAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_at_utc'],
+      ),
+      endTimeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_time_zone'],
+      ),
+      endUtcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_utc_offset_minutes'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncedVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_version'],
+      ),
+    );
+  }
+
+  @override
+  $LifeEventsTable createAlias(String alias) {
+    return $LifeEventsTable(attachedDatabase, alias);
+  }
+}
+
+class LifeEventRow extends DataClass implements Insertable<LifeEventRow> {
+  /// UUID generated when the event is logged; also the outbox operation ID.
+  final String id;
+
+  /// `meal`, `caffeine`, `exercise`, `rest` or `focus`. Never changes.
+  final String type;
+
+  /// Meal size, drink, exercise intensity or kind of rest; `null` for focus.
+  final String? choice;
+
+  /// Caffeine only; `null` when left out.
+  final String? amount;
+
+  /// When it happened, or started.
+  final DateTime startAtUtc;
+  final String startTimeZone;
+  final int startUtcOffsetMinutes;
+
+  /// End of exercise, rest and a stopped focus session.
+  final DateTime? endAtUtc;
+  final String? endTimeZone;
+  final int? endUtcOffsetMinutes;
+
+  /// Trimmed free text, at most 280 characters; never empty.
+  final String? note;
+
+  /// Kept until the server has the deletion, so undo and sync work offline.
+  final bool deleted;
+
+  /// 1 when logged, plus one for each saved change.
+  final int version;
+
+  /// The highest version the server confirmed; `null` until the first.
+  final int? syncedVersion;
+  const LifeEventRow({
+    required this.id,
+    required this.type,
+    this.choice,
+    this.amount,
+    required this.startAtUtc,
+    required this.startTimeZone,
+    required this.startUtcOffsetMinutes,
+    this.endAtUtc,
+    this.endTimeZone,
+    this.endUtcOffsetMinutes,
+    this.note,
+    required this.deleted,
+    required this.version,
+    this.syncedVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || choice != null) {
+      map['choice'] = Variable<String>(choice);
+    }
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<String>(amount);
+    }
+    map['start_at_utc'] = Variable<DateTime>(startAtUtc);
+    map['start_time_zone'] = Variable<String>(startTimeZone);
+    map['start_utc_offset_minutes'] = Variable<int>(startUtcOffsetMinutes);
+    if (!nullToAbsent || endAtUtc != null) {
+      map['end_at_utc'] = Variable<DateTime>(endAtUtc);
+    }
+    if (!nullToAbsent || endTimeZone != null) {
+      map['end_time_zone'] = Variable<String>(endTimeZone);
+    }
+    if (!nullToAbsent || endUtcOffsetMinutes != null) {
+      map['end_utc_offset_minutes'] = Variable<int>(endUtcOffsetMinutes);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['deleted'] = Variable<bool>(deleted);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || syncedVersion != null) {
+      map['synced_version'] = Variable<int>(syncedVersion);
+    }
+    return map;
+  }
+
+  LifeEventsCompanion toCompanion(bool nullToAbsent) {
+    return LifeEventsCompanion(
+      id: Value(id),
+      type: Value(type),
+      choice: choice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(choice),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      startAtUtc: Value(startAtUtc),
+      startTimeZone: Value(startTimeZone),
+      startUtcOffsetMinutes: Value(startUtcOffsetMinutes),
+      endAtUtc: endAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endAtUtc),
+      endTimeZone: endTimeZone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endTimeZone),
+      endUtcOffsetMinutes: endUtcOffsetMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endUtcOffsetMinutes),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      deleted: Value(deleted),
+      version: Value(version),
+      syncedVersion: syncedVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedVersion),
+    );
+  }
+
+  factory LifeEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LifeEventRow(
+      id: serializer.fromJson<String>(json['id']),
+      type: serializer.fromJson<String>(json['type']),
+      choice: serializer.fromJson<String?>(json['choice']),
+      amount: serializer.fromJson<String?>(json['amount']),
+      startAtUtc: serializer.fromJson<DateTime>(json['startAtUtc']),
+      startTimeZone: serializer.fromJson<String>(json['startTimeZone']),
+      startUtcOffsetMinutes: serializer.fromJson<int>(
+        json['startUtcOffsetMinutes'],
+      ),
+      endAtUtc: serializer.fromJson<DateTime?>(json['endAtUtc']),
+      endTimeZone: serializer.fromJson<String?>(json['endTimeZone']),
+      endUtcOffsetMinutes: serializer.fromJson<int?>(
+        json['endUtcOffsetMinutes'],
+      ),
+      note: serializer.fromJson<String?>(json['note']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      version: serializer.fromJson<int>(json['version']),
+      syncedVersion: serializer.fromJson<int?>(json['syncedVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'type': serializer.toJson<String>(type),
+      'choice': serializer.toJson<String?>(choice),
+      'amount': serializer.toJson<String?>(amount),
+      'startAtUtc': serializer.toJson<DateTime>(startAtUtc),
+      'startTimeZone': serializer.toJson<String>(startTimeZone),
+      'startUtcOffsetMinutes': serializer.toJson<int>(startUtcOffsetMinutes),
+      'endAtUtc': serializer.toJson<DateTime?>(endAtUtc),
+      'endTimeZone': serializer.toJson<String?>(endTimeZone),
+      'endUtcOffsetMinutes': serializer.toJson<int?>(endUtcOffsetMinutes),
+      'note': serializer.toJson<String?>(note),
+      'deleted': serializer.toJson<bool>(deleted),
+      'version': serializer.toJson<int>(version),
+      'syncedVersion': serializer.toJson<int?>(syncedVersion),
+    };
+  }
+
+  LifeEventRow copyWith({
+    String? id,
+    String? type,
+    Value<String?> choice = const Value.absent(),
+    Value<String?> amount = const Value.absent(),
+    DateTime? startAtUtc,
+    String? startTimeZone,
+    int? startUtcOffsetMinutes,
+    Value<DateTime?> endAtUtc = const Value.absent(),
+    Value<String?> endTimeZone = const Value.absent(),
+    Value<int?> endUtcOffsetMinutes = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    bool? deleted,
+    int? version,
+    Value<int?> syncedVersion = const Value.absent(),
+  }) => LifeEventRow(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    choice: choice.present ? choice.value : this.choice,
+    amount: amount.present ? amount.value : this.amount,
+    startAtUtc: startAtUtc ?? this.startAtUtc,
+    startTimeZone: startTimeZone ?? this.startTimeZone,
+    startUtcOffsetMinutes: startUtcOffsetMinutes ?? this.startUtcOffsetMinutes,
+    endAtUtc: endAtUtc.present ? endAtUtc.value : this.endAtUtc,
+    endTimeZone: endTimeZone.present ? endTimeZone.value : this.endTimeZone,
+    endUtcOffsetMinutes: endUtcOffsetMinutes.present
+        ? endUtcOffsetMinutes.value
+        : this.endUtcOffsetMinutes,
+    note: note.present ? note.value : this.note,
+    deleted: deleted ?? this.deleted,
+    version: version ?? this.version,
+    syncedVersion: syncedVersion.present
+        ? syncedVersion.value
+        : this.syncedVersion,
+  );
+  LifeEventRow copyWithCompanion(LifeEventsCompanion data) {
+    return LifeEventRow(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      choice: data.choice.present ? data.choice.value : this.choice,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      startAtUtc: data.startAtUtc.present
+          ? data.startAtUtc.value
+          : this.startAtUtc,
+      startTimeZone: data.startTimeZone.present
+          ? data.startTimeZone.value
+          : this.startTimeZone,
+      startUtcOffsetMinutes: data.startUtcOffsetMinutes.present
+          ? data.startUtcOffsetMinutes.value
+          : this.startUtcOffsetMinutes,
+      endAtUtc: data.endAtUtc.present ? data.endAtUtc.value : this.endAtUtc,
+      endTimeZone: data.endTimeZone.present
+          ? data.endTimeZone.value
+          : this.endTimeZone,
+      endUtcOffsetMinutes: data.endUtcOffsetMinutes.present
+          ? data.endUtcOffsetMinutes.value
+          : this.endUtcOffsetMinutes,
+      note: data.note.present ? data.note.value : this.note,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      version: data.version.present ? data.version.value : this.version,
+      syncedVersion: data.syncedVersion.present
+          ? data.syncedVersion.value
+          : this.syncedVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LifeEventRow(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('choice: $choice, ')
+          ..write('amount: $amount, ')
+          ..write('startAtUtc: $startAtUtc, ')
+          ..write('startTimeZone: $startTimeZone, ')
+          ..write('startUtcOffsetMinutes: $startUtcOffsetMinutes, ')
+          ..write('endAtUtc: $endAtUtc, ')
+          ..write('endTimeZone: $endTimeZone, ')
+          ..write('endUtcOffsetMinutes: $endUtcOffsetMinutes, ')
+          ..write('note: $note, ')
+          ..write('deleted: $deleted, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    type,
+    choice,
+    amount,
+    startAtUtc,
+    startTimeZone,
+    startUtcOffsetMinutes,
+    endAtUtc,
+    endTimeZone,
+    endUtcOffsetMinutes,
+    note,
+    deleted,
+    version,
+    syncedVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LifeEventRow &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.choice == this.choice &&
+          other.amount == this.amount &&
+          other.startAtUtc == this.startAtUtc &&
+          other.startTimeZone == this.startTimeZone &&
+          other.startUtcOffsetMinutes == this.startUtcOffsetMinutes &&
+          other.endAtUtc == this.endAtUtc &&
+          other.endTimeZone == this.endTimeZone &&
+          other.endUtcOffsetMinutes == this.endUtcOffsetMinutes &&
+          other.note == this.note &&
+          other.deleted == this.deleted &&
+          other.version == this.version &&
+          other.syncedVersion == this.syncedVersion);
+}
+
+class LifeEventsCompanion extends UpdateCompanion<LifeEventRow> {
+  final Value<String> id;
+  final Value<String> type;
+  final Value<String?> choice;
+  final Value<String?> amount;
+  final Value<DateTime> startAtUtc;
+  final Value<String> startTimeZone;
+  final Value<int> startUtcOffsetMinutes;
+  final Value<DateTime?> endAtUtc;
+  final Value<String?> endTimeZone;
+  final Value<int?> endUtcOffsetMinutes;
+  final Value<String?> note;
+  final Value<bool> deleted;
+  final Value<int> version;
+  final Value<int?> syncedVersion;
+  final Value<int> rowid;
+  const LifeEventsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.choice = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.startAtUtc = const Value.absent(),
+    this.startTimeZone = const Value.absent(),
+    this.startUtcOffsetMinutes = const Value.absent(),
+    this.endAtUtc = const Value.absent(),
+    this.endTimeZone = const Value.absent(),
+    this.endUtcOffsetMinutes = const Value.absent(),
+    this.note = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncedVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LifeEventsCompanion.insert({
+    required String id,
+    required String type,
+    this.choice = const Value.absent(),
+    this.amount = const Value.absent(),
+    required DateTime startAtUtc,
+    required String startTimeZone,
+    required int startUtcOffsetMinutes,
+    this.endAtUtc = const Value.absent(),
+    this.endTimeZone = const Value.absent(),
+    this.endUtcOffsetMinutes = const Value.absent(),
+    this.note = const Value.absent(),
+    this.deleted = const Value.absent(),
+    required int version,
+    this.syncedVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       startAtUtc = Value(startAtUtc),
+       startTimeZone = Value(startTimeZone),
+       startUtcOffsetMinutes = Value(startUtcOffsetMinutes),
+       version = Value(version);
+  static Insertable<LifeEventRow> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<String>? choice,
+    Expression<String>? amount,
+    Expression<DateTime>? startAtUtc,
+    Expression<String>? startTimeZone,
+    Expression<int>? startUtcOffsetMinutes,
+    Expression<DateTime>? endAtUtc,
+    Expression<String>? endTimeZone,
+    Expression<int>? endUtcOffsetMinutes,
+    Expression<String>? note,
+    Expression<bool>? deleted,
+    Expression<int>? version,
+    Expression<int>? syncedVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (choice != null) 'choice': choice,
+      if (amount != null) 'amount': amount,
+      if (startAtUtc != null) 'start_at_utc': startAtUtc,
+      if (startTimeZone != null) 'start_time_zone': startTimeZone,
+      if (startUtcOffsetMinutes != null)
+        'start_utc_offset_minutes': startUtcOffsetMinutes,
+      if (endAtUtc != null) 'end_at_utc': endAtUtc,
+      if (endTimeZone != null) 'end_time_zone': endTimeZone,
+      if (endUtcOffsetMinutes != null)
+        'end_utc_offset_minutes': endUtcOffsetMinutes,
+      if (note != null) 'note': note,
+      if (deleted != null) 'deleted': deleted,
+      if (version != null) 'version': version,
+      if (syncedVersion != null) 'synced_version': syncedVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LifeEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? type,
+    Value<String?>? choice,
+    Value<String?>? amount,
+    Value<DateTime>? startAtUtc,
+    Value<String>? startTimeZone,
+    Value<int>? startUtcOffsetMinutes,
+    Value<DateTime?>? endAtUtc,
+    Value<String?>? endTimeZone,
+    Value<int?>? endUtcOffsetMinutes,
+    Value<String?>? note,
+    Value<bool>? deleted,
+    Value<int>? version,
+    Value<int?>? syncedVersion,
+    Value<int>? rowid,
+  }) {
+    return LifeEventsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      choice: choice ?? this.choice,
+      amount: amount ?? this.amount,
+      startAtUtc: startAtUtc ?? this.startAtUtc,
+      startTimeZone: startTimeZone ?? this.startTimeZone,
+      startUtcOffsetMinutes:
+          startUtcOffsetMinutes ?? this.startUtcOffsetMinutes,
+      endAtUtc: endAtUtc ?? this.endAtUtc,
+      endTimeZone: endTimeZone ?? this.endTimeZone,
+      endUtcOffsetMinutes: endUtcOffsetMinutes ?? this.endUtcOffsetMinutes,
+      note: note ?? this.note,
+      deleted: deleted ?? this.deleted,
+      version: version ?? this.version,
+      syncedVersion: syncedVersion ?? this.syncedVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (choice.present) {
+      map['choice'] = Variable<String>(choice.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(amount.value);
+    }
+    if (startAtUtc.present) {
+      map['start_at_utc'] = Variable<DateTime>(startAtUtc.value);
+    }
+    if (startTimeZone.present) {
+      map['start_time_zone'] = Variable<String>(startTimeZone.value);
+    }
+    if (startUtcOffsetMinutes.present) {
+      map['start_utc_offset_minutes'] = Variable<int>(
+        startUtcOffsetMinutes.value,
+      );
+    }
+    if (endAtUtc.present) {
+      map['end_at_utc'] = Variable<DateTime>(endAtUtc.value);
+    }
+    if (endTimeZone.present) {
+      map['end_time_zone'] = Variable<String>(endTimeZone.value);
+    }
+    if (endUtcOffsetMinutes.present) {
+      map['end_utc_offset_minutes'] = Variable<int>(endUtcOffsetMinutes.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncedVersion.present) {
+      map['synced_version'] = Variable<int>(syncedVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LifeEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('choice: $choice, ')
+          ..write('amount: $amount, ')
+          ..write('startAtUtc: $startAtUtc, ')
+          ..write('startTimeZone: $startTimeZone, ')
+          ..write('startUtcOffsetMinutes: $startUtcOffsetMinutes, ')
+          ..write('endAtUtc: $endAtUtc, ')
+          ..write('endTimeZone: $endTimeZone, ')
+          ..write('endUtcOffsetMinutes: $endUtcOffsetMinutes, ')
+          ..write('note: $note, ')
+          ..write('deleted: $deleted, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2643,6 +3501,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $CheckInsTable checkIns = $CheckInsTable(this);
+  late final $LifeEventsTable lifeEvents = $LifeEventsTable(this);
+  late final Index lifeEventsStartAt = Index(
+    'life_events_start_at',
+    'CREATE INDEX life_events_start_at ON life_events (start_at_utc)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2652,6 +3515,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     consentDecisions,
     outboxOperations,
     checkIns,
+    lifeEvents,
+    lifeEventsStartAt,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -3946,6 +4811,396 @@ typedef $$CheckInsTableProcessedTableManager =
       CheckInRow,
       PrefetchHooks Function()
     >;
+typedef $$LifeEventsTableCreateCompanionBuilder = LifeEventsCompanion Function({
+  required String id,
+  required String type,
+  Value<String?> choice,
+  Value<String?> amount,
+  required DateTime startAtUtc,
+  required String startTimeZone,
+  required int startUtcOffsetMinutes,
+  Value<DateTime?> endAtUtc,
+  Value<String?> endTimeZone,
+  Value<int?> endUtcOffsetMinutes,
+  Value<String?> note,
+  Value<bool> deleted,
+  required int version,
+  Value<int?> syncedVersion,
+  Value<int> rowid,
+});
+typedef $$LifeEventsTableUpdateCompanionBuilder = LifeEventsCompanion Function({
+  Value<String> id,
+  Value<String> type,
+  Value<String?> choice,
+  Value<String?> amount,
+  Value<DateTime> startAtUtc,
+  Value<String> startTimeZone,
+  Value<int> startUtcOffsetMinutes,
+  Value<DateTime?> endAtUtc,
+  Value<String?> endTimeZone,
+  Value<int?> endUtcOffsetMinutes,
+  Value<String?> note,
+  Value<bool> deleted,
+  Value<int> version,
+  Value<int?> syncedVersion,
+  Value<int> rowid,
+});
+
+class $$LifeEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $LifeEventsTable> {
+  $$LifeEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get choice => $composableBuilder(
+    column: $table.choice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startAtUtc => $composableBuilder(
+    column: $table.startAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startTimeZone => $composableBuilder(
+    column: $table.startTimeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startUtcOffsetMinutes => $composableBuilder(
+    column: $table.startUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endAtUtc => $composableBuilder(
+    column: $table.endAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endTimeZone => $composableBuilder(
+    column: $table.endTimeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endUtcOffsetMinutes => $composableBuilder(
+    column: $table.endUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LifeEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LifeEventsTable> {
+  $$LifeEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get choice => $composableBuilder(
+    column: $table.choice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startAtUtc => $composableBuilder(
+    column: $table.startAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startTimeZone => $composableBuilder(
+    column: $table.startTimeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startUtcOffsetMinutes => $composableBuilder(
+    column: $table.startUtcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endAtUtc => $composableBuilder(
+    column: $table.endAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endTimeZone => $composableBuilder(
+    column: $table.endTimeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endUtcOffsetMinutes => $composableBuilder(
+    column: $table.endUtcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LifeEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LifeEventsTable> {
+  $$LifeEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get choice =>
+      $composableBuilder(column: $table.choice, builder: (column) => column);
+
+  GeneratedColumn<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startAtUtc => $composableBuilder(
+    column: $table.startAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get startTimeZone => $composableBuilder(
+    column: $table.startTimeZone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startUtcOffsetMinutes => $composableBuilder(
+    column: $table.startUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get endAtUtc =>
+      $composableBuilder(column: $table.endAtUtc, builder: (column) => column);
+
+  GeneratedColumn<String> get endTimeZone => $composableBuilder(
+    column: $table.endTimeZone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endUtcOffsetMinutes => $composableBuilder(
+    column: $table.endUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$LifeEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LifeEventsTable,
+          LifeEventRow,
+          $$LifeEventsTableFilterComposer,
+          $$LifeEventsTableOrderingComposer,
+          $$LifeEventsTableAnnotationComposer,
+          $$LifeEventsTableCreateCompanionBuilder,
+          $$LifeEventsTableUpdateCompanionBuilder,
+          (
+            LifeEventRow,
+            BaseReferences<_$AppDatabase, $LifeEventsTable, LifeEventRow>,
+          ),
+          LifeEventRow,
+          PrefetchHooks Function()
+        > {
+  $$LifeEventsTableTableManager(_$AppDatabase db, $LifeEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LifeEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LifeEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LifeEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String?> choice = const Value.absent(),
+                Value<String?> amount = const Value.absent(),
+                Value<DateTime> startAtUtc = const Value.absent(),
+                Value<String> startTimeZone = const Value.absent(),
+                Value<int> startUtcOffsetMinutes = const Value.absent(),
+                Value<DateTime?> endAtUtc = const Value.absent(),
+                Value<String?> endTimeZone = const Value.absent(),
+                Value<int?> endUtcOffsetMinutes = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LifeEventsCompanion(
+                id: id,
+                type: type,
+                choice: choice,
+                amount: amount,
+                startAtUtc: startAtUtc,
+                startTimeZone: startTimeZone,
+                startUtcOffsetMinutes: startUtcOffsetMinutes,
+                endAtUtc: endAtUtc,
+                endTimeZone: endTimeZone,
+                endUtcOffsetMinutes: endUtcOffsetMinutes,
+                note: note,
+                deleted: deleted,
+                version: version,
+                syncedVersion: syncedVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String type,
+                Value<String?> choice = const Value.absent(),
+                Value<String?> amount = const Value.absent(),
+                required DateTime startAtUtc,
+                required String startTimeZone,
+                required int startUtcOffsetMinutes,
+                Value<DateTime?> endAtUtc = const Value.absent(),
+                Value<String?> endTimeZone = const Value.absent(),
+                Value<int?> endUtcOffsetMinutes = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                required int version,
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LifeEventsCompanion.insert(
+                id: id,
+                type: type,
+                choice: choice,
+                amount: amount,
+                startAtUtc: startAtUtc,
+                startTimeZone: startTimeZone,
+                startUtcOffsetMinutes: startUtcOffsetMinutes,
+                endAtUtc: endAtUtc,
+                endTimeZone: endTimeZone,
+                endUtcOffsetMinutes: endUtcOffsetMinutes,
+                note: note,
+                deleted: deleted,
+                version: version,
+                syncedVersion: syncedVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LifeEventsTable, LifeEventRow>(table),
+                  BaseReferences<_$AppDatabase, $LifeEventsTable, LifeEventRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LifeEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LifeEventsTable,
+      LifeEventRow,
+      $$LifeEventsTableFilterComposer,
+      $$LifeEventsTableOrderingComposer,
+      $$LifeEventsTableAnnotationComposer,
+      $$LifeEventsTableCreateCompanionBuilder,
+      $$LifeEventsTableUpdateCompanionBuilder,
+      (
+        LifeEventRow,
+        BaseReferences<_$AppDatabase, $LifeEventsTable, LifeEventRow>,
+      ),
+      LifeEventRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3958,4 +5213,6 @@ class $AppDatabaseManager {
       $$OutboxOperationsTableTableManager(_db, _db.outboxOperations);
   $$CheckInsTableTableManager get checkIns =>
       $$CheckInsTableTableManager(_db, _db.checkIns);
+  $$LifeEventsTableTableManager get lifeEvents =>
+      $$LifeEventsTableTableManager(_db, _db.lifeEvents);
 }

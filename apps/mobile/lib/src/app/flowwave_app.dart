@@ -38,6 +38,8 @@ class _FlowWaveAppState extends ConsumerState<FlowWaveApp> {
           ref.read(syncSchedulerProvider).onAppResumed();
           // The device may have moved to another time zone.
           unawaited(ref.read(reminderServiceProvider).refresh());
+          // A new day, or a new zone, changes which events are today's.
+          ref.invalidate(todayLifeEventsProvider);
         }
       },
     );

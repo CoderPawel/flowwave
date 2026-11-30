@@ -34,6 +34,11 @@ import '../features/consent/domain/consent_catalog.dart';
 import '../features/consent/domain/consent_decision.dart';
 import '../features/consent/domain/consent_repository.dart';
 import '../features/consent/domain/consent_status.dart';
+import '../features/life_events/data/dio_life_event_remote_data_source.dart';
+import '../features/life_events/data/drift_life_event_repository.dart';
+import '../features/life_events/data/life_event_sync_handler.dart';
+import '../features/life_events/domain/life_event.dart';
+import '../features/life_events/domain/life_event_repository.dart';
 import '../features/privacy/data/dio_account_repository.dart';
 import '../features/privacy/domain/account_repository.dart';
 import '../features/reminders/data/local_reminder_notifications.dart';
@@ -139,6 +144,10 @@ final Provider<LogoutCleanup> logoutCleanupProvider = Provider<LogoutCleanup>(
     ..register(
       'check_ins',
       () => ref.read(checkInRepositoryProvider).deleteAll(),
+    )
+    ..register(
+      'life_events',
+      () => ref.read(lifeEventRepositoryProvider).deleteAll(),
     ),
 );
 
@@ -245,21 +254,64 @@ final checkInSyncHandlerProvider = Provider<CheckInSyncHandler>(
   ),
 );
 
+final Provider<LifeEventRepository> lifeEventRepositoryProvider =
+    Provider<LifeEventRepository>(
+      (ref) => DriftLifeEventRepository(
+        db: ref.watch(databaseProvider),
+        outbox: ref.watch(outboxRepositoryProvider),
+        clock: ref.watch(zonedClockProvider),
+        // Read lazily, as for consent: sign-out cleanup uses this repository.
+        isSyncEnabled: () => ref.read(authSessionProvider).isSignedIn,
+      ),
+    );
+
+/// Today's events in the phone's current zone, newest first. Invalidated
+/// when the app returns to the foreground, so a new day starts empty.
+final todayLifeEventsProvider = StreamProvider<List<LifeEvent>>((ref) {
+  final now = ref.watch(zonedClockProvider).nowUtc().toLocal();
+  final start = DateTime(now.year, now.month, now.day);
+  final end = DateTime(now.year, now.month, now.day + 1);
+  return ref.watch(lifeEventRepositoryProvider).watchDay(start, end);
+});
+
+final runningFocusProvider = StreamProvider<LifeEvent?>(
+  (ref) => ref.watch(lifeEventRepositoryProvider).watchRunningFocus(),
+);
+
+final recentChoicesProvider = StreamProvider<List<QuickChoice>>(
+  (ref) => ref.watch(lifeEventRepositoryProvider).watchRecentChoices(),
+);
+
+final lifeEventRemoteProvider = Provider<LifeEventRemoteDataSource>((ref) {
+  final dio = ref.watch(authenticatedDioProvider);
+  return dio == null
+      ? const UnconfiguredLifeEventRemoteDataSource()
+      : DioLifeEventRemoteDataSource(dio);
+});
+
+final lifeEventSyncHandlerProvider = Provider<LifeEventSyncHandler>(
+  (ref) => LifeEventSyncHandler(
+    repository: ref.watch(lifeEventRepositoryProvider),
+    remote: ref.watch(lifeEventRemoteProvider),
+  ),
+);
+
 final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
   final session = ref.watch(authSessionProvider);
   final outbox = ref.watch(outboxRepositoryProvider);
   final consent = ref.watch(consentSyncHandlerProvider);
   final checkIns = ref.watch(checkInSyncHandlerProvider);
+  final lifeEvents = ref.watch(lifeEventSyncHandlerProvider);
   final now = ref.watch(zonedClockProvider).nowUtc;
   final scheduler = SyncScheduler(
     service: SyncService(
       outbox: outbox,
-      handlers: [consent, checkIns],
+      handlers: [consent, checkIns, lifeEvents],
       isEnabled: () => session.isSignedIn,
       now: now,
     ),
     outbox: outbox,
-    participants: [consent, checkIns],
+    participants: [consent, checkIns, lifeEvents],
     now: now,
   );
   var signedIn = session.isSignedIn;
