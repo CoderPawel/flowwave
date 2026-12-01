@@ -312,6 +312,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/device-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload 30-minute device usage buckets measured by the signed-in phone (decision 0019): screen-active seconds, unlocks, app switches and seconds per broad category. Never app names. Sending a batch again is safe; a later computation of a bucket replaces an earlier one. Each bucket gets its own result. Needs an active device_usage consent. */
+        post: operations["DeviceUsageController_importBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -653,6 +670,32 @@ export interface components {
         HealthImportBatchResponse: {
             /** @description One result per record, in request order. */
             results: components["schemas"]["HealthImportRecordResult"][];
+        };
+        DeviceUsageBatchRequest: {
+            /** @description Every bucket has bucketStart (a zoned timestamp {utc, timeZone, utcOffsetMinutes} on a :00 or :30 UTC boundary, ended by now), computedAt (UTC) and status. status "present": screenOnSeconds (0–1800), unlockCount, appSwitchCount and categorySeconds with exactly these keys: work, communication, social, video, games, browser, productivity, health, navigation, other; category seconds together are at most screenOnSeconds. status "missing": reason (no_consent, source_unavailable) and nothing else. Any other field is rejected. App package names and app names are never accepted. */
+            buckets: {
+                [key: string]: unknown;
+            }[];
+        };
+        DeviceUsageBucketResult: {
+            /** @description The bucket start (UTC) as sent; null when it was unreadable. */
+            bucketStart: string | null;
+            /**
+             * @description inserted: new. unchanged: already stored. updated: a later computation replaced the stored one. stale: a later computation is already stored. rejected: not stored; see code.
+             * @enum {string}
+             */
+            outcome: "inserted" | "unchanged" | "updated" | "stale" | "rejected";
+            /**
+             * @description Why a bucket was rejected. Rejected buckets are not retried by the app.
+             * @enum {string}
+             */
+            code?: "validation_failed" | "consent_required" | "idempotency_conflict" | "forbidden_data";
+            /** @description The invalid field, for validation_failed. */
+            field?: string;
+        };
+        DeviceUsageBatchResponse: {
+            /** @description One result per bucket, in request order. */
+            results: components["schemas"]["DeviceUsageBucketResult"][];
         };
     };
     responses: never;
@@ -1171,6 +1214,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthImportBatchResponse"];
+                };
+            };
+        };
+    };
+    DeviceUsageController_importBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceUsageBatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceUsageBatchResponse"];
                 };
             };
         };

@@ -9,13 +9,14 @@ import {
 
 describe('forbidden data guard', () => {
   it('matches every never-collect category regardless of key style', () => {
-    for (const key of ['windowTitle', 'window_title', 'URL', 'pageUrl', 'documentContents', 'message', 'file_name', 'filePath', 'keystrokes', 'Key-Press']) {
+    for (const key of ['windowTitle', 'window_title', 'URL', 'pageUrl', 'documentContents', 'message', 'file_name', 'filePath', 'keystrokes', 'Key-Press',
+      'pageTitle', 'notification_text', 'screenshot', 'clipboard', 'accessibilityEvent', 'packageName', 'app_name']) {
       assert.equal(isForbiddenKey(key), true, key);
     }
   });
 
   it('allows ordinary fields', () => {
-    for (const key of ['selfReportedEnergy', 'sleepDurationMinutes', 'recordedAt', 'timeZone', 'focusMinutes']) {
+    for (const key of ['selfReportedEnergy', 'sleepDurationMinutes', 'recordedAt', 'timeZone', 'focusMinutes', 'providerPackage', 'dataOrigins', 'categorySeconds', 'appSwitchCount']) {
       assert.equal(isForbiddenKey(key), false, key);
     }
   });

@@ -7,6 +7,7 @@ import '../../generated_migrations/schema.dart';
 import '../../generated_migrations/schema_v1.dart' as v1;
 import '../../generated_migrations/schema_v2.dart' as v2;
 import '../../generated_migrations/schema_v3.dart' as v3;
+import '../../generated_migrations/schema_v4.dart' as v4;
 
 /// Every schema version is kept in `drift_schemas/`; the helpers in
 /// `test/generated_migrations/` are generated from it
@@ -21,9 +22,9 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  const latest = 4;
+  const latest = 5;
 
-  for (final from in [1, 2, 3]) {
+  for (final from in [1, 2, 3, 4]) {
     test('upgrading from version $from gives the newest schema', () async {
       final connection = await verifier.startAt(from);
       final db = AppDatabase(connection);
@@ -126,5 +127,36 @@ void main() {
       "60, '2026-11-30T06:00:00.000Z', 'Europe/Warsaw', 60, 1)",
     );
     expect(await db.select(db.lifeEvents).get(), hasLength(2));
+  });
+
+  test('upgrading from version 4 keeps Health Connect rows and adds empty '
+      'device usage tables', () async {
+    final schema = await verifier.schemaAt(4);
+    final old = v4.DatabaseAtV4(schema.newConnection());
+    await old.customStatement('INSERT INTO local_settings (id) VALUES (1)');
+    await old.customStatement(
+      'INSERT INTO health_sync_states (metric, skipped_count) '
+      "VALUES ('steps', 0)",
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, latest);
+
+    expect(await db.select(db.healthSyncStates).get(), hasLength(1));
+    expect(await db.select(db.deviceUsageBuckets).get(), isEmpty);
+    expect(await db.select(db.deviceUsageStates).get(), isEmpty);
+    await expectLater(
+      db.customStatement(
+        'INSERT INTO device_usage_buckets (bucket_start_utc, '
+        'bucket_start_time_zone, bucket_start_utc_offset_minutes, '
+        'missing_reason, screen_on_seconds, computed_at_utc, version) '
+        "VALUES ('2026-11-30T08:00:00.000Z', 'Europe/Warsaw', 60, "
+        "'no_consent', 10, '2026-11-30T09:00:00.000Z', 1)",
+      ),
+      throwsA(anything),
+      reason: 'a missing bucket has no measurements',
+    );
   });
 }

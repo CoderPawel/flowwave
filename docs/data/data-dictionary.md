@@ -267,8 +267,10 @@ Connect are never read. No GPS routes, calories or distance.
 
 ## `device_usage_buckets` (DeviceUsageBucket)
 
-Screen use per 30-minute bucket. Package names are mapped to categories in
-memory on the phone and discarded; they never reach the database.
+Screen use per 30-minute bucket, uploaded with `POST /v1/device-usage` (decision
+[0019](../architecture/0019-device-usage-aggregation.md)). Package names are mapped to one
+of ten categories in memory on the phone and discarded; they are never stored, on the
+phone or here.
 
 | Column | Type | Null | Unit / values | Description |
 | --- | --- | --- | --- | --- |
@@ -283,15 +285,18 @@ memory on the phone and discarded; they never reach the database.
 | `screen_on_seconds` | integer | yes | seconds, 0–1800 | Time the screen was on. |
 | `unlock_count` | integer | yes | count | Unlocks (keyguard dismissed). |
 | `app_switch_count` | integer | yes | count | Changes of the foreground app. |
-| `productivity_seconds` | integer | yes | seconds | Foreground time in productivity apps. |
+| `work_seconds` | integer | yes | seconds | Foreground time in work apps (mail, office suites, remote meetings). |
 | `communication_seconds` | integer | yes | seconds | Foreground time in communication apps (no message content). |
 | `social_seconds` | integer | yes | seconds | Foreground time in social apps. |
-| `entertainment_seconds` | integer | yes | seconds | Foreground time in video and music apps. |
+| `video_seconds` | integer | yes | seconds | Foreground time in video and streaming apps. |
 | `games_seconds` | integer | yes | seconds | Foreground time in games. |
-| `information_seconds` | integer | yes | seconds | Foreground time in news, reading and browser apps (no URLs). |
+| `browser_seconds` | integer | yes | seconds | Foreground time in web browsers (no URLs or page titles). |
+| `productivity_seconds` | integer | yes | seconds | Foreground time in notes, tasks, calendar and reading apps. |
+| `health_seconds` | integer | yes | seconds | Foreground time in health, fitness and wellbeing apps, FlowWave included. |
+| `navigation_seconds` | integer | yes | seconds | Foreground time in maps and transport apps (no locations). |
 | `other_seconds` | integer | yes | seconds | Everything else. Category seconds together ≤ `screen_on_seconds`. |
-| `idempotency_key` | varchar(200) | no | | Import identity, unique per user. |
-| `source_updated_at_utc` | timestamptz | no | UTC | When the phone computed the bucket. |
+| `idempotency_key` | varchar(200) | no | | `device_usage:<device id>:<bucket start UTC>`, built by the server; unique per user. |
+| `source_updated_at_utc` | timestamptz | no | UTC | When the phone computed the bucket; a later computation replaces an earlier one. |
 | `created_at_utc` | timestamptz | no | UTC | Row created. |
 | `updated_at_utc` | timestamptz | no | UTC | Row last changed. |
 

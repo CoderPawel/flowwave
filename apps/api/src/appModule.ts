@@ -5,6 +5,7 @@ import { AccountModule } from './account/accountModule.js';
 import { AuthGuard } from './auth/authGuard.js';
 import { AuthModule } from './auth/authModule.js';
 import { CheckInModule } from './checkIns/checkInModule.js';
+import { DeviceUsageModule } from './deviceUsage/deviceUsageModule.js';
 import { HealthImportModule } from './healthImports/healthImportModule.js';
 import { LifeEventModule } from './lifeEvents/lifeEventModule.js';
 import { CommonModule } from './common/commonModule.js';
@@ -36,6 +37,7 @@ export class AppModule {
         CheckInModule,
         LifeEventModule,
         HealthImportModule,
+        DeviceUsageModule,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },

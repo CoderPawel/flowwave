@@ -354,3 +354,83 @@ class IntListConverter extends TypeConverter<List<int>, String> {
   @override
   String toSql(List<int> value) => jsonEncode(value);
 }
+
+/// Device usage per 30-minute bucket (decision 0019): screen-active time,
+/// unlocks, app switches and seconds per category, or why the bucket could
+/// not be measured. No package or app name is stored. Account data: removed
+/// at sign-out.
+@DataClassName('DeviceUsageBucketRow')
+class DeviceUsageBuckets extends Table {
+  /// :00 or :30 UTC; one row per bucket on this phone.
+  DateTimeColumn get bucketStartUtc => dateTime()();
+  TextColumn get bucketStartTimeZone => text()();
+  IntColumn get bucketStartUtcOffsetMinutes => integer()();
+
+  /// `no_consent` (no usage access) or `source_unavailable`; then every
+  /// measurement is `null`.
+  TextColumn get missingReason => text().nullable()();
+
+  IntColumn get screenOnSeconds => integer().nullable()();
+  IntColumn get unlockCount => integer().nullable()();
+  IntColumn get appSwitchCount => integer().nullable()();
+  IntColumn get workSeconds => integer().nullable()();
+  IntColumn get communicationSeconds => integer().nullable()();
+  IntColumn get socialSeconds => integer().nullable()();
+  IntColumn get videoSeconds => integer().nullable()();
+  IntColumn get gamesSeconds => integer().nullable()();
+  IntColumn get browserSeconds => integer().nullable()();
+  IntColumn get productivitySeconds => integer().nullable()();
+  IntColumn get healthSeconds => integer().nullable()();
+  IntColumn get navigationSeconds => integer().nullable()();
+  IntColumn get otherSeconds => integer().nullable()();
+
+  /// When the phone computed the bucket; the server keeps the latest.
+  DateTimeColumn get computedAtUtc => dateTime()();
+
+  /// 1 when written, plus one for each change.
+  IntColumn get version => integer()();
+
+  /// The highest version the server confirmed; `null` until the first.
+  IntColumn get syncedVersion => integer().nullable()();
+
+  /// The version the server refused for good and its stable error code.
+  IntColumn get rejectedVersion => integer().nullable()();
+  TextColumn get rejectedCode => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {bucketStartUtc};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (missing_reason IS NULL OR missing_reason IN '
+        "('no_consent', 'source_unavailable'))",
+    'CHECK ((missing_reason IS NULL) = (screen_on_seconds IS NOT NULL))',
+    'CHECK (screen_on_seconds IS NULL OR screen_on_seconds BETWEEN 0 AND 1800)',
+    'CHECK (version >= 1)',
+  ];
+}
+
+/// Collection progress (decision 0019); a single row. Account data: removed
+/// at sign-out.
+@DataClassName('DeviceUsageStateRow')
+class DeviceUsageStates extends Table {
+  IntColumn get id => integer()();
+
+  /// The first run with both the consent and usage access.
+  DateTimeColumn get firstMeasuredAtUtc => dateTime().nullable()();
+
+  /// End of the last bucket written.
+  DateTimeColumn get processedUntilUtc => dateTime().nullable()();
+
+  DateTimeColumn get lastRunAtUtc => dateTime().nullable()();
+  DateTimeColumn get lastSuccessAtUtc => dateTime().nullable()();
+
+  /// Stable code of the last failure; `null` after a success.
+  TextColumn get lastErrorCode => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (id = 1)'];
+}

@@ -144,7 +144,7 @@ erDiagram
         integer screen_on_seconds "nullable"
         integer unlock_count "nullable"
         integer app_switch_count "nullable"
-        integer social_seconds "one of seven categories"
+        integer social_seconds "one of ten categories"
         missing_reason missing_reason "nullable"
         varchar idempotency_key UK "per user"
     }

@@ -45,7 +45,9 @@ step.
   a sample's metric is its scope, and a sleep session needs
   `sleep_duration`. Manual entries need no consent.
 - Device usage buckets need `device_usage` consent. Collection itself still
-  starts in steps 8 and 9.
+  starts in steps 8 and 9 (device usage:
+  [0019](0019-device-usage-aggregation.md), consent text version
+  `2026-11-30`).
 
 **Effects of withdrawal.** A revocation stops collection at once: the server
 rejects new records of that type with `403 consent_required`, and the phone

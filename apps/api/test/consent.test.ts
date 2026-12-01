@@ -85,7 +85,7 @@ describe('consent API against PostgreSQL', { skip: !databaseUrl }, () => {
       screenOnSeconds: 600,
       unlockCount: 3,
       appSwitchCount: 10,
-      categorySeconds: { productivity: 300, communication: 100, social: 0, entertainment: 0, games: 0, information: 100, other: 100 },
+      categorySeconds: { work: 0, communication: 100, social: 0, video: 0, games: 0, browser: 100, productivity: 300, health: 0, navigation: 0, other: 100 },
     },
     sourceUpdatedAt: new Date('2026-11-26T09:00:00Z'),
     idempotencyKey: `usage:${randomUUID()}`,

@@ -1,0 +1,338 @@
+{
+  "description": "Device usage upload validation (decision 0019). Checked by packages/core/test/deviceUsageVectors.test.ts and apps/mobile/test/features/device_usage/device_usage_vectors_test.dart. Each case starts from base[case.base], applies 'patch' and deletes the keys in 'remove'. Invalid cases name the failing 'field', or the 'error' code for the privacy guard.",
+  "constants": {
+    "categories": [
+      "work",
+      "communication",
+      "social",
+      "video",
+      "games",
+      "browser",
+      "productivity",
+      "health",
+      "navigation",
+      "other"
+    ],
+    "missingReasons": [
+      "no_consent",
+      "source_unavailable"
+    ],
+    "maxBuckets": 200,
+    "bucketMinutes": 30,
+    "maxCountPerBucket": 1800,
+    "maxClockSkewSeconds": 300
+  },
+  "now": "2026-11-30T10:00:00.000Z",
+  "base": {
+    "present": {
+      "bucketStart": {
+        "utc": "2026-11-30T08:00:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "computedAt": "2026-11-30T09:05:00.000Z",
+      "status": "present",
+      "screenOnSeconds": 900,
+      "unlockCount": 3,
+      "appSwitchCount": 7,
+      "categorySeconds": {
+        "work": 300,
+        "communication": 120,
+        "social": 60,
+        "video": 0,
+        "games": 0,
+        "browser": 90,
+        "productivity": 0,
+        "health": 0,
+        "navigation": 0,
+        "other": 30
+      }
+    },
+    "missing": {
+      "bucketStart": {
+        "utc": "2026-11-30T08:30:00.000Z",
+        "timeZone": "Europe/Warsaw",
+        "utcOffsetMinutes": 60
+      },
+      "computedAt": "2026-11-30T09:05:00.000Z",
+      "status": "missing",
+      "reason": "no_consent"
+    }
+  },
+  "parse": [
+    {
+      "name": "a measured bucket",
+      "base": "present",
+      "valid": true
+    },
+    {
+      "name": "a measured bucket with no use at all",
+      "base": "present",
+      "valid": true,
+      "patch": {
+        "screenOnSeconds": 0,
+        "unlockCount": 0,
+        "appSwitchCount": 0,
+        "categorySeconds": {
+          "work": 0,
+          "communication": 0,
+          "social": 0,
+          "video": 0,
+          "games": 0,
+          "browser": 0,
+          "productivity": 0,
+          "health": 0,
+          "navigation": 0,
+          "other": 0
+        }
+      }
+    },
+    {
+      "name": "the whole bucket on screen in one category",
+      "base": "present",
+      "valid": true,
+      "patch": {
+        "screenOnSeconds": 1800,
+        "categorySeconds": {
+          "work": 0,
+          "communication": 0,
+          "social": 0,
+          "video": 1800,
+          "games": 0,
+          "browser": 0,
+          "productivity": 0,
+          "health": 0,
+          "navigation": 0,
+          "other": 0
+        }
+      }
+    },
+    {
+      "name": "a bucket without usage access",
+      "base": "missing",
+      "valid": true
+    },
+    {
+      "name": "a bucket older than the kept events",
+      "base": "missing",
+      "valid": true,
+      "patch": {
+        "reason": "source_unavailable"
+      }
+    },
+    {
+      "name": "a bucket ending exactly now",
+      "base": "present",
+      "valid": true,
+      "patch": {
+        "bucketStart": {
+          "utc": "2026-11-30T09:30:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      }
+    },
+    {
+      "name": "a bucket that has not ended",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "bucketStart": {
+          "utc": "2026-11-30T09:45:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "field": "bucketStart"
+    },
+    {
+      "name": "a bucket still running",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "bucketStart": {
+          "utc": "2026-11-30T10:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "field": "bucketStart"
+    },
+    {
+      "name": "a bucket not on a half hour",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "bucketStart": {
+          "utc": "2026-11-30T08:15:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 60
+        }
+      },
+      "field": "bucketStart"
+    },
+    {
+      "name": "an offset that does not match the zone",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "bucketStart": {
+          "utc": "2026-11-30T08:00:00.000Z",
+          "timeZone": "Europe/Warsaw",
+          "utcOffsetMinutes": 120
+        }
+      },
+      "field": "bucketStart"
+    },
+    {
+      "name": "a computation time in the future",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "computedAt": "2026-11-30T11:00:00.000Z"
+      },
+      "field": "computedAt"
+    },
+    {
+      "name": "a computation time without Z",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "computedAt": "2026-11-30T09:05:00"
+      },
+      "field": "computedAt"
+    },
+    {
+      "name": "screen time longer than the bucket",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "screenOnSeconds": 1801
+      },
+      "field": "screenOnSeconds"
+    },
+    {
+      "name": "negative unlocks",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "unlockCount": -1
+      },
+      "field": "unlockCount"
+    },
+    {
+      "name": "fractional app switches",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "appSwitchCount": 1.5
+      },
+      "field": "appSwitchCount"
+    },
+    {
+      "name": "categories longer than the screen time",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "screenOnSeconds": 500
+      },
+      "field": "categorySeconds"
+    },
+    {
+      "name": "a category left out",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "categorySeconds": {
+          "work": 300,
+          "communication": 120,
+          "social": 60,
+          "video": 0,
+          "games": 0,
+          "browser": 90,
+          "productivity": 0,
+          "health": 0,
+          "other": 30
+        }
+      },
+      "field": "categorySeconds.navigation"
+    },
+    {
+      "name": "an unknown category key, for example an app name",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "categorySeconds": {
+          "work": 300,
+          "communication": 120,
+          "social": 60,
+          "video": 0,
+          "games": 0,
+          "browser": 90,
+          "productivity": 0,
+          "health": 0,
+          "navigation": 0,
+          "other": 30,
+          "com.example.chat": 10
+        }
+      },
+      "field": "categorySeconds"
+    },
+    {
+      "name": "an unknown field on a measured bucket",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "apps": [
+          "com.example.chat"
+        ]
+      },
+      "field": "bucket"
+    },
+    {
+      "name": "a forbidden field",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "packageName": "com.example.chat"
+      },
+      "error": "forbidden_data"
+    },
+    {
+      "name": "a missing bucket with measurements",
+      "base": "missing",
+      "valid": false,
+      "patch": {
+        "screenOnSeconds": 0
+      },
+      "field": "bucket"
+    },
+    {
+      "name": "an unknown missing reason",
+      "base": "missing",
+      "valid": false,
+      "patch": {
+        "reason": "user_skipped"
+      },
+      "field": "reason"
+    },
+    {
+      "name": "an unknown status",
+      "base": "present",
+      "valid": false,
+      "patch": {
+        "status": "partial"
+      },
+      "field": "status"
+    },
+    {
+      "name": "no bucket start",
+      "base": "present",
+      "valid": false,
+      "remove": [
+        "bucketStart"
+      ],
+      "field": "bucketStart"
+    }
+  ]
+}

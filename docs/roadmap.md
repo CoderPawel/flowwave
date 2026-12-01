@@ -21,8 +21,8 @@ is collected.
 | 5 | Flutter app foundation | Yes | Done ([#6](https://github.com/CoderPawel/flowwave/pull/6), [0015](architecture/0015-flutter-app-architecture.md)) |
 | 6 | Self check-in | Yes | Done ([#7](https://github.com/CoderPawel/flowwave/pull/7), [0016](architecture/0016-self-check-in.md)) |
 | 7 | Lifestyle events and focus sessions | Yes | Done ([#8](https://github.com/CoderPawel/flowwave/pull/8), [0017](architecture/0017-lifestyle-events.md)) |
-| 8 | Health Connect | Yes | Done in a pull request ([0018](architecture/0018-health-connect-import.md), [device testing](testing/health-connect-device-testing.md)) |
-| 9 | Android device-usage aggregation | Yes | Planned |
+| 8 | Health Connect | Yes | Done ([#9](https://github.com/CoderPawel/flowwave/pull/9), [0018](architecture/0018-health-connect-import.md), [device testing](testing/health-connect-device-testing.md)) |
+| 9 | Android device-usage aggregation | Yes | Done in a pull request ([0019](architecture/0019-device-usage-aggregation.md), [device testing](testing/device-usage-device-testing.md)) |
 | 10 | Offline-first synchronization | Yes | Planned |
 | 11 | Rhythm engine v1 | Yes | Planned; needs decision A |
 | 12 | Energy Score and Intensity Debt | Yes | Planned; needs decision A |
@@ -194,12 +194,31 @@ and never stored, even on the phone; categories come from a local mapping table,
 so FlowWave does not need the restricted permission to list installed apps;
 unlocks are counted from the permitted keyguard events. The data-flow document
 changes from hourly totals to 30-minute category buckets.
+Implemented with a Kotlin method channel over `UsageStatsManager`, aggregation
+in Dart, `POST /v1/device-usage`, Prisma persistence and tests
+([0019](architecture/0019-device-usage-aggregation.md)). Further changes: the
+prompt asks to keep package names locally, but they are never stored, even on
+the phone (rules 4, 5); the ten categories replace the seven of step 3 in a
+migration that renames `entertainment` to `video` and `information` to
+`browser`; the declared Android category of an app is a fallback after the
+built-in table, read through `<queries>` for launcher apps without
+`QUERY_ALL_PACKAGES`; WorkManager is used directly from Kotlin
+(`work-runtime-ktx`) instead of a Flutter plugin, with a headless Flutter
+engine when the app is closed; the job runs every three hours when the battery
+is not low, and collection also runs at app start, on return to the
+foreground and from "Update now"; with the consent but without usage access,
+buckets are missing (`no_consent`) and computed again when access arrives
+within three days, older unprocessed time is missing (`source_unavailable`);
+the `device_usage` consent text gets a new version; uploads use batches of up
+to 200 buckets with the device taken from the access token.
 
 **Step 10. Synchronization.** Adopted as written; builds on
 [0004](architecture/0004-offline-first-idempotent-sync.md). Addition from
 step 8: the background worker also runs the Health Connect import and
 requests `READ_HEALTH_DATA_IN_BACKGROUND` when Health Connect supports it
-([0018](architecture/0018-health-connect-import.md)).
+([0018](architecture/0018-health-connect-import.md)). Addition from step 9: the
+background upload can reuse the device usage WorkManager job and its headless
+engine ([0019](architecture/0019-device-usage-aggregation.md)).
 
 **Step 11. Rhythm engine v1.** Adopted as written. Depends on decision A.
 Labels READY, FLOW, RECOVERY, and OVERDRIVE follow the wording rules in the
@@ -233,3 +252,4 @@ steps 3–12 exists and is not required for the Android pilot.
 | 2026-11-29 | Copilot prompt 6 (check-in), pasted in full | Implemented as step 6. Changes from the prompt: the step 3 check-in kept as form version 1; idempotent `PUT` with a version per edit; edit window measured with the phone's time of the edit; a new check-in within 15 minutes opens the last one; reminders off by default, consent-gated, inexact, with fixed text. Prompt saved in [`docs/prompts`](prompts/prompt-06-check-in.md). |
 | 2026-11-30 | Copilot prompt 7 (lifestyle events), pasted in full | Implemented as step 7. Changes from the prompt: step 3 tables reused with the prompt's labels mapped to stored values; unasked values stored as `not_recorded`; one idempotent `PUT /v1/life-events/{id}` with a version per change and deletion as a version; exercise logged as a `manual_entry` activity session; manual sleep entry moved to step 8. Prompt saved in [`docs/prompts`](prompts/prompt-07-lifestyle-events.md). |
 | 2026-11-30 | Copilot prompt 8 (Health Connect), pasted in full | Implemented as step 8. Changes from the prompt: calories, distance, HRV and oxygen saturation not read (rule 4) but listed as unused; background reading deferred to step 10; history up to 90 days; Kotlin channel instead of a Flutter package; heart rate as pooled 5-minute aggregates; manual sleep entry included; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-08-health-connect.md). |
+| 2026-11-30 | Copilot prompt 9 (device usage), pasted in full | Implemented as step 9. Changes from the prompt: package names never stored, also not on the phone; categories migrated from seven to the prompt's ten; declared Android categories read through `<queries>` without `QUERY_ALL_PACKAGES`; WorkManager from Kotlin with a headless engine instead of a Flutter plugin; missing buckets for time without usage access and for time older than Android's event retention; new consent text version; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-09-device-usage.md). |

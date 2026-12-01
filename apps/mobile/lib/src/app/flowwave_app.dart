@@ -37,6 +37,9 @@ class _FlowWaveAppState extends ConsumerState<FlowWaveApp> {
         if (ref.read(onboardingCompletedProvider) != null) {
           ref.read(syncSchedulerProvider).onAppResumed();
           unawaited(ref.read(healthAutoImportProvider).onAppResumed());
+          unawaited(ref.read(deviceUsageAutoCollectProvider).onAppResumed());
+          // Usage access may have changed in Android's settings.
+          ref.invalidate(deviceUsageAccessProvider);
           // The device may have moved to another time zone.
           unawaited(ref.read(reminderServiceProvider).refresh());
           // A new day, or a new zone, changes which events are today's.
@@ -96,7 +99,11 @@ class _FlowWaveAppState extends ConsumerState<FlowWaveApp> {
   @override
   Widget build(BuildContext context) {
     final started = ref.watch(onboardingCompletedProvider) != null;
-    if (started) ref.watch(reminderSyncProvider);
+    if (started) {
+      ref
+        ..watch(reminderSyncProvider)
+        ..watch(deviceUsageScheduleProvider);
+    }
     final settings = started
         ? ref.watch(settingsProvider).value ?? const AppSettings()
         : const AppSettings();

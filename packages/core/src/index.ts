@@ -7,6 +7,7 @@ export * from './consent/consent.js';
 export * from './checkIn/checkIn.js';
 export * from './lifeEvents/lifeEvent.js';
 export * from './healthImport/healthImport.js';
+export * from './deviceUsage/deviceUsage.js';
 export * from './privacy/forbiddenData.js';
 export * from './sync/syncOperation.js';
 export * from './sync/outbox.js';

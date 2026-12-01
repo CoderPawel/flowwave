@@ -5759,6 +5759,1835 @@ class HealthSyncStatesCompanion extends UpdateCompanion<HealthSyncStateRow> {
   }
 }
 
+class $DeviceUsageBucketsTable extends DeviceUsageBuckets
+    with TableInfo<$DeviceUsageBucketsTable, DeviceUsageBucketRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceUsageBucketsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _bucketStartUtcMeta = const VerificationMeta(
+    'bucketStartUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> bucketStartUtc =
+      GeneratedColumn<DateTime>(
+        'bucket_start_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _bucketStartTimeZoneMeta =
+      const VerificationMeta('bucketStartTimeZone');
+  @override
+  late final GeneratedColumn<String> bucketStartTimeZone =
+      GeneratedColumn<String>(
+        'bucket_start_time_zone',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _bucketStartUtcOffsetMinutesMeta =
+      const VerificationMeta('bucketStartUtcOffsetMinutes');
+  @override
+  late final GeneratedColumn<int> bucketStartUtcOffsetMinutes =
+      GeneratedColumn<int>(
+        'bucket_start_utc_offset_minutes',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _missingReasonMeta = const VerificationMeta(
+    'missingReason',
+  );
+  @override
+  late final GeneratedColumn<String> missingReason = GeneratedColumn<String>(
+    'missing_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _screenOnSecondsMeta = const VerificationMeta(
+    'screenOnSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> screenOnSeconds = GeneratedColumn<int>(
+    'screen_on_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unlockCountMeta = const VerificationMeta(
+    'unlockCount',
+  );
+  @override
+  late final GeneratedColumn<int> unlockCount = GeneratedColumn<int>(
+    'unlock_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _appSwitchCountMeta = const VerificationMeta(
+    'appSwitchCount',
+  );
+  @override
+  late final GeneratedColumn<int> appSwitchCount = GeneratedColumn<int>(
+    'app_switch_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _workSecondsMeta = const VerificationMeta(
+    'workSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> workSeconds = GeneratedColumn<int>(
+    'work_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _communicationSecondsMeta =
+      const VerificationMeta('communicationSeconds');
+  @override
+  late final GeneratedColumn<int> communicationSeconds = GeneratedColumn<int>(
+    'communication_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _socialSecondsMeta = const VerificationMeta(
+    'socialSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> socialSeconds = GeneratedColumn<int>(
+    'social_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _videoSecondsMeta = const VerificationMeta(
+    'videoSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> videoSeconds = GeneratedColumn<int>(
+    'video_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gamesSecondsMeta = const VerificationMeta(
+    'gamesSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> gamesSeconds = GeneratedColumn<int>(
+    'games_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _browserSecondsMeta = const VerificationMeta(
+    'browserSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> browserSeconds = GeneratedColumn<int>(
+    'browser_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _productivitySecondsMeta =
+      const VerificationMeta('productivitySeconds');
+  @override
+  late final GeneratedColumn<int> productivitySeconds = GeneratedColumn<int>(
+    'productivity_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _healthSecondsMeta = const VerificationMeta(
+    'healthSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> healthSeconds = GeneratedColumn<int>(
+    'health_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _navigationSecondsMeta = const VerificationMeta(
+    'navigationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> navigationSeconds = GeneratedColumn<int>(
+    'navigation_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _otherSecondsMeta = const VerificationMeta(
+    'otherSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> otherSeconds = GeneratedColumn<int>(
+    'other_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _computedAtUtcMeta = const VerificationMeta(
+    'computedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> computedAtUtc =
+      GeneratedColumn<DateTime>(
+        'computed_at_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedVersionMeta = const VerificationMeta(
+    'syncedVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncedVersion = GeneratedColumn<int>(
+    'synced_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rejectedVersionMeta = const VerificationMeta(
+    'rejectedVersion',
+  );
+  @override
+  late final GeneratedColumn<int> rejectedVersion = GeneratedColumn<int>(
+    'rejected_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rejectedCodeMeta = const VerificationMeta(
+    'rejectedCode',
+  );
+  @override
+  late final GeneratedColumn<String> rejectedCode = GeneratedColumn<String>(
+    'rejected_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    bucketStartUtc,
+    bucketStartTimeZone,
+    bucketStartUtcOffsetMinutes,
+    missingReason,
+    screenOnSeconds,
+    unlockCount,
+    appSwitchCount,
+    workSeconds,
+    communicationSeconds,
+    socialSeconds,
+    videoSeconds,
+    gamesSeconds,
+    browserSeconds,
+    productivitySeconds,
+    healthSeconds,
+    navigationSeconds,
+    otherSeconds,
+    computedAtUtc,
+    version,
+    syncedVersion,
+    rejectedVersion,
+    rejectedCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_usage_buckets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceUsageBucketRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('bucket_start_utc')) {
+      context.handle(
+        _bucketStartUtcMeta,
+        bucketStartUtc.isAcceptableOrUnknown(
+          data['bucket_start_utc']!,
+          _bucketStartUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bucketStartUtcMeta);
+    }
+    if (data.containsKey('bucket_start_time_zone')) {
+      context.handle(
+        _bucketStartTimeZoneMeta,
+        bucketStartTimeZone.isAcceptableOrUnknown(
+          data['bucket_start_time_zone']!,
+          _bucketStartTimeZoneMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bucketStartTimeZoneMeta);
+    }
+    if (data.containsKey('bucket_start_utc_offset_minutes')) {
+      context.handle(
+        _bucketStartUtcOffsetMinutesMeta,
+        bucketStartUtcOffsetMinutes.isAcceptableOrUnknown(
+          data['bucket_start_utc_offset_minutes']!,
+          _bucketStartUtcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bucketStartUtcOffsetMinutesMeta);
+    }
+    if (data.containsKey('missing_reason')) {
+      context.handle(
+        _missingReasonMeta,
+        missingReason.isAcceptableOrUnknown(
+          data['missing_reason']!,
+          _missingReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('screen_on_seconds')) {
+      context.handle(
+        _screenOnSecondsMeta,
+        screenOnSeconds.isAcceptableOrUnknown(
+          data['screen_on_seconds']!,
+          _screenOnSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unlock_count')) {
+      context.handle(
+        _unlockCountMeta,
+        unlockCount.isAcceptableOrUnknown(
+          data['unlock_count']!,
+          _unlockCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('app_switch_count')) {
+      context.handle(
+        _appSwitchCountMeta,
+        appSwitchCount.isAcceptableOrUnknown(
+          data['app_switch_count']!,
+          _appSwitchCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('work_seconds')) {
+      context.handle(
+        _workSecondsMeta,
+        workSeconds.isAcceptableOrUnknown(
+          data['work_seconds']!,
+          _workSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('communication_seconds')) {
+      context.handle(
+        _communicationSecondsMeta,
+        communicationSeconds.isAcceptableOrUnknown(
+          data['communication_seconds']!,
+          _communicationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('social_seconds')) {
+      context.handle(
+        _socialSecondsMeta,
+        socialSeconds.isAcceptableOrUnknown(
+          data['social_seconds']!,
+          _socialSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('video_seconds')) {
+      context.handle(
+        _videoSecondsMeta,
+        videoSeconds.isAcceptableOrUnknown(
+          data['video_seconds']!,
+          _videoSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('games_seconds')) {
+      context.handle(
+        _gamesSecondsMeta,
+        gamesSeconds.isAcceptableOrUnknown(
+          data['games_seconds']!,
+          _gamesSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('browser_seconds')) {
+      context.handle(
+        _browserSecondsMeta,
+        browserSeconds.isAcceptableOrUnknown(
+          data['browser_seconds']!,
+          _browserSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('productivity_seconds')) {
+      context.handle(
+        _productivitySecondsMeta,
+        productivitySeconds.isAcceptableOrUnknown(
+          data['productivity_seconds']!,
+          _productivitySecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('health_seconds')) {
+      context.handle(
+        _healthSecondsMeta,
+        healthSeconds.isAcceptableOrUnknown(
+          data['health_seconds']!,
+          _healthSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('navigation_seconds')) {
+      context.handle(
+        _navigationSecondsMeta,
+        navigationSeconds.isAcceptableOrUnknown(
+          data['navigation_seconds']!,
+          _navigationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('other_seconds')) {
+      context.handle(
+        _otherSecondsMeta,
+        otherSeconds.isAcceptableOrUnknown(
+          data['other_seconds']!,
+          _otherSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('computed_at_utc')) {
+      context.handle(
+        _computedAtUtcMeta,
+        computedAtUtc.isAcceptableOrUnknown(
+          data['computed_at_utc']!,
+          _computedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_computedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('synced_version')) {
+      context.handle(
+        _syncedVersionMeta,
+        syncedVersion.isAcceptableOrUnknown(
+          data['synced_version']!,
+          _syncedVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rejected_version')) {
+      context.handle(
+        _rejectedVersionMeta,
+        rejectedVersion.isAcceptableOrUnknown(
+          data['rejected_version']!,
+          _rejectedVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rejected_code')) {
+      context.handle(
+        _rejectedCodeMeta,
+        rejectedCode.isAcceptableOrUnknown(
+          data['rejected_code']!,
+          _rejectedCodeMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {bucketStartUtc};
+  @override
+  DeviceUsageBucketRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceUsageBucketRow(
+      bucketStartUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}bucket_start_utc'],
+      )!,
+      bucketStartTimeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bucket_start_time_zone'],
+      )!,
+      bucketStartUtcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bucket_start_utc_offset_minutes'],
+      )!,
+      missingReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}missing_reason'],
+      ),
+      screenOnSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}screen_on_seconds'],
+      ),
+      unlockCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unlock_count'],
+      ),
+      appSwitchCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}app_switch_count'],
+      ),
+      workSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}work_seconds'],
+      ),
+      communicationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}communication_seconds'],
+      ),
+      socialSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}social_seconds'],
+      ),
+      videoSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}video_seconds'],
+      ),
+      gamesSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}games_seconds'],
+      ),
+      browserSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}browser_seconds'],
+      ),
+      productivitySeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}productivity_seconds'],
+      ),
+      healthSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}health_seconds'],
+      ),
+      navigationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}navigation_seconds'],
+      ),
+      otherSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}other_seconds'],
+      ),
+      computedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}computed_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncedVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_version'],
+      ),
+      rejectedVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rejected_version'],
+      ),
+      rejectedCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rejected_code'],
+      ),
+    );
+  }
+
+  @override
+  $DeviceUsageBucketsTable createAlias(String alias) {
+    return $DeviceUsageBucketsTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceUsageBucketRow extends DataClass
+    implements Insertable<DeviceUsageBucketRow> {
+  /// :00 or :30 UTC; one row per bucket on this phone.
+  final DateTime bucketStartUtc;
+  final String bucketStartTimeZone;
+  final int bucketStartUtcOffsetMinutes;
+
+  /// `no_consent` (no usage access) or `source_unavailable`; then every
+  /// measurement is `null`.
+  final String? missingReason;
+  final int? screenOnSeconds;
+  final int? unlockCount;
+  final int? appSwitchCount;
+  final int? workSeconds;
+  final int? communicationSeconds;
+  final int? socialSeconds;
+  final int? videoSeconds;
+  final int? gamesSeconds;
+  final int? browserSeconds;
+  final int? productivitySeconds;
+  final int? healthSeconds;
+  final int? navigationSeconds;
+  final int? otherSeconds;
+
+  /// When the phone computed the bucket; the server keeps the latest.
+  final DateTime computedAtUtc;
+
+  /// 1 when written, plus one for each change.
+  final int version;
+
+  /// The highest version the server confirmed; `null` until the first.
+  final int? syncedVersion;
+
+  /// The version the server refused for good and its stable error code.
+  final int? rejectedVersion;
+  final String? rejectedCode;
+  const DeviceUsageBucketRow({
+    required this.bucketStartUtc,
+    required this.bucketStartTimeZone,
+    required this.bucketStartUtcOffsetMinutes,
+    this.missingReason,
+    this.screenOnSeconds,
+    this.unlockCount,
+    this.appSwitchCount,
+    this.workSeconds,
+    this.communicationSeconds,
+    this.socialSeconds,
+    this.videoSeconds,
+    this.gamesSeconds,
+    this.browserSeconds,
+    this.productivitySeconds,
+    this.healthSeconds,
+    this.navigationSeconds,
+    this.otherSeconds,
+    required this.computedAtUtc,
+    required this.version,
+    this.syncedVersion,
+    this.rejectedVersion,
+    this.rejectedCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['bucket_start_utc'] = Variable<DateTime>(bucketStartUtc);
+    map['bucket_start_time_zone'] = Variable<String>(bucketStartTimeZone);
+    map['bucket_start_utc_offset_minutes'] = Variable<int>(
+      bucketStartUtcOffsetMinutes,
+    );
+    if (!nullToAbsent || missingReason != null) {
+      map['missing_reason'] = Variable<String>(missingReason);
+    }
+    if (!nullToAbsent || screenOnSeconds != null) {
+      map['screen_on_seconds'] = Variable<int>(screenOnSeconds);
+    }
+    if (!nullToAbsent || unlockCount != null) {
+      map['unlock_count'] = Variable<int>(unlockCount);
+    }
+    if (!nullToAbsent || appSwitchCount != null) {
+      map['app_switch_count'] = Variable<int>(appSwitchCount);
+    }
+    if (!nullToAbsent || workSeconds != null) {
+      map['work_seconds'] = Variable<int>(workSeconds);
+    }
+    if (!nullToAbsent || communicationSeconds != null) {
+      map['communication_seconds'] = Variable<int>(communicationSeconds);
+    }
+    if (!nullToAbsent || socialSeconds != null) {
+      map['social_seconds'] = Variable<int>(socialSeconds);
+    }
+    if (!nullToAbsent || videoSeconds != null) {
+      map['video_seconds'] = Variable<int>(videoSeconds);
+    }
+    if (!nullToAbsent || gamesSeconds != null) {
+      map['games_seconds'] = Variable<int>(gamesSeconds);
+    }
+    if (!nullToAbsent || browserSeconds != null) {
+      map['browser_seconds'] = Variable<int>(browserSeconds);
+    }
+    if (!nullToAbsent || productivitySeconds != null) {
+      map['productivity_seconds'] = Variable<int>(productivitySeconds);
+    }
+    if (!nullToAbsent || healthSeconds != null) {
+      map['health_seconds'] = Variable<int>(healthSeconds);
+    }
+    if (!nullToAbsent || navigationSeconds != null) {
+      map['navigation_seconds'] = Variable<int>(navigationSeconds);
+    }
+    if (!nullToAbsent || otherSeconds != null) {
+      map['other_seconds'] = Variable<int>(otherSeconds);
+    }
+    map['computed_at_utc'] = Variable<DateTime>(computedAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || syncedVersion != null) {
+      map['synced_version'] = Variable<int>(syncedVersion);
+    }
+    if (!nullToAbsent || rejectedVersion != null) {
+      map['rejected_version'] = Variable<int>(rejectedVersion);
+    }
+    if (!nullToAbsent || rejectedCode != null) {
+      map['rejected_code'] = Variable<String>(rejectedCode);
+    }
+    return map;
+  }
+
+  DeviceUsageBucketsCompanion toCompanion(bool nullToAbsent) {
+    return DeviceUsageBucketsCompanion(
+      bucketStartUtc: Value(bucketStartUtc),
+      bucketStartTimeZone: Value(bucketStartTimeZone),
+      bucketStartUtcOffsetMinutes: Value(bucketStartUtcOffsetMinutes),
+      missingReason: missingReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missingReason),
+      screenOnSeconds: screenOnSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(screenOnSeconds),
+      unlockCount: unlockCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unlockCount),
+      appSwitchCount: appSwitchCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appSwitchCount),
+      workSeconds: workSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workSeconds),
+      communicationSeconds: communicationSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(communicationSeconds),
+      socialSeconds: socialSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(socialSeconds),
+      videoSeconds: videoSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(videoSeconds),
+      gamesSeconds: gamesSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gamesSeconds),
+      browserSeconds: browserSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(browserSeconds),
+      productivitySeconds: productivitySeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productivitySeconds),
+      healthSeconds: healthSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(healthSeconds),
+      navigationSeconds: navigationSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(navigationSeconds),
+      otherSeconds: otherSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(otherSeconds),
+      computedAtUtc: Value(computedAtUtc),
+      version: Value(version),
+      syncedVersion: syncedVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedVersion),
+      rejectedVersion: rejectedVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectedVersion),
+      rejectedCode: rejectedCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectedCode),
+    );
+  }
+
+  factory DeviceUsageBucketRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceUsageBucketRow(
+      bucketStartUtc: serializer.fromJson<DateTime>(json['bucketStartUtc']),
+      bucketStartTimeZone: serializer.fromJson<String>(
+        json['bucketStartTimeZone'],
+      ),
+      bucketStartUtcOffsetMinutes: serializer.fromJson<int>(
+        json['bucketStartUtcOffsetMinutes'],
+      ),
+      missingReason: serializer.fromJson<String?>(json['missingReason']),
+      screenOnSeconds: serializer.fromJson<int?>(json['screenOnSeconds']),
+      unlockCount: serializer.fromJson<int?>(json['unlockCount']),
+      appSwitchCount: serializer.fromJson<int?>(json['appSwitchCount']),
+      workSeconds: serializer.fromJson<int?>(json['workSeconds']),
+      communicationSeconds: serializer.fromJson<int?>(
+        json['communicationSeconds'],
+      ),
+      socialSeconds: serializer.fromJson<int?>(json['socialSeconds']),
+      videoSeconds: serializer.fromJson<int?>(json['videoSeconds']),
+      gamesSeconds: serializer.fromJson<int?>(json['gamesSeconds']),
+      browserSeconds: serializer.fromJson<int?>(json['browserSeconds']),
+      productivitySeconds: serializer.fromJson<int?>(
+        json['productivitySeconds'],
+      ),
+      healthSeconds: serializer.fromJson<int?>(json['healthSeconds']),
+      navigationSeconds: serializer.fromJson<int?>(json['navigationSeconds']),
+      otherSeconds: serializer.fromJson<int?>(json['otherSeconds']),
+      computedAtUtc: serializer.fromJson<DateTime>(json['computedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      syncedVersion: serializer.fromJson<int?>(json['syncedVersion']),
+      rejectedVersion: serializer.fromJson<int?>(json['rejectedVersion']),
+      rejectedCode: serializer.fromJson<String?>(json['rejectedCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'bucketStartUtc': serializer.toJson<DateTime>(bucketStartUtc),
+      'bucketStartTimeZone': serializer.toJson<String>(bucketStartTimeZone),
+      'bucketStartUtcOffsetMinutes': serializer.toJson<int>(
+        bucketStartUtcOffsetMinutes,
+      ),
+      'missingReason': serializer.toJson<String?>(missingReason),
+      'screenOnSeconds': serializer.toJson<int?>(screenOnSeconds),
+      'unlockCount': serializer.toJson<int?>(unlockCount),
+      'appSwitchCount': serializer.toJson<int?>(appSwitchCount),
+      'workSeconds': serializer.toJson<int?>(workSeconds),
+      'communicationSeconds': serializer.toJson<int?>(communicationSeconds),
+      'socialSeconds': serializer.toJson<int?>(socialSeconds),
+      'videoSeconds': serializer.toJson<int?>(videoSeconds),
+      'gamesSeconds': serializer.toJson<int?>(gamesSeconds),
+      'browserSeconds': serializer.toJson<int?>(browserSeconds),
+      'productivitySeconds': serializer.toJson<int?>(productivitySeconds),
+      'healthSeconds': serializer.toJson<int?>(healthSeconds),
+      'navigationSeconds': serializer.toJson<int?>(navigationSeconds),
+      'otherSeconds': serializer.toJson<int?>(otherSeconds),
+      'computedAtUtc': serializer.toJson<DateTime>(computedAtUtc),
+      'version': serializer.toJson<int>(version),
+      'syncedVersion': serializer.toJson<int?>(syncedVersion),
+      'rejectedVersion': serializer.toJson<int?>(rejectedVersion),
+      'rejectedCode': serializer.toJson<String?>(rejectedCode),
+    };
+  }
+
+  DeviceUsageBucketRow copyWith({
+    DateTime? bucketStartUtc,
+    String? bucketStartTimeZone,
+    int? bucketStartUtcOffsetMinutes,
+    Value<String?> missingReason = const Value.absent(),
+    Value<int?> screenOnSeconds = const Value.absent(),
+    Value<int?> unlockCount = const Value.absent(),
+    Value<int?> appSwitchCount = const Value.absent(),
+    Value<int?> workSeconds = const Value.absent(),
+    Value<int?> communicationSeconds = const Value.absent(),
+    Value<int?> socialSeconds = const Value.absent(),
+    Value<int?> videoSeconds = const Value.absent(),
+    Value<int?> gamesSeconds = const Value.absent(),
+    Value<int?> browserSeconds = const Value.absent(),
+    Value<int?> productivitySeconds = const Value.absent(),
+    Value<int?> healthSeconds = const Value.absent(),
+    Value<int?> navigationSeconds = const Value.absent(),
+    Value<int?> otherSeconds = const Value.absent(),
+    DateTime? computedAtUtc,
+    int? version,
+    Value<int?> syncedVersion = const Value.absent(),
+    Value<int?> rejectedVersion = const Value.absent(),
+    Value<String?> rejectedCode = const Value.absent(),
+  }) => DeviceUsageBucketRow(
+    bucketStartUtc: bucketStartUtc ?? this.bucketStartUtc,
+    bucketStartTimeZone: bucketStartTimeZone ?? this.bucketStartTimeZone,
+    bucketStartUtcOffsetMinutes:
+        bucketStartUtcOffsetMinutes ?? this.bucketStartUtcOffsetMinutes,
+    missingReason: missingReason.present
+        ? missingReason.value
+        : this.missingReason,
+    screenOnSeconds: screenOnSeconds.present
+        ? screenOnSeconds.value
+        : this.screenOnSeconds,
+    unlockCount: unlockCount.present ? unlockCount.value : this.unlockCount,
+    appSwitchCount: appSwitchCount.present
+        ? appSwitchCount.value
+        : this.appSwitchCount,
+    workSeconds: workSeconds.present ? workSeconds.value : this.workSeconds,
+    communicationSeconds: communicationSeconds.present
+        ? communicationSeconds.value
+        : this.communicationSeconds,
+    socialSeconds: socialSeconds.present
+        ? socialSeconds.value
+        : this.socialSeconds,
+    videoSeconds: videoSeconds.present ? videoSeconds.value : this.videoSeconds,
+    gamesSeconds: gamesSeconds.present ? gamesSeconds.value : this.gamesSeconds,
+    browserSeconds: browserSeconds.present
+        ? browserSeconds.value
+        : this.browserSeconds,
+    productivitySeconds: productivitySeconds.present
+        ? productivitySeconds.value
+        : this.productivitySeconds,
+    healthSeconds: healthSeconds.present
+        ? healthSeconds.value
+        : this.healthSeconds,
+    navigationSeconds: navigationSeconds.present
+        ? navigationSeconds.value
+        : this.navigationSeconds,
+    otherSeconds: otherSeconds.present ? otherSeconds.value : this.otherSeconds,
+    computedAtUtc: computedAtUtc ?? this.computedAtUtc,
+    version: version ?? this.version,
+    syncedVersion: syncedVersion.present
+        ? syncedVersion.value
+        : this.syncedVersion,
+    rejectedVersion: rejectedVersion.present
+        ? rejectedVersion.value
+        : this.rejectedVersion,
+    rejectedCode: rejectedCode.present ? rejectedCode.value : this.rejectedCode,
+  );
+  DeviceUsageBucketRow copyWithCompanion(DeviceUsageBucketsCompanion data) {
+    return DeviceUsageBucketRow(
+      bucketStartUtc: data.bucketStartUtc.present
+          ? data.bucketStartUtc.value
+          : this.bucketStartUtc,
+      bucketStartTimeZone: data.bucketStartTimeZone.present
+          ? data.bucketStartTimeZone.value
+          : this.bucketStartTimeZone,
+      bucketStartUtcOffsetMinutes: data.bucketStartUtcOffsetMinutes.present
+          ? data.bucketStartUtcOffsetMinutes.value
+          : this.bucketStartUtcOffsetMinutes,
+      missingReason: data.missingReason.present
+          ? data.missingReason.value
+          : this.missingReason,
+      screenOnSeconds: data.screenOnSeconds.present
+          ? data.screenOnSeconds.value
+          : this.screenOnSeconds,
+      unlockCount: data.unlockCount.present
+          ? data.unlockCount.value
+          : this.unlockCount,
+      appSwitchCount: data.appSwitchCount.present
+          ? data.appSwitchCount.value
+          : this.appSwitchCount,
+      workSeconds: data.workSeconds.present
+          ? data.workSeconds.value
+          : this.workSeconds,
+      communicationSeconds: data.communicationSeconds.present
+          ? data.communicationSeconds.value
+          : this.communicationSeconds,
+      socialSeconds: data.socialSeconds.present
+          ? data.socialSeconds.value
+          : this.socialSeconds,
+      videoSeconds: data.videoSeconds.present
+          ? data.videoSeconds.value
+          : this.videoSeconds,
+      gamesSeconds: data.gamesSeconds.present
+          ? data.gamesSeconds.value
+          : this.gamesSeconds,
+      browserSeconds: data.browserSeconds.present
+          ? data.browserSeconds.value
+          : this.browserSeconds,
+      productivitySeconds: data.productivitySeconds.present
+          ? data.productivitySeconds.value
+          : this.productivitySeconds,
+      healthSeconds: data.healthSeconds.present
+          ? data.healthSeconds.value
+          : this.healthSeconds,
+      navigationSeconds: data.navigationSeconds.present
+          ? data.navigationSeconds.value
+          : this.navigationSeconds,
+      otherSeconds: data.otherSeconds.present
+          ? data.otherSeconds.value
+          : this.otherSeconds,
+      computedAtUtc: data.computedAtUtc.present
+          ? data.computedAtUtc.value
+          : this.computedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      syncedVersion: data.syncedVersion.present
+          ? data.syncedVersion.value
+          : this.syncedVersion,
+      rejectedVersion: data.rejectedVersion.present
+          ? data.rejectedVersion.value
+          : this.rejectedVersion,
+      rejectedCode: data.rejectedCode.present
+          ? data.rejectedCode.value
+          : this.rejectedCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceUsageBucketRow(')
+          ..write('bucketStartUtc: $bucketStartUtc, ')
+          ..write('bucketStartTimeZone: $bucketStartTimeZone, ')
+          ..write('bucketStartUtcOffsetMinutes: $bucketStartUtcOffsetMinutes, ')
+          ..write('missingReason: $missingReason, ')
+          ..write('screenOnSeconds: $screenOnSeconds, ')
+          ..write('unlockCount: $unlockCount, ')
+          ..write('appSwitchCount: $appSwitchCount, ')
+          ..write('workSeconds: $workSeconds, ')
+          ..write('communicationSeconds: $communicationSeconds, ')
+          ..write('socialSeconds: $socialSeconds, ')
+          ..write('videoSeconds: $videoSeconds, ')
+          ..write('gamesSeconds: $gamesSeconds, ')
+          ..write('browserSeconds: $browserSeconds, ')
+          ..write('productivitySeconds: $productivitySeconds, ')
+          ..write('healthSeconds: $healthSeconds, ')
+          ..write('navigationSeconds: $navigationSeconds, ')
+          ..write('otherSeconds: $otherSeconds, ')
+          ..write('computedAtUtc: $computedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion, ')
+          ..write('rejectedVersion: $rejectedVersion, ')
+          ..write('rejectedCode: $rejectedCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    bucketStartUtc,
+    bucketStartTimeZone,
+    bucketStartUtcOffsetMinutes,
+    missingReason,
+    screenOnSeconds,
+    unlockCount,
+    appSwitchCount,
+    workSeconds,
+    communicationSeconds,
+    socialSeconds,
+    videoSeconds,
+    gamesSeconds,
+    browserSeconds,
+    productivitySeconds,
+    healthSeconds,
+    navigationSeconds,
+    otherSeconds,
+    computedAtUtc,
+    version,
+    syncedVersion,
+    rejectedVersion,
+    rejectedCode,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceUsageBucketRow &&
+          other.bucketStartUtc == this.bucketStartUtc &&
+          other.bucketStartTimeZone == this.bucketStartTimeZone &&
+          other.bucketStartUtcOffsetMinutes ==
+              this.bucketStartUtcOffsetMinutes &&
+          other.missingReason == this.missingReason &&
+          other.screenOnSeconds == this.screenOnSeconds &&
+          other.unlockCount == this.unlockCount &&
+          other.appSwitchCount == this.appSwitchCount &&
+          other.workSeconds == this.workSeconds &&
+          other.communicationSeconds == this.communicationSeconds &&
+          other.socialSeconds == this.socialSeconds &&
+          other.videoSeconds == this.videoSeconds &&
+          other.gamesSeconds == this.gamesSeconds &&
+          other.browserSeconds == this.browserSeconds &&
+          other.productivitySeconds == this.productivitySeconds &&
+          other.healthSeconds == this.healthSeconds &&
+          other.navigationSeconds == this.navigationSeconds &&
+          other.otherSeconds == this.otherSeconds &&
+          other.computedAtUtc == this.computedAtUtc &&
+          other.version == this.version &&
+          other.syncedVersion == this.syncedVersion &&
+          other.rejectedVersion == this.rejectedVersion &&
+          other.rejectedCode == this.rejectedCode);
+}
+
+class DeviceUsageBucketsCompanion
+    extends UpdateCompanion<DeviceUsageBucketRow> {
+  final Value<DateTime> bucketStartUtc;
+  final Value<String> bucketStartTimeZone;
+  final Value<int> bucketStartUtcOffsetMinutes;
+  final Value<String?> missingReason;
+  final Value<int?> screenOnSeconds;
+  final Value<int?> unlockCount;
+  final Value<int?> appSwitchCount;
+  final Value<int?> workSeconds;
+  final Value<int?> communicationSeconds;
+  final Value<int?> socialSeconds;
+  final Value<int?> videoSeconds;
+  final Value<int?> gamesSeconds;
+  final Value<int?> browserSeconds;
+  final Value<int?> productivitySeconds;
+  final Value<int?> healthSeconds;
+  final Value<int?> navigationSeconds;
+  final Value<int?> otherSeconds;
+  final Value<DateTime> computedAtUtc;
+  final Value<int> version;
+  final Value<int?> syncedVersion;
+  final Value<int?> rejectedVersion;
+  final Value<String?> rejectedCode;
+  final Value<int> rowid;
+  const DeviceUsageBucketsCompanion({
+    this.bucketStartUtc = const Value.absent(),
+    this.bucketStartTimeZone = const Value.absent(),
+    this.bucketStartUtcOffsetMinutes = const Value.absent(),
+    this.missingReason = const Value.absent(),
+    this.screenOnSeconds = const Value.absent(),
+    this.unlockCount = const Value.absent(),
+    this.appSwitchCount = const Value.absent(),
+    this.workSeconds = const Value.absent(),
+    this.communicationSeconds = const Value.absent(),
+    this.socialSeconds = const Value.absent(),
+    this.videoSeconds = const Value.absent(),
+    this.gamesSeconds = const Value.absent(),
+    this.browserSeconds = const Value.absent(),
+    this.productivitySeconds = const Value.absent(),
+    this.healthSeconds = const Value.absent(),
+    this.navigationSeconds = const Value.absent(),
+    this.otherSeconds = const Value.absent(),
+    this.computedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncedVersion = const Value.absent(),
+    this.rejectedVersion = const Value.absent(),
+    this.rejectedCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeviceUsageBucketsCompanion.insert({
+    required DateTime bucketStartUtc,
+    required String bucketStartTimeZone,
+    required int bucketStartUtcOffsetMinutes,
+    this.missingReason = const Value.absent(),
+    this.screenOnSeconds = const Value.absent(),
+    this.unlockCount = const Value.absent(),
+    this.appSwitchCount = const Value.absent(),
+    this.workSeconds = const Value.absent(),
+    this.communicationSeconds = const Value.absent(),
+    this.socialSeconds = const Value.absent(),
+    this.videoSeconds = const Value.absent(),
+    this.gamesSeconds = const Value.absent(),
+    this.browserSeconds = const Value.absent(),
+    this.productivitySeconds = const Value.absent(),
+    this.healthSeconds = const Value.absent(),
+    this.navigationSeconds = const Value.absent(),
+    this.otherSeconds = const Value.absent(),
+    required DateTime computedAtUtc,
+    required int version,
+    this.syncedVersion = const Value.absent(),
+    this.rejectedVersion = const Value.absent(),
+    this.rejectedCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : bucketStartUtc = Value(bucketStartUtc),
+       bucketStartTimeZone = Value(bucketStartTimeZone),
+       bucketStartUtcOffsetMinutes = Value(bucketStartUtcOffsetMinutes),
+       computedAtUtc = Value(computedAtUtc),
+       version = Value(version);
+  static Insertable<DeviceUsageBucketRow> custom({
+    Expression<DateTime>? bucketStartUtc,
+    Expression<String>? bucketStartTimeZone,
+    Expression<int>? bucketStartUtcOffsetMinutes,
+    Expression<String>? missingReason,
+    Expression<int>? screenOnSeconds,
+    Expression<int>? unlockCount,
+    Expression<int>? appSwitchCount,
+    Expression<int>? workSeconds,
+    Expression<int>? communicationSeconds,
+    Expression<int>? socialSeconds,
+    Expression<int>? videoSeconds,
+    Expression<int>? gamesSeconds,
+    Expression<int>? browserSeconds,
+    Expression<int>? productivitySeconds,
+    Expression<int>? healthSeconds,
+    Expression<int>? navigationSeconds,
+    Expression<int>? otherSeconds,
+    Expression<DateTime>? computedAtUtc,
+    Expression<int>? version,
+    Expression<int>? syncedVersion,
+    Expression<int>? rejectedVersion,
+    Expression<String>? rejectedCode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (bucketStartUtc != null) 'bucket_start_utc': bucketStartUtc,
+      if (bucketStartTimeZone != null)
+        'bucket_start_time_zone': bucketStartTimeZone,
+      if (bucketStartUtcOffsetMinutes != null)
+        'bucket_start_utc_offset_minutes': bucketStartUtcOffsetMinutes,
+      if (missingReason != null) 'missing_reason': missingReason,
+      if (screenOnSeconds != null) 'screen_on_seconds': screenOnSeconds,
+      if (unlockCount != null) 'unlock_count': unlockCount,
+      if (appSwitchCount != null) 'app_switch_count': appSwitchCount,
+      if (workSeconds != null) 'work_seconds': workSeconds,
+      if (communicationSeconds != null)
+        'communication_seconds': communicationSeconds,
+      if (socialSeconds != null) 'social_seconds': socialSeconds,
+      if (videoSeconds != null) 'video_seconds': videoSeconds,
+      if (gamesSeconds != null) 'games_seconds': gamesSeconds,
+      if (browserSeconds != null) 'browser_seconds': browserSeconds,
+      if (productivitySeconds != null)
+        'productivity_seconds': productivitySeconds,
+      if (healthSeconds != null) 'health_seconds': healthSeconds,
+      if (navigationSeconds != null) 'navigation_seconds': navigationSeconds,
+      if (otherSeconds != null) 'other_seconds': otherSeconds,
+      if (computedAtUtc != null) 'computed_at_utc': computedAtUtc,
+      if (version != null) 'version': version,
+      if (syncedVersion != null) 'synced_version': syncedVersion,
+      if (rejectedVersion != null) 'rejected_version': rejectedVersion,
+      if (rejectedCode != null) 'rejected_code': rejectedCode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeviceUsageBucketsCompanion copyWith({
+    Value<DateTime>? bucketStartUtc,
+    Value<String>? bucketStartTimeZone,
+    Value<int>? bucketStartUtcOffsetMinutes,
+    Value<String?>? missingReason,
+    Value<int?>? screenOnSeconds,
+    Value<int?>? unlockCount,
+    Value<int?>? appSwitchCount,
+    Value<int?>? workSeconds,
+    Value<int?>? communicationSeconds,
+    Value<int?>? socialSeconds,
+    Value<int?>? videoSeconds,
+    Value<int?>? gamesSeconds,
+    Value<int?>? browserSeconds,
+    Value<int?>? productivitySeconds,
+    Value<int?>? healthSeconds,
+    Value<int?>? navigationSeconds,
+    Value<int?>? otherSeconds,
+    Value<DateTime>? computedAtUtc,
+    Value<int>? version,
+    Value<int?>? syncedVersion,
+    Value<int?>? rejectedVersion,
+    Value<String?>? rejectedCode,
+    Value<int>? rowid,
+  }) {
+    return DeviceUsageBucketsCompanion(
+      bucketStartUtc: bucketStartUtc ?? this.bucketStartUtc,
+      bucketStartTimeZone: bucketStartTimeZone ?? this.bucketStartTimeZone,
+      bucketStartUtcOffsetMinutes:
+          bucketStartUtcOffsetMinutes ?? this.bucketStartUtcOffsetMinutes,
+      missingReason: missingReason ?? this.missingReason,
+      screenOnSeconds: screenOnSeconds ?? this.screenOnSeconds,
+      unlockCount: unlockCount ?? this.unlockCount,
+      appSwitchCount: appSwitchCount ?? this.appSwitchCount,
+      workSeconds: workSeconds ?? this.workSeconds,
+      communicationSeconds: communicationSeconds ?? this.communicationSeconds,
+      socialSeconds: socialSeconds ?? this.socialSeconds,
+      videoSeconds: videoSeconds ?? this.videoSeconds,
+      gamesSeconds: gamesSeconds ?? this.gamesSeconds,
+      browserSeconds: browserSeconds ?? this.browserSeconds,
+      productivitySeconds: productivitySeconds ?? this.productivitySeconds,
+      healthSeconds: healthSeconds ?? this.healthSeconds,
+      navigationSeconds: navigationSeconds ?? this.navigationSeconds,
+      otherSeconds: otherSeconds ?? this.otherSeconds,
+      computedAtUtc: computedAtUtc ?? this.computedAtUtc,
+      version: version ?? this.version,
+      syncedVersion: syncedVersion ?? this.syncedVersion,
+      rejectedVersion: rejectedVersion ?? this.rejectedVersion,
+      rejectedCode: rejectedCode ?? this.rejectedCode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (bucketStartUtc.present) {
+      map['bucket_start_utc'] = Variable<DateTime>(bucketStartUtc.value);
+    }
+    if (bucketStartTimeZone.present) {
+      map['bucket_start_time_zone'] = Variable<String>(
+        bucketStartTimeZone.value,
+      );
+    }
+    if (bucketStartUtcOffsetMinutes.present) {
+      map['bucket_start_utc_offset_minutes'] = Variable<int>(
+        bucketStartUtcOffsetMinutes.value,
+      );
+    }
+    if (missingReason.present) {
+      map['missing_reason'] = Variable<String>(missingReason.value);
+    }
+    if (screenOnSeconds.present) {
+      map['screen_on_seconds'] = Variable<int>(screenOnSeconds.value);
+    }
+    if (unlockCount.present) {
+      map['unlock_count'] = Variable<int>(unlockCount.value);
+    }
+    if (appSwitchCount.present) {
+      map['app_switch_count'] = Variable<int>(appSwitchCount.value);
+    }
+    if (workSeconds.present) {
+      map['work_seconds'] = Variable<int>(workSeconds.value);
+    }
+    if (communicationSeconds.present) {
+      map['communication_seconds'] = Variable<int>(communicationSeconds.value);
+    }
+    if (socialSeconds.present) {
+      map['social_seconds'] = Variable<int>(socialSeconds.value);
+    }
+    if (videoSeconds.present) {
+      map['video_seconds'] = Variable<int>(videoSeconds.value);
+    }
+    if (gamesSeconds.present) {
+      map['games_seconds'] = Variable<int>(gamesSeconds.value);
+    }
+    if (browserSeconds.present) {
+      map['browser_seconds'] = Variable<int>(browserSeconds.value);
+    }
+    if (productivitySeconds.present) {
+      map['productivity_seconds'] = Variable<int>(productivitySeconds.value);
+    }
+    if (healthSeconds.present) {
+      map['health_seconds'] = Variable<int>(healthSeconds.value);
+    }
+    if (navigationSeconds.present) {
+      map['navigation_seconds'] = Variable<int>(navigationSeconds.value);
+    }
+    if (otherSeconds.present) {
+      map['other_seconds'] = Variable<int>(otherSeconds.value);
+    }
+    if (computedAtUtc.present) {
+      map['computed_at_utc'] = Variable<DateTime>(computedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncedVersion.present) {
+      map['synced_version'] = Variable<int>(syncedVersion.value);
+    }
+    if (rejectedVersion.present) {
+      map['rejected_version'] = Variable<int>(rejectedVersion.value);
+    }
+    if (rejectedCode.present) {
+      map['rejected_code'] = Variable<String>(rejectedCode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceUsageBucketsCompanion(')
+          ..write('bucketStartUtc: $bucketStartUtc, ')
+          ..write('bucketStartTimeZone: $bucketStartTimeZone, ')
+          ..write('bucketStartUtcOffsetMinutes: $bucketStartUtcOffsetMinutes, ')
+          ..write('missingReason: $missingReason, ')
+          ..write('screenOnSeconds: $screenOnSeconds, ')
+          ..write('unlockCount: $unlockCount, ')
+          ..write('appSwitchCount: $appSwitchCount, ')
+          ..write('workSeconds: $workSeconds, ')
+          ..write('communicationSeconds: $communicationSeconds, ')
+          ..write('socialSeconds: $socialSeconds, ')
+          ..write('videoSeconds: $videoSeconds, ')
+          ..write('gamesSeconds: $gamesSeconds, ')
+          ..write('browserSeconds: $browserSeconds, ')
+          ..write('productivitySeconds: $productivitySeconds, ')
+          ..write('healthSeconds: $healthSeconds, ')
+          ..write('navigationSeconds: $navigationSeconds, ')
+          ..write('otherSeconds: $otherSeconds, ')
+          ..write('computedAtUtc: $computedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('syncedVersion: $syncedVersion, ')
+          ..write('rejectedVersion: $rejectedVersion, ')
+          ..write('rejectedCode: $rejectedCode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DeviceUsageStatesTable extends DeviceUsageStates
+    with TableInfo<$DeviceUsageStatesTable, DeviceUsageStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceUsageStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _firstMeasuredAtUtcMeta =
+      const VerificationMeta('firstMeasuredAtUtc');
+  @override
+  late final GeneratedColumn<DateTime> firstMeasuredAtUtc =
+      GeneratedColumn<DateTime>(
+        'first_measured_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _processedUntilUtcMeta = const VerificationMeta(
+    'processedUntilUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> processedUntilUtc =
+      GeneratedColumn<DateTime>(
+        'processed_until_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastRunAtUtcMeta = const VerificationMeta(
+    'lastRunAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastRunAtUtc = GeneratedColumn<DateTime>(
+    'last_run_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastSuccessAtUtcMeta = const VerificationMeta(
+    'lastSuccessAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSuccessAtUtc =
+      GeneratedColumn<DateTime>(
+        'last_success_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastErrorCodeMeta = const VerificationMeta(
+    'lastErrorCode',
+  );
+  @override
+  late final GeneratedColumn<String> lastErrorCode = GeneratedColumn<String>(
+    'last_error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    firstMeasuredAtUtc,
+    processedUntilUtc,
+    lastRunAtUtc,
+    lastSuccessAtUtc,
+    lastErrorCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_usage_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceUsageStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('first_measured_at_utc')) {
+      context.handle(
+        _firstMeasuredAtUtcMeta,
+        firstMeasuredAtUtc.isAcceptableOrUnknown(
+          data['first_measured_at_utc']!,
+          _firstMeasuredAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('processed_until_utc')) {
+      context.handle(
+        _processedUntilUtcMeta,
+        processedUntilUtc.isAcceptableOrUnknown(
+          data['processed_until_utc']!,
+          _processedUntilUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_run_at_utc')) {
+      context.handle(
+        _lastRunAtUtcMeta,
+        lastRunAtUtc.isAcceptableOrUnknown(
+          data['last_run_at_utc']!,
+          _lastRunAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_success_at_utc')) {
+      context.handle(
+        _lastSuccessAtUtcMeta,
+        lastSuccessAtUtc.isAcceptableOrUnknown(
+          data['last_success_at_utc']!,
+          _lastSuccessAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error_code')) {
+      context.handle(
+        _lastErrorCodeMeta,
+        lastErrorCode.isAcceptableOrUnknown(
+          data['last_error_code']!,
+          _lastErrorCodeMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DeviceUsageStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceUsageStateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      firstMeasuredAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}first_measured_at_utc'],
+      ),
+      processedUntilUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}processed_until_utc'],
+      ),
+      lastRunAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_run_at_utc'],
+      ),
+      lastSuccessAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_success_at_utc'],
+      ),
+      lastErrorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error_code'],
+      ),
+    );
+  }
+
+  @override
+  $DeviceUsageStatesTable createAlias(String alias) {
+    return $DeviceUsageStatesTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceUsageStateRow extends DataClass
+    implements Insertable<DeviceUsageStateRow> {
+  final int id;
+
+  /// The first run with both the consent and usage access.
+  final DateTime? firstMeasuredAtUtc;
+
+  /// End of the last bucket written.
+  final DateTime? processedUntilUtc;
+  final DateTime? lastRunAtUtc;
+  final DateTime? lastSuccessAtUtc;
+
+  /// Stable code of the last failure; `null` after a success.
+  final String? lastErrorCode;
+  const DeviceUsageStateRow({
+    required this.id,
+    this.firstMeasuredAtUtc,
+    this.processedUntilUtc,
+    this.lastRunAtUtc,
+    this.lastSuccessAtUtc,
+    this.lastErrorCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || firstMeasuredAtUtc != null) {
+      map['first_measured_at_utc'] = Variable<DateTime>(firstMeasuredAtUtc);
+    }
+    if (!nullToAbsent || processedUntilUtc != null) {
+      map['processed_until_utc'] = Variable<DateTime>(processedUntilUtc);
+    }
+    if (!nullToAbsent || lastRunAtUtc != null) {
+      map['last_run_at_utc'] = Variable<DateTime>(lastRunAtUtc);
+    }
+    if (!nullToAbsent || lastSuccessAtUtc != null) {
+      map['last_success_at_utc'] = Variable<DateTime>(lastSuccessAtUtc);
+    }
+    if (!nullToAbsent || lastErrorCode != null) {
+      map['last_error_code'] = Variable<String>(lastErrorCode);
+    }
+    return map;
+  }
+
+  DeviceUsageStatesCompanion toCompanion(bool nullToAbsent) {
+    return DeviceUsageStatesCompanion(
+      id: Value(id),
+      firstMeasuredAtUtc: firstMeasuredAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firstMeasuredAtUtc),
+      processedUntilUtc: processedUntilUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(processedUntilUtc),
+      lastRunAtUtc: lastRunAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastRunAtUtc),
+      lastSuccessAtUtc: lastSuccessAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSuccessAtUtc),
+      lastErrorCode: lastErrorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastErrorCode),
+    );
+  }
+
+  factory DeviceUsageStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceUsageStateRow(
+      id: serializer.fromJson<int>(json['id']),
+      firstMeasuredAtUtc: serializer.fromJson<DateTime?>(
+        json['firstMeasuredAtUtc'],
+      ),
+      processedUntilUtc: serializer.fromJson<DateTime?>(
+        json['processedUntilUtc'],
+      ),
+      lastRunAtUtc: serializer.fromJson<DateTime?>(json['lastRunAtUtc']),
+      lastSuccessAtUtc: serializer.fromJson<DateTime?>(
+        json['lastSuccessAtUtc'],
+      ),
+      lastErrorCode: serializer.fromJson<String?>(json['lastErrorCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'firstMeasuredAtUtc': serializer.toJson<DateTime?>(firstMeasuredAtUtc),
+      'processedUntilUtc': serializer.toJson<DateTime?>(processedUntilUtc),
+      'lastRunAtUtc': serializer.toJson<DateTime?>(lastRunAtUtc),
+      'lastSuccessAtUtc': serializer.toJson<DateTime?>(lastSuccessAtUtc),
+      'lastErrorCode': serializer.toJson<String?>(lastErrorCode),
+    };
+  }
+
+  DeviceUsageStateRow copyWith({
+    int? id,
+    Value<DateTime?> firstMeasuredAtUtc = const Value.absent(),
+    Value<DateTime?> processedUntilUtc = const Value.absent(),
+    Value<DateTime?> lastRunAtUtc = const Value.absent(),
+    Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+    Value<String?> lastErrorCode = const Value.absent(),
+  }) => DeviceUsageStateRow(
+    id: id ?? this.id,
+    firstMeasuredAtUtc: firstMeasuredAtUtc.present
+        ? firstMeasuredAtUtc.value
+        : this.firstMeasuredAtUtc,
+    processedUntilUtc: processedUntilUtc.present
+        ? processedUntilUtc.value
+        : this.processedUntilUtc,
+    lastRunAtUtc: lastRunAtUtc.present ? lastRunAtUtc.value : this.lastRunAtUtc,
+    lastSuccessAtUtc: lastSuccessAtUtc.present
+        ? lastSuccessAtUtc.value
+        : this.lastSuccessAtUtc,
+    lastErrorCode: lastErrorCode.present
+        ? lastErrorCode.value
+        : this.lastErrorCode,
+  );
+  DeviceUsageStateRow copyWithCompanion(DeviceUsageStatesCompanion data) {
+    return DeviceUsageStateRow(
+      id: data.id.present ? data.id.value : this.id,
+      firstMeasuredAtUtc: data.firstMeasuredAtUtc.present
+          ? data.firstMeasuredAtUtc.value
+          : this.firstMeasuredAtUtc,
+      processedUntilUtc: data.processedUntilUtc.present
+          ? data.processedUntilUtc.value
+          : this.processedUntilUtc,
+      lastRunAtUtc: data.lastRunAtUtc.present
+          ? data.lastRunAtUtc.value
+          : this.lastRunAtUtc,
+      lastSuccessAtUtc: data.lastSuccessAtUtc.present
+          ? data.lastSuccessAtUtc.value
+          : this.lastSuccessAtUtc,
+      lastErrorCode: data.lastErrorCode.present
+          ? data.lastErrorCode.value
+          : this.lastErrorCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceUsageStateRow(')
+          ..write('id: $id, ')
+          ..write('firstMeasuredAtUtc: $firstMeasuredAtUtc, ')
+          ..write('processedUntilUtc: $processedUntilUtc, ')
+          ..write('lastRunAtUtc: $lastRunAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('lastErrorCode: $lastErrorCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    firstMeasuredAtUtc,
+    processedUntilUtc,
+    lastRunAtUtc,
+    lastSuccessAtUtc,
+    lastErrorCode,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceUsageStateRow &&
+          other.id == this.id &&
+          other.firstMeasuredAtUtc == this.firstMeasuredAtUtc &&
+          other.processedUntilUtc == this.processedUntilUtc &&
+          other.lastRunAtUtc == this.lastRunAtUtc &&
+          other.lastSuccessAtUtc == this.lastSuccessAtUtc &&
+          other.lastErrorCode == this.lastErrorCode);
+}
+
+class DeviceUsageStatesCompanion extends UpdateCompanion<DeviceUsageStateRow> {
+  final Value<int> id;
+  final Value<DateTime?> firstMeasuredAtUtc;
+  final Value<DateTime?> processedUntilUtc;
+  final Value<DateTime?> lastRunAtUtc;
+  final Value<DateTime?> lastSuccessAtUtc;
+  final Value<String?> lastErrorCode;
+  const DeviceUsageStatesCompanion({
+    this.id = const Value.absent(),
+    this.firstMeasuredAtUtc = const Value.absent(),
+    this.processedUntilUtc = const Value.absent(),
+    this.lastRunAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+  });
+  DeviceUsageStatesCompanion.insert({
+    this.id = const Value.absent(),
+    this.firstMeasuredAtUtc = const Value.absent(),
+    this.processedUntilUtc = const Value.absent(),
+    this.lastRunAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+  });
+  static Insertable<DeviceUsageStateRow> custom({
+    Expression<int>? id,
+    Expression<DateTime>? firstMeasuredAtUtc,
+    Expression<DateTime>? processedUntilUtc,
+    Expression<DateTime>? lastRunAtUtc,
+    Expression<DateTime>? lastSuccessAtUtc,
+    Expression<String>? lastErrorCode,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (firstMeasuredAtUtc != null)
+        'first_measured_at_utc': firstMeasuredAtUtc,
+      if (processedUntilUtc != null) 'processed_until_utc': processedUntilUtc,
+      if (lastRunAtUtc != null) 'last_run_at_utc': lastRunAtUtc,
+      if (lastSuccessAtUtc != null) 'last_success_at_utc': lastSuccessAtUtc,
+      if (lastErrorCode != null) 'last_error_code': lastErrorCode,
+    });
+  }
+
+  DeviceUsageStatesCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime?>? firstMeasuredAtUtc,
+    Value<DateTime?>? processedUntilUtc,
+    Value<DateTime?>? lastRunAtUtc,
+    Value<DateTime?>? lastSuccessAtUtc,
+    Value<String?>? lastErrorCode,
+  }) {
+    return DeviceUsageStatesCompanion(
+      id: id ?? this.id,
+      firstMeasuredAtUtc: firstMeasuredAtUtc ?? this.firstMeasuredAtUtc,
+      processedUntilUtc: processedUntilUtc ?? this.processedUntilUtc,
+      lastRunAtUtc: lastRunAtUtc ?? this.lastRunAtUtc,
+      lastSuccessAtUtc: lastSuccessAtUtc ?? this.lastSuccessAtUtc,
+      lastErrorCode: lastErrorCode ?? this.lastErrorCode,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (firstMeasuredAtUtc.present) {
+      map['first_measured_at_utc'] = Variable<DateTime>(
+        firstMeasuredAtUtc.value,
+      );
+    }
+    if (processedUntilUtc.present) {
+      map['processed_until_utc'] = Variable<DateTime>(processedUntilUtc.value);
+    }
+    if (lastRunAtUtc.present) {
+      map['last_run_at_utc'] = Variable<DateTime>(lastRunAtUtc.value);
+    }
+    if (lastSuccessAtUtc.present) {
+      map['last_success_at_utc'] = Variable<DateTime>(lastSuccessAtUtc.value);
+    }
+    if (lastErrorCode.present) {
+      map['last_error_code'] = Variable<String>(lastErrorCode.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceUsageStatesCompanion(')
+          ..write('id: $id, ')
+          ..write('firstMeasuredAtUtc: $firstMeasuredAtUtc, ')
+          ..write('processedUntilUtc: $processedUntilUtc, ')
+          ..write('lastRunAtUtc: $lastRunAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('lastErrorCode: $lastErrorCode')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5775,6 +7604,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HealthSyncStatesTable healthSyncStates = $HealthSyncStatesTable(
     this,
   );
+  late final $DeviceUsageBucketsTable deviceUsageBuckets =
+      $DeviceUsageBucketsTable(this);
+  late final $DeviceUsageStatesTable deviceUsageStates =
+      $DeviceUsageStatesTable(this);
   late final Index lifeEventsStartAt = Index(
     'life_events_start_at',
     'CREATE INDEX life_events_start_at ON life_events (start_at_utc)',
@@ -5795,6 +7628,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     lifeEvents,
     healthRecords,
     healthSyncStates,
+    deviceUsageBuckets,
+    deviceUsageStates,
     lifeEventsStartAt,
     healthRecordsKindStart,
   ];
@@ -8476,6 +10311,842 @@ typedef $$HealthSyncStatesTableProcessedTableManager =
       HealthSyncStateRow,
       PrefetchHooks Function()
     >;
+typedef $$DeviceUsageBucketsTableCreateCompanionBuilder =
+    DeviceUsageBucketsCompanion Function({
+      required DateTime bucketStartUtc,
+      required String bucketStartTimeZone,
+      required int bucketStartUtcOffsetMinutes,
+      Value<String?> missingReason,
+      Value<int?> screenOnSeconds,
+      Value<int?> unlockCount,
+      Value<int?> appSwitchCount,
+      Value<int?> workSeconds,
+      Value<int?> communicationSeconds,
+      Value<int?> socialSeconds,
+      Value<int?> videoSeconds,
+      Value<int?> gamesSeconds,
+      Value<int?> browserSeconds,
+      Value<int?> productivitySeconds,
+      Value<int?> healthSeconds,
+      Value<int?> navigationSeconds,
+      Value<int?> otherSeconds,
+      required DateTime computedAtUtc,
+      required int version,
+      Value<int?> syncedVersion,
+      Value<int?> rejectedVersion,
+      Value<String?> rejectedCode,
+      Value<int> rowid,
+    });
+typedef $$DeviceUsageBucketsTableUpdateCompanionBuilder =
+    DeviceUsageBucketsCompanion Function({
+      Value<DateTime> bucketStartUtc,
+      Value<String> bucketStartTimeZone,
+      Value<int> bucketStartUtcOffsetMinutes,
+      Value<String?> missingReason,
+      Value<int?> screenOnSeconds,
+      Value<int?> unlockCount,
+      Value<int?> appSwitchCount,
+      Value<int?> workSeconds,
+      Value<int?> communicationSeconds,
+      Value<int?> socialSeconds,
+      Value<int?> videoSeconds,
+      Value<int?> gamesSeconds,
+      Value<int?> browserSeconds,
+      Value<int?> productivitySeconds,
+      Value<int?> healthSeconds,
+      Value<int?> navigationSeconds,
+      Value<int?> otherSeconds,
+      Value<DateTime> computedAtUtc,
+      Value<int> version,
+      Value<int?> syncedVersion,
+      Value<int?> rejectedVersion,
+      Value<String?> rejectedCode,
+      Value<int> rowid,
+    });
+
+class $$DeviceUsageBucketsTableFilterComposer
+    extends Composer<_$AppDatabase, $DeviceUsageBucketsTable> {
+  $$DeviceUsageBucketsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get bucketStartUtc => $composableBuilder(
+    column: $table.bucketStartUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bucketStartTimeZone => $composableBuilder(
+    column: $table.bucketStartTimeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bucketStartUtcOffsetMinutes => $composableBuilder(
+    column: $table.bucketStartUtcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get missingReason => $composableBuilder(
+    column: $table.missingReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get screenOnSeconds => $composableBuilder(
+    column: $table.screenOnSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unlockCount => $composableBuilder(
+    column: $table.unlockCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get appSwitchCount => $composableBuilder(
+    column: $table.appSwitchCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get workSeconds => $composableBuilder(
+    column: $table.workSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get communicationSeconds => $composableBuilder(
+    column: $table.communicationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get socialSeconds => $composableBuilder(
+    column: $table.socialSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get videoSeconds => $composableBuilder(
+    column: $table.videoSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get gamesSeconds => $composableBuilder(
+    column: $table.gamesSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get browserSeconds => $composableBuilder(
+    column: $table.browserSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get productivitySeconds => $composableBuilder(
+    column: $table.productivitySeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get healthSeconds => $composableBuilder(
+    column: $table.healthSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get navigationSeconds => $composableBuilder(
+    column: $table.navigationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get otherSeconds => $composableBuilder(
+    column: $table.otherSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get computedAtUtc => $composableBuilder(
+    column: $table.computedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rejectedVersion => $composableBuilder(
+    column: $table.rejectedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rejectedCode => $composableBuilder(
+    column: $table.rejectedCode,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DeviceUsageBucketsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeviceUsageBucketsTable> {
+  $$DeviceUsageBucketsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get bucketStartUtc => $composableBuilder(
+    column: $table.bucketStartUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bucketStartTimeZone => $composableBuilder(
+    column: $table.bucketStartTimeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bucketStartUtcOffsetMinutes => $composableBuilder(
+    column: $table.bucketStartUtcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get missingReason => $composableBuilder(
+    column: $table.missingReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get screenOnSeconds => $composableBuilder(
+    column: $table.screenOnSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unlockCount => $composableBuilder(
+    column: $table.unlockCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get appSwitchCount => $composableBuilder(
+    column: $table.appSwitchCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get workSeconds => $composableBuilder(
+    column: $table.workSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get communicationSeconds => $composableBuilder(
+    column: $table.communicationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get socialSeconds => $composableBuilder(
+    column: $table.socialSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get videoSeconds => $composableBuilder(
+    column: $table.videoSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get gamesSeconds => $composableBuilder(
+    column: $table.gamesSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get browserSeconds => $composableBuilder(
+    column: $table.browserSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get productivitySeconds => $composableBuilder(
+    column: $table.productivitySeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get healthSeconds => $composableBuilder(
+    column: $table.healthSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get navigationSeconds => $composableBuilder(
+    column: $table.navigationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get otherSeconds => $composableBuilder(
+    column: $table.otherSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get computedAtUtc => $composableBuilder(
+    column: $table.computedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rejectedVersion => $composableBuilder(
+    column: $table.rejectedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rejectedCode => $composableBuilder(
+    column: $table.rejectedCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeviceUsageBucketsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeviceUsageBucketsTable> {
+  $$DeviceUsageBucketsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get bucketStartUtc => $composableBuilder(
+    column: $table.bucketStartUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bucketStartTimeZone => $composableBuilder(
+    column: $table.bucketStartTimeZone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bucketStartUtcOffsetMinutes => $composableBuilder(
+    column: $table.bucketStartUtcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get missingReason => $composableBuilder(
+    column: $table.missingReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get screenOnSeconds => $composableBuilder(
+    column: $table.screenOnSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unlockCount => $composableBuilder(
+    column: $table.unlockCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get appSwitchCount => $composableBuilder(
+    column: $table.appSwitchCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get workSeconds => $composableBuilder(
+    column: $table.workSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get communicationSeconds => $composableBuilder(
+    column: $table.communicationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get socialSeconds => $composableBuilder(
+    column: $table.socialSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get videoSeconds => $composableBuilder(
+    column: $table.videoSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get gamesSeconds => $composableBuilder(
+    column: $table.gamesSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get browserSeconds => $composableBuilder(
+    column: $table.browserSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get productivitySeconds => $composableBuilder(
+    column: $table.productivitySeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get healthSeconds => $composableBuilder(
+    column: $table.healthSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get navigationSeconds => $composableBuilder(
+    column: $table.navigationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get otherSeconds => $composableBuilder(
+    column: $table.otherSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get computedAtUtc => $composableBuilder(
+    column: $table.computedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedVersion => $composableBuilder(
+    column: $table.syncedVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rejectedVersion => $composableBuilder(
+    column: $table.rejectedVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rejectedCode => $composableBuilder(
+    column: $table.rejectedCode,
+    builder: (column) => column,
+  );
+}
+
+class $$DeviceUsageBucketsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeviceUsageBucketsTable,
+          DeviceUsageBucketRow,
+          $$DeviceUsageBucketsTableFilterComposer,
+          $$DeviceUsageBucketsTableOrderingComposer,
+          $$DeviceUsageBucketsTableAnnotationComposer,
+          $$DeviceUsageBucketsTableCreateCompanionBuilder,
+          $$DeviceUsageBucketsTableUpdateCompanionBuilder,
+          (
+            DeviceUsageBucketRow,
+            BaseReferences<
+              _$AppDatabase,
+              $DeviceUsageBucketsTable,
+              DeviceUsageBucketRow
+            >,
+          ),
+          DeviceUsageBucketRow,
+          PrefetchHooks Function()
+        > {
+  $$DeviceUsageBucketsTableTableManager(
+    _$AppDatabase db,
+    $DeviceUsageBucketsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceUsageBucketsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceUsageBucketsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceUsageBucketsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> bucketStartUtc = const Value.absent(),
+                Value<String> bucketStartTimeZone = const Value.absent(),
+                Value<int> bucketStartUtcOffsetMinutes = const Value.absent(),
+                Value<String?> missingReason = const Value.absent(),
+                Value<int?> screenOnSeconds = const Value.absent(),
+                Value<int?> unlockCount = const Value.absent(),
+                Value<int?> appSwitchCount = const Value.absent(),
+                Value<int?> workSeconds = const Value.absent(),
+                Value<int?> communicationSeconds = const Value.absent(),
+                Value<int?> socialSeconds = const Value.absent(),
+                Value<int?> videoSeconds = const Value.absent(),
+                Value<int?> gamesSeconds = const Value.absent(),
+                Value<int?> browserSeconds = const Value.absent(),
+                Value<int?> productivitySeconds = const Value.absent(),
+                Value<int?> healthSeconds = const Value.absent(),
+                Value<int?> navigationSeconds = const Value.absent(),
+                Value<int?> otherSeconds = const Value.absent(),
+                Value<DateTime> computedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int?> rejectedVersion = const Value.absent(),
+                Value<String?> rejectedCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceUsageBucketsCompanion(
+                bucketStartUtc: bucketStartUtc,
+                bucketStartTimeZone: bucketStartTimeZone,
+                bucketStartUtcOffsetMinutes: bucketStartUtcOffsetMinutes,
+                missingReason: missingReason,
+                screenOnSeconds: screenOnSeconds,
+                unlockCount: unlockCount,
+                appSwitchCount: appSwitchCount,
+                workSeconds: workSeconds,
+                communicationSeconds: communicationSeconds,
+                socialSeconds: socialSeconds,
+                videoSeconds: videoSeconds,
+                gamesSeconds: gamesSeconds,
+                browserSeconds: browserSeconds,
+                productivitySeconds: productivitySeconds,
+                healthSeconds: healthSeconds,
+                navigationSeconds: navigationSeconds,
+                otherSeconds: otherSeconds,
+                computedAtUtc: computedAtUtc,
+                version: version,
+                syncedVersion: syncedVersion,
+                rejectedVersion: rejectedVersion,
+                rejectedCode: rejectedCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime bucketStartUtc,
+                required String bucketStartTimeZone,
+                required int bucketStartUtcOffsetMinutes,
+                Value<String?> missingReason = const Value.absent(),
+                Value<int?> screenOnSeconds = const Value.absent(),
+                Value<int?> unlockCount = const Value.absent(),
+                Value<int?> appSwitchCount = const Value.absent(),
+                Value<int?> workSeconds = const Value.absent(),
+                Value<int?> communicationSeconds = const Value.absent(),
+                Value<int?> socialSeconds = const Value.absent(),
+                Value<int?> videoSeconds = const Value.absent(),
+                Value<int?> gamesSeconds = const Value.absent(),
+                Value<int?> browserSeconds = const Value.absent(),
+                Value<int?> productivitySeconds = const Value.absent(),
+                Value<int?> healthSeconds = const Value.absent(),
+                Value<int?> navigationSeconds = const Value.absent(),
+                Value<int?> otherSeconds = const Value.absent(),
+                required DateTime computedAtUtc,
+                required int version,
+                Value<int?> syncedVersion = const Value.absent(),
+                Value<int?> rejectedVersion = const Value.absent(),
+                Value<String?> rejectedCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceUsageBucketsCompanion.insert(
+                bucketStartUtc: bucketStartUtc,
+                bucketStartTimeZone: bucketStartTimeZone,
+                bucketStartUtcOffsetMinutes: bucketStartUtcOffsetMinutes,
+                missingReason: missingReason,
+                screenOnSeconds: screenOnSeconds,
+                unlockCount: unlockCount,
+                appSwitchCount: appSwitchCount,
+                workSeconds: workSeconds,
+                communicationSeconds: communicationSeconds,
+                socialSeconds: socialSeconds,
+                videoSeconds: videoSeconds,
+                gamesSeconds: gamesSeconds,
+                browserSeconds: browserSeconds,
+                productivitySeconds: productivitySeconds,
+                healthSeconds: healthSeconds,
+                navigationSeconds: navigationSeconds,
+                otherSeconds: otherSeconds,
+                computedAtUtc: computedAtUtc,
+                version: version,
+                syncedVersion: syncedVersion,
+                rejectedVersion: rejectedVersion,
+                rejectedCode: rejectedCode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeviceUsageBucketsTable, DeviceUsageBucketRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DeviceUsageBucketsTable,
+                    DeviceUsageBucketRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeviceUsageBucketsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeviceUsageBucketsTable,
+      DeviceUsageBucketRow,
+      $$DeviceUsageBucketsTableFilterComposer,
+      $$DeviceUsageBucketsTableOrderingComposer,
+      $$DeviceUsageBucketsTableAnnotationComposer,
+      $$DeviceUsageBucketsTableCreateCompanionBuilder,
+      $$DeviceUsageBucketsTableUpdateCompanionBuilder,
+      (
+        DeviceUsageBucketRow,
+        BaseReferences<
+          _$AppDatabase,
+          $DeviceUsageBucketsTable,
+          DeviceUsageBucketRow
+        >,
+      ),
+      DeviceUsageBucketRow,
+      PrefetchHooks Function()
+    >;
+typedef $$DeviceUsageStatesTableCreateCompanionBuilder =
+    DeviceUsageStatesCompanion Function({
+      Value<int> id,
+      Value<DateTime?> firstMeasuredAtUtc,
+      Value<DateTime?> processedUntilUtc,
+      Value<DateTime?> lastRunAtUtc,
+      Value<DateTime?> lastSuccessAtUtc,
+      Value<String?> lastErrorCode,
+    });
+typedef $$DeviceUsageStatesTableUpdateCompanionBuilder =
+    DeviceUsageStatesCompanion Function({
+      Value<int> id,
+      Value<DateTime?> firstMeasuredAtUtc,
+      Value<DateTime?> processedUntilUtc,
+      Value<DateTime?> lastRunAtUtc,
+      Value<DateTime?> lastSuccessAtUtc,
+      Value<String?> lastErrorCode,
+    });
+
+class $$DeviceUsageStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $DeviceUsageStatesTable> {
+  $$DeviceUsageStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get firstMeasuredAtUtc => $composableBuilder(
+    column: $table.firstMeasuredAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get processedUntilUtc => $composableBuilder(
+    column: $table.processedUntilUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastRunAtUtc => $composableBuilder(
+    column: $table.lastRunAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DeviceUsageStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeviceUsageStatesTable> {
+  $$DeviceUsageStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get firstMeasuredAtUtc => $composableBuilder(
+    column: $table.firstMeasuredAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get processedUntilUtc => $composableBuilder(
+    column: $table.processedUntilUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastRunAtUtc => $composableBuilder(
+    column: $table.lastRunAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeviceUsageStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeviceUsageStatesTable> {
+  $$DeviceUsageStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get firstMeasuredAtUtc => $composableBuilder(
+    column: $table.firstMeasuredAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get processedUntilUtc => $composableBuilder(
+    column: $table.processedUntilUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastRunAtUtc => $composableBuilder(
+    column: $table.lastRunAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => column,
+  );
+}
+
+class $$DeviceUsageStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeviceUsageStatesTable,
+          DeviceUsageStateRow,
+          $$DeviceUsageStatesTableFilterComposer,
+          $$DeviceUsageStatesTableOrderingComposer,
+          $$DeviceUsageStatesTableAnnotationComposer,
+          $$DeviceUsageStatesTableCreateCompanionBuilder,
+          $$DeviceUsageStatesTableUpdateCompanionBuilder,
+          (
+            DeviceUsageStateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $DeviceUsageStatesTable,
+              DeviceUsageStateRow
+            >,
+          ),
+          DeviceUsageStateRow,
+          PrefetchHooks Function()
+        > {
+  $$DeviceUsageStatesTableTableManager(
+    _$AppDatabase db,
+    $DeviceUsageStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceUsageStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceUsageStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceUsageStatesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime?> firstMeasuredAtUtc = const Value.absent(),
+                Value<DateTime?> processedUntilUtc = const Value.absent(),
+                Value<DateTime?> lastRunAtUtc = const Value.absent(),
+                Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+              }) => DeviceUsageStatesCompanion(
+                id: id,
+                firstMeasuredAtUtc: firstMeasuredAtUtc,
+                processedUntilUtc: processedUntilUtc,
+                lastRunAtUtc: lastRunAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                lastErrorCode: lastErrorCode,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime?> firstMeasuredAtUtc = const Value.absent(),
+                Value<DateTime?> processedUntilUtc = const Value.absent(),
+                Value<DateTime?> lastRunAtUtc = const Value.absent(),
+                Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+              }) => DeviceUsageStatesCompanion.insert(
+                id: id,
+                firstMeasuredAtUtc: firstMeasuredAtUtc,
+                processedUntilUtc: processedUntilUtc,
+                lastRunAtUtc: lastRunAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                lastErrorCode: lastErrorCode,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeviceUsageStatesTable, DeviceUsageStateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DeviceUsageStatesTable,
+                    DeviceUsageStateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeviceUsageStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeviceUsageStatesTable,
+      DeviceUsageStateRow,
+      $$DeviceUsageStatesTableFilterComposer,
+      $$DeviceUsageStatesTableOrderingComposer,
+      $$DeviceUsageStatesTableAnnotationComposer,
+      $$DeviceUsageStatesTableCreateCompanionBuilder,
+      $$DeviceUsageStatesTableUpdateCompanionBuilder,
+      (
+        DeviceUsageStateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $DeviceUsageStatesTable,
+          DeviceUsageStateRow
+        >,
+      ),
+      DeviceUsageStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8494,4 +11165,8 @@ class $AppDatabaseManager {
       $$HealthRecordsTableTableManager(_db, _db.healthRecords);
   $$HealthSyncStatesTableTableManager get healthSyncStates =>
       $$HealthSyncStatesTableTableManager(_db, _db.healthSyncStates);
+  $$DeviceUsageBucketsTableTableManager get deviceUsageBuckets =>
+      $$DeviceUsageBucketsTableTableManager(_db, _db.deviceUsageBuckets);
+  $$DeviceUsageStatesTableTableManager get deviceUsageStates =>
+      $$DeviceUsageStatesTableTableManager(_db, _db.deviceUsageStates);
 }

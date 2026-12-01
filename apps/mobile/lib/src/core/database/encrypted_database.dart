@@ -47,6 +47,9 @@ void applyEncryptionKey(CommonDatabase database, String hexKey) {
   database.execute("PRAGMA hexkey = '$hexKey'");
   // Reading the schema fails with SQLITE_NOTADB when the key is wrong.
   database.select('SELECT count(*) FROM sqlite_master');
+  // The background usage collection may write while the app opens
+  // (decision 0019): wait for its lock instead of failing.
+  database.execute('PRAGMA busy_timeout = 5000');
 }
 
 /// True when [error] means the file cannot be decrypted with the given key.

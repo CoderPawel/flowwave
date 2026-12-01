@@ -137,21 +137,31 @@ Rules:
 
 ```mermaid
 flowchart LR
-    ev["UsageStatsManager.queryEvents (since last run)"] --> filter["Keep screen, keyguard, and foreground-app events"]
+    ev["UsageStatsManager.queryEvents (since last run, plus four hours of context)"] --> filter["Keep nine event types: screen, keyguard, foreground app, startup, shutdown"]
     filter --> intervals["Build screen-on intervals in memory, map each foreground package to a category with a local table"]
     intervals --> buckets["Split into 30-minute buckets: screen-on seconds, unlocks, app switches, seconds per category"]
     buckets --> db[("On-device database")]
+    db -- "signed in, consented: POST /v1/device-usage" --> api["Sync API"]
     intervals -. "package names after categorizing, all other event types" .-> drop["Discarded in memory, never stored"]
 ```
 
-- Runs at least every few hours, because Android keeps usage events only for a
-  limited number of days.
-- Needs the user to grant Usage access in system settings. Without it, screen
-  use is missing with reason `no_consent`.
-- Per-app breakdowns are out of scope. Per-category totals were added by the
-  owner's plan (roadmap step 9); the storage format is decided in
-  [0012](0012-data-model.md) (`device_usage_buckets`), and step 9 implements the
-  collection.
+- Needs the `device_usage` consent and Android's usage access, granted by the
+  user in system settings. With the consent but without usage access, buckets
+  are missing with reason `no_consent`; they are computed again if access
+  arrives within three days. Without the consent nothing is read or stored.
+- A WorkManager job runs every three hours when the battery is not low;
+  collection also runs at app start, on return to the foreground (at most
+  every 30 minutes) and from "Update now". Android keeps usage events only for
+  a few days, so time older than three days that was never processed is
+  missing with reason `source_unavailable`.
+- Categories come, in order, from FlowWave's own package (`health`), a
+  built-in package table, built-in prefixes, the category the app declares to
+  Android, and otherwise `other`. The launcher and system UI count as screen
+  time in no category.
+- Per-app breakdowns are out of scope. Uploads carry only the bucket, its
+  zone, the totals and the per-category seconds; the server key is the device
+  and the bucket start, and a newer computation replaces an older one
+  ([0019](0019-device-usage-aggregation.md)).
 
 ## Estimates and suggestions
 
