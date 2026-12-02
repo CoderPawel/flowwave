@@ -22,8 +22,8 @@ is collected.
 | 6 | Self check-in | Yes | Done ([#7](https://github.com/CoderPawel/flowwave/pull/7), [0016](architecture/0016-self-check-in.md)) |
 | 7 | Lifestyle events and focus sessions | Yes | Done ([#8](https://github.com/CoderPawel/flowwave/pull/8), [0017](architecture/0017-lifestyle-events.md)) |
 | 8 | Health Connect | Yes | Done ([#9](https://github.com/CoderPawel/flowwave/pull/9), [0018](architecture/0018-health-connect-import.md), [device testing](testing/health-connect-device-testing.md)) |
-| 9 | Android device-usage aggregation | Yes | Done in a pull request ([0019](architecture/0019-device-usage-aggregation.md), [device testing](testing/device-usage-device-testing.md)) |
-| 10 | Offline-first synchronization | Yes | Planned |
+| 9 | Android device-usage aggregation | Yes | Done ([#10](https://github.com/CoderPawel/flowwave/pull/10), [0019](architecture/0019-device-usage-aggregation.md), [device testing](testing/device-usage-device-testing.md)) |
+| 10 | Offline-first synchronization | Yes | Done in a pull request ([0021](architecture/0021-offline-first-synchronization.md), [device testing](testing/sync-device-testing.md)) |
 | 11 | Rhythm engine v1 | Yes | Planned; needs decision A |
 | 12 | Energy Score and Intensity Debt | Yes | Planned; needs decision A |
 | 13 | Today dashboard | Yes | Planned |
@@ -219,6 +219,23 @@ requests `READ_HEALTH_DATA_IN_BACKGROUND` when Health Connect supports it
 ([0018](architecture/0018-health-connect-import.md)). Addition from step 9: the
 background upload can reuse the device usage WorkManager job and its headless
 engine ([0019](architecture/0019-device-usage-aggregation.md)).
+Implemented with an outbox status `dead_letter`, a new table
+`sync_category_states`, `POST /v1/sync/batch`, a Kotlin sync plugin and
+WorkManager job, and tests
+([0021](architecture/0021-offline-first-synchronization.md)). Further changes:
+the Health Connect background import is not included, because it needs
+`READ_HEALTH_DATA_IN_BACKGROUND`, its own consent text and device testing, so
+it stays a separate change; the background job is its own one-time job
+(`flowwave-sync`) scheduled for the next due time instead of the three-hourly
+device usage job, so a waiting change does not wait hours; the generic batch
+endpoint covers consent decisions, check-ins and lifestyle events, while
+Health Connect records and usage buckets keep their batch endpoints; defaults
+are 200 records per request (capped per endpoint), 8 attempts before dead
+letter and gzip above 8 KB, all set at build time; a refused change inside a
+batch is rejected like a single request, but Health Connect records and usage
+buckets refused for missing consent stay pending; the app and the background
+engine share process-wide locks for sync runs and token refreshes, because
+refresh tokens are single-use.
 
 **Step 11. Rhythm engine v1.** Adopted as written. Depends on decision A.
 Labels READY, FLOW, RECOVERY, and OVERDRIVE follow the wording rules in the
@@ -253,3 +270,4 @@ steps 3–12 exists and is not required for the Android pilot.
 | 2026-11-30 | Copilot prompt 7 (lifestyle events), pasted in full | Implemented as step 7. Changes from the prompt: step 3 tables reused with the prompt's labels mapped to stored values; unasked values stored as `not_recorded`; one idempotent `PUT /v1/life-events/{id}` with a version per change and deletion as a version; exercise logged as a `manual_entry` activity session; manual sleep entry moved to step 8. Prompt saved in [`docs/prompts`](prompts/prompt-07-lifestyle-events.md). |
 | 2026-11-30 | Copilot prompt 8 (Health Connect), pasted in full | Implemented as step 8. Changes from the prompt: calories, distance, HRV and oxygen saturation not read (rule 4) but listed as unused; background reading deferred to step 10; history up to 90 days; Kotlin channel instead of a Flutter package; heart rate as pooled 5-minute aggregates; manual sleep entry included; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-08-health-connect.md). |
 | 2026-11-30 | Copilot prompt 9 (device usage), pasted in full | Implemented as step 9. Changes from the prompt: package names never stored, also not on the phone; categories migrated from seven to the prompt's ten; declared Android categories read through `<queries>` without `QUERY_ALL_PACKAGES`; WorkManager from Kotlin with a headless engine instead of a Flutter plugin; missing buckets for time without usage access and for time older than Android's event retention; new consent text version; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-09-device-usage.md). |
+| 2026-12-02 | Copilot prompt 10 (synchronization), pasted in full | Implemented as step 10. Changes from the prompt: batch endpoint for record kinds only; Health Connect background import deferred; own one-time WorkManager job; equal jitter; dead letter after 8 attempts by default; offline failures not counted; process-wide locks for sync and token refresh; gzip above 8 KB only for upload endpoints. Prompt saved in [`docs/prompts`](prompts/prompt-10-sync.md). |

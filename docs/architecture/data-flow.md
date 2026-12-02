@@ -39,20 +39,25 @@ sequenceDiagram
     actor U as User
     participant UI as Android UI (notification, widget, app)
     participant DB as On-device database
-    participant W as Sync worker (WorkManager)
+    participant W as Sync (app, or WorkManager job when closed)
     participant API as Sync API
     participant PG as PostgreSQL
 
     U->>UI: Rate energy 4, focus 3
     UI->>DB: One transaction: insert check_in and outbox operation
     UI-->>U: Saved (works offline)
-    Note over W: Runs only if sync is on and network is available
-    W->>DB: Read pending operations (oldest first)
-    W->>API: POST /v1/sync/operations (batch)
-    API->>PG: One transaction: apply change and record operation_id
-    API-->>W: applied or replayed, per operation
-    W->>DB: Remove acknowledged operations from outbox
+    Note over W: Runs only while signed in and a validated network is available
+    W->>DB: Read due operations (oldest first)
+    W->>API: POST /v1/sync/batch (up to 100 operations, gzip above 8 KB)
+    API->>PG: Per operation: apply through its own service (version or ID makes it idempotent)
+    API-->>W: applied, replayed, rejected (code, field) or failed, per operation
+    W->>DB: Remove applied and replayed operations, mark refused ones, back off failed ones
 ```
+
+Since step 10 consent decisions, check-ins and lifestyle events are sent in
+batches through `POST /v1/sync/batch`; the single endpoints below stay for
+older app versions and are used when an API has no batch endpoint
+([0021](0021-offline-first-synchronization.md)).
 
 Check-ins (step 6) are written whole with `PUT /v1/check-ins/{id}`: the ID is
 created on the phone when the form opens and each saved edit raises a version,
@@ -200,9 +205,55 @@ flowchart LR
 - On the phone, a change and its upload operation are written in one
   transaction while sync is on; the operation ID is the record ID. Signing in
   enqueues everything not uploaded yet. Network errors, `5xx` and `429` are
-  retried with backoff; refused changes (`400`, `403`, `404`, `409`, `422`)
-  stay visible on the data and privacy screen
+  retried with exponential backoff and jitter; refused changes (`400`, `403`,
+  `404`, `409`, `422`) stay visible on the data and privacy screen
   ([0015](0015-flutter-app-architecture.md)).
+- Since step 10 ([0021](0021-offline-first-synchronization.md)): record
+  operations go in batches; after 8 failed attempts in a row (configurable) an
+  operation becomes dead letter until the user taps "Try again" or saves a
+  newer version; failures while the phone has no network are not counted;
+  sync waits for a network and runs as soon as one returns; a WorkManager job
+  syncs while the app is closed; the data and privacy screen shows the state
+  of each data category. Conflict rules are listed in 0021.
+
+### Synchronization state machine
+
+Each queued operation:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: change saved while signed in
+    Pending --> Sending: due, signed in, network available
+    Sending --> [*]: applied or replayed (operation removed, record marked synced)
+    Sending --> Rejected: refused (validation, conflict, forbidden, not found)
+    Sending --> Pending: transient failure, attempts below the limit (backoff with jitter)
+    Sending --> DeadLetter: transient failure, attempt limit reached
+    Sending --> Pending: no network, or 401 after refresh failed (not counted)
+    Sending --> Pending: process killed (resent after restart, server replays)
+    Rejected --> Pending: "Try again" or a newer version of the record
+    DeadLetter --> Pending: "Try again" or a newer version of the record
+    Pending --> [*]: sign-out deletes the queue
+```
+
+The scheduler:
+
+```mermaid
+stateDiagram-v2
+    [*] --> SignedOut
+    SignedOut --> Idle: sign-in
+    Idle --> Syncing: enqueue, start, resume, due retry, sync now, background job
+    Syncing --> Idle: queue empty
+    Syncing --> WaitingForRetry: transient failure or lock held by the other engine
+    Syncing --> WaitingForNetwork: network lost
+    Syncing --> NeedsSignIn: session ended
+    WaitingForRetry --> Syncing: retry due, sync now, network back
+    WaitingForNetwork --> Syncing: network back
+    NeedsSignIn --> Syncing: signed in again
+    Idle --> SignedOut: sign-out
+    WaitingForRetry --> SignedOut: sign-out
+    WaitingForNetwork --> SignedOut: sign-out
+    NeedsSignIn --> SignedOut: sign-out
+```
 
 ## Time handling
 

@@ -37,7 +37,9 @@ background sync job for this step.
 - Statuses: `pending`, `rejected` (refused by the server for good) and the new
   `dead_letter` (gave up after too many failed attempts). Nothing is sent
   twice at the same time: runs are serialized within the app and, through a
-  lock in the Android process, across Flutter engines.
+  lock in the Android process (`sync`, 2-minute lease renewed before every
+  request), across Flutter engines. A run that finds the lock held stops and
+  tries again in 30 seconds.
 
 ### Batches
 
@@ -50,6 +52,10 @@ background sync job for this step.
 - The phone groups consecutive due operations of these kinds into one
   request. Health Connect records and usage buckets keep their own batch
   endpoints.
+- Fallback: when the API answers the batch endpoint with `404` (an older
+  server), the phone sends single requests for the rest of the process; when
+  it refuses a batch as a whole (`400`, `413`), that group is sent singly, so
+  one malformed operation is refused alone.
 - **Maximum batch size** is one setting (`FLOWWAVE_SYNC_MAX_BATCH_SIZE`,
   default 200), clamped to each endpoint's limit: 100 operations, 200 Health
   Connect records, 200 usage buckets. A request body also stays under 90 KB
@@ -102,13 +108,19 @@ gzip is part of `dart:io` and of Express.
   scheduled for the next due time; it is cancelled when the queue is empty or
   at sign-out. When the app is running the job asks it to sync; otherwise a
   headless Flutter engine runs `syncBackgroundMain` and reports whether
-  operations remain, and WorkManager retries with exponential backoff.
+  operations remain, and WorkManager retries with exponential backoff (also
+  after 8 minutes without an answer). Scheduling from the app replaces the
+  job (`REPLACE`), so the latest due time counts; scheduling from inside the
+  running job appends (`APPEND_OR_REPLACE`), so the job does not cancel
+  itself.
 - **Two engines and rotating refresh tokens:** a refresh token is single-use
   and reuse signs every device out (0013). The token refresh therefore takes a
   lock held in the Android process, shared by both engines, and re-reads the
   stored tokens after acquiring it: if the other engine already refreshed, its
-  tokens are used. The lock has a 30-second lease, so an engine that dies
-  cannot block the other.
+  tokens are used; if the other engine signed out, this one signs out too.
+  The lock (`auth-refresh`) has a 30-second lease, so an engine that dies
+  cannot block the other. Without the Kotlin plugin (tests, other platforms)
+  both locks are local to the engine.
 - The Health Connect background import planned for this step in the roadmap
   is not included: it needs `READ_HEALTH_DATA_IN_BACKGROUND`, its own consent
   text and device testing; it stays a separate change.
@@ -117,9 +129,12 @@ gzip is part of `dart:io` and of Express.
 
 - The Health Connect and device usage uploads check the consent before every
   batch, not only once per run, and stop when it was withdrawn.
-- A record the server refuses with `consent_required` stays pending instead of
-  rejected, so it is sent once the consent is given again, or deleted with the
-  withdrawal.
+- A Health Connect record or usage bucket the server refuses with
+  `consent_required` stays pending instead of rejected, so it is sent once
+  the consent is given again, or deleted with the withdrawal. The upload
+  stops for that run.
+- A check-in or lifestyle event refused with `consent_required` inside a batch
+  is rejected like any refusal and can be sent again with "Try again".
 - A withdrawal with deletion is itself a queued consent decision; the server
   deletes the data when it records it (0014).
 
@@ -163,7 +178,7 @@ stateDiagram-v2
     Sending --> Rejected: refused (validation, conflict, forbidden, not found)
     Sending --> Pending: transient failure, attempts below the limit (backoff with jitter)
     Sending --> DeadLetter: transient failure, attempt limit reached
-    Sending --> Pending: 401 after refresh failed (paused until sign-in, not counted)
+    Sending --> Pending: no network, or 401 after refresh failed (not counted)
     Sending --> Pending: process killed (resent after restart, server replays)
     Rejected --> Pending: manual retry or a newer version of the record
     DeadLetter --> Pending: manual retry or a newer version of the record
@@ -176,7 +191,7 @@ stateDiagram-v2
     SignedOut --> Idle: sign-in
     Idle --> Syncing: enqueue, start, resume, due retry, sync now, background job
     Syncing --> Idle: queue empty
-    Syncing --> WaitingForRetry: transient failure
+    Syncing --> WaitingForRetry: transient failure or lock held by the other engine
     Syncing --> WaitingForNetwork: network lost
     Syncing --> NeedsSignIn: session ended
     WaitingForRetry --> Syncing: retry due, sync now, network back

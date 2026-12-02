@@ -18,6 +18,7 @@ apps/api/             NestJS API: config validation, structured logs, health, Sw
   src/importedRecords/  Idempotent imports of health samples, sleep, activity, and usage buckets
   src/healthImports/  POST /v1/health-imports: Health Connect uploads from the phone
   src/deviceUsage/    POST /v1/device-usage: phone usage buckets from the phone
+  src/sync/           POST /v1/sync/batch: consent decisions, check-ins and lifestyle events in one request
   src/seed/           Clearly marked synthetic records for development
 apps/web/             Next.js web panel with Tailwind (scaffold until step 15)
 apps/mobile/          Flutter Android app, offline-first (outside npm workspaces)
@@ -98,6 +99,10 @@ API endpoints are versioned under `/v1` and listed in Swagger UI and
   device usage, notifications, and analytics.
 - `/v1/account`: the account, deletion (password required), and data export
   jobs ([0014](docs/architecture/0014-consent-types-export-and-deletion.md)).
+- `POST /v1/sync/batch`: up to 100 consent decisions, check-ins and lifestyle
+  events, each applied through its own endpoint's rules with its own result;
+  gzip-compressed bodies are accepted
+  ([0021](docs/architecture/0021-offline-first-synchronization.md)).
 
 Try it locally (registration is on by default outside production):
 
@@ -175,7 +180,11 @@ The app works without an account; see [`apps/mobile/README.md`](apps/mobile/READ
 - **Sync** operations carry a client-generated ID. Repeating an operation
   returns the stored result; reusing an ID for a different change is rejected.
   Check-ins and lifestyle events are written whole with a version per edit,
-  so the highest version wins whatever the order of requests.
+  so the highest version wins whatever the order of requests. The phone
+  sends them in batches, retries with exponential backoff and jitter, gives
+  up after a configurable number of attempts until the user taps "Try
+  again", waits for a network, syncs in the background and shows the state
+  of each data category.
 - **Check-ins** take four taps, are saved on the phone first, and can be
   edited for 15 minutes. Optional reminders need the notifications consent
   and only open the form; their text never contains data.
