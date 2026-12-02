@@ -245,10 +245,10 @@ Lifestyle events are logged with the Today quick actions ([0017](../architecture
 
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
-| `id`, `user_id`, `bucket_start_at_utc`, `bucket_start_time_zone`, `bucket_start_utc_offset_minutes`, `bucket_duration_minutes` | Low | Derived | Rhythm engine | Schema only (step 11) | 30-minute slot of the day. |
-| `status`, `state`, `energy_level`, `confidence_ratio` | Derived health | Calculated | Today dashboard | Schema only (step 11) | Estimated rhythm state and its confidence. |
-| `calculation_version`, `explanation`, `computed_at_utc` | Low | Calculated | Explanations | Schema only (step 11) | Every result explains its factors (rule 10). |
-| `created_at_utc`, `updated_at_utc` | Low | Generated | Storage | Schema only (step 11) | Bookkeeping. |
+| `id`, `user_id`, `bucket_start_at_utc`, `bucket_start_time_zone`, `bucket_start_utc_offset_minutes`, `bucket_duration_minutes` | Low | Derived | Rhythm engine | Schema only (written once the engine runs in the API, step 12 or 13) | 30-minute slot of the day. |
+| `status`, `state`, `energy_level`, `confidence_ratio` | Derived health | Calculated | Today dashboard | Schema only (written once the engine runs in the API, step 12 or 13) | Estimated rhythm state and its confidence. |
+| `calculation_version`, `explanation`, `computed_at_utc` | Low | Calculated | Explanations | Schema only (written once the engine runs in the API, step 12 or 13) | Every result explains its factors (rule 10). |
+| `created_at_utc`, `updated_at_utc` | Low | Generated | Storage | Schema only (written once the engine runs in the API, step 12 or 13) | Bookkeeping. |
 
 ### `recommendations`
 

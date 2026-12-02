@@ -24,7 +24,7 @@ is collected.
 | 8 | Health Connect | Yes | Done ([#9](https://github.com/CoderPawel/flowwave/pull/9), [0018](architecture/0018-health-connect-import.md), [device testing](testing/health-connect-device-testing.md)) |
 | 9 | Android device-usage aggregation | Yes | Done ([#10](https://github.com/CoderPawel/flowwave/pull/10), [0019](architecture/0019-device-usage-aggregation.md), [device testing](testing/device-usage-device-testing.md)) |
 | 10 | Offline-first synchronization | Yes | Done in a pull request ([0021](architecture/0021-offline-first-synchronization.md), [device testing](testing/sync-device-testing.md)) |
-| 11 | Rhythm engine v1 | Yes | Planned; on the server ([0022](architecture/0022-rhythm-engine-on-server.md)) |
+| 11 | Rhythm engine v1 | Yes | Done in a pull request ([0023](architecture/0023-rhythm-engine-v1.md), [formulas](analytics/rhythm-engine-v1.md)); runs in the API from step 12 or 13 |
 | 12 | Energy Score and Intensity Debt | Yes | Planned; on the server ([0022](architecture/0022-rhythm-engine-on-server.md)) |
 | 13 | Today dashboard | Yes | Planned |
 | 14 | Recommendation engine | Yes | Planned |
@@ -235,15 +235,31 @@ buckets refused for missing consent stay pending; the app and the background
 engine share process-wide locks for sync runs and token refreshes, because
 refresh tokens are single-use.
 
-**Step 11. Rhythm engine v1.** Adopted as written. Runs on the server with its
-own consent (decision A, [0022](architecture/0022-rhythm-engine-on-server.md)).
-Labels READY, FLOW, RECOVERY, and OVERDRIVE follow the wording rules in the
-vision document.
+**Step 11. Rhythm engine v1.** Implemented as pure functions in
+`packages/analytics-engine` (`analyzeRhythm`, calculation version `1.0.0`,
+[0023](architecture/0023-rhythm-engine-v1.md)); formulas and thresholds in
+[rhythm engine v1](analytics/rhythm-engine-v1.md). Labels READY, FLOW,
+recovery and OVERDRIVE follow the wording rules in the vision document.
+Changes from the prompt: curves appear after 14 days with check-ins in the
+last 28 (MVP scope F10); the typical value uses check-ins within ±1.5 hours
+of each half hour; caffeine, meals and exercise are listed as context with
+no effect, because version 1 has no personal data on their direction or
+size; steps are used to recognize walking (heart rate is not read as load
+then) and as a daily baseline, not as a factor of their own; sleep
+regularity is shown next to the timing factor rather than as a separate
+effect; phone usage counts only for fully measured half hours. Because the
+prompt asks for pure functions, running the engine in the API, the server
+processing consent, storing results, recomputation after uploads and the
+read endpoint for the phone move to the first step that stores or shows
+results (step 12 or 13), with the results table changes they need.
 
 **Step 12. Energy Score and Intensity Debt.** Adopted as written. The current
-energy estimate becomes version 1 of the Energy Score configuration.
+energy estimate becomes version 1 of the Energy Score configuration. May
+take over the rhythm engine's integration from step 11 (see above).
 
-**Step 13. Today dashboard.** Adopted as written.
+**Step 13. Today dashboard.** Adopted as written. Needs the rhythm engine's
+integration (API, consent, stored results, phone cache) if step 12 did not
+add it.
 
 **Step 14. Recommendations.** Adopted as written.
 
@@ -271,3 +287,4 @@ steps 3–12 exists and is not required for the Android pilot.
 | 2026-11-30 | Copilot prompt 9 (device usage), pasted in full | Implemented as step 9. Changes from the prompt: package names never stored, also not on the phone; categories migrated from seven to the prompt's ten; declared Android categories read through `<queries>` without `QUERY_ALL_PACKAGES`; WorkManager from Kotlin with a headless engine instead of a Flutter plugin; missing buckets for time without usage access and for time older than Android's event retention; new consent text version; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-09-device-usage.md). |
 | 2026-12-02 | Copilot prompt 10 (synchronization), pasted in full | Implemented as step 10. Changes from the prompt: batch endpoint for record kinds only; Health Connect background import deferred; own one-time WorkManager job; equal jitter; dead letter after 8 attempts by default; offline failures not counted; process-wide locks for sync and token refresh; gzip above 8 KB only for upload endpoints. Prompt saved in [`docs/prompts`](prompts/prompt-10-sync.md). |
 | 2026-12-02 | Owner decision A | Server-side rhythm engine chosen as recommended; decision note [0022](architecture/0022-rhythm-engine-on-server.md). The data flow and system overview no longer plan estimates on the phone. |
+| 2026-12-02 | Copilot prompt 11 (rhythm engine), pasted in full | Implemented as step 11, engine only. Changes from the prompt: 14-day minimum from F10; ±1.5-hour window for the typical value; caffeine, meals and exercise as context without effect; steps for walking detection and a daily baseline; usage only for fully measured half hours; API, consent, storage and display deferred to step 12 or 13 ([0023](architecture/0023-rhythm-engine-v1.md)). Prompt saved in [`docs/prompts`](prompts/prompt-11-rhythm-engine.md). |

@@ -114,7 +114,7 @@ Items marked *recommended* are not implemented yet.
 | App lock (device credential or biometrics) | *Recommended* before the pilot; needs a decision on recovery |
 | Certificate pinning | *Recommended* to evaluate in the security review (step 17) |
 | Export of phone-only data | *Recommended*; planned with the first phone-only data |
-| Estimates computed on the server only with their own consent; withdrawal deletes the results ([0022](0022-rhythm-engine-on-server.md)) | Decided; implemented in step 11 |
+| Estimates computed on the server only with their own consent; withdrawal deletes the results ([0022](0022-rhythm-engine-on-server.md)) | Decided; the engine exists since step 11 but nothing runs it yet; consent and deletion arrive with its integration (step 12 or 13, [0023](0023-rhythm-engine-v1.md)) |
 
 ## Threats and mitigations
 
@@ -167,8 +167,9 @@ Items marked *recommended* are not implemented yet.
   both the device and the server.
 - A test proves that a Health Connect data type with revoked permission is not
   read and loses its consent scope (`health_import_service_test.dart`,
-  implemented in step 8); the scoring engine reports it as missing with
-  reason `no_consent` (step 11).
+  implemented in step 8); the rhythm engine reports it as missing with the
+  reason it is given, such as `no_consent` (`rhythmEngine.test.ts`, step 11),
+  and the API passes that reason once it runs the engine (step 12 or 13).
 - Logs from a full test run contain no health values (checked in CI by
   grepping test log output for known test values).
 - Account deletion removes every row for the user (existing SQL test, extended

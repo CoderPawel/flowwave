@@ -185,6 +185,11 @@ flowchart LR
 - Results are derived data: they carry their calculation version and input
   window, are recomputed when late or edited inputs arrive, and are deleted
   when the consent is withdrawn.
+- The rhythm engine (version 1, [0023](0023-rhythm-engine-v1.md)) reads the
+  28 days before the analyzed day and the day itself, up to the calculation
+  time; its formulas and thresholds are in
+  [rhythm engine v1](../analytics/rhythm-engine-v1.md). Since step 11 it
+  exists as pure functions; the API runs it from step 12 or 13.
 
 ## Synchronization, deletion, export
 
