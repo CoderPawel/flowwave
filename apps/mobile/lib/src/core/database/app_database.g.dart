@@ -1411,7 +1411,8 @@ class OutboxOperationRow extends DataClass
   final int attempts;
   final DateTime nextAttemptAtUtc;
 
-  /// `pending`, or `rejected` when the API refused it for good.
+  /// `pending`; `rejected` when the API refused it for good; `dead_letter`
+  /// after too many failed attempts (decision 0021).
   final String status;
 
   /// Stable failure code of the last attempt, never a server message.
@@ -7588,6 +7589,361 @@ class DeviceUsageStatesCompanion extends UpdateCompanion<DeviceUsageStateRow> {
   }
 }
 
+class $SyncCategoryStatesTable extends SyncCategoryStates
+    with TableInfo<$SyncCategoryStatesTable, SyncCategoryStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncCategoryStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastAttemptAtUtcMeta = const VerificationMeta(
+    'lastAttemptAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastAttemptAtUtc =
+      GeneratedColumn<DateTime>(
+        'last_attempt_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastSuccessAtUtcMeta = const VerificationMeta(
+    'lastSuccessAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSuccessAtUtc =
+      GeneratedColumn<DateTime>(
+        'last_success_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastErrorCodeMeta = const VerificationMeta(
+    'lastErrorCode',
+  );
+  @override
+  late final GeneratedColumn<String> lastErrorCode = GeneratedColumn<String>(
+    'last_error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    category,
+    lastAttemptAtUtc,
+    lastSuccessAtUtc,
+    lastErrorCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_category_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncCategoryStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('last_attempt_at_utc')) {
+      context.handle(
+        _lastAttemptAtUtcMeta,
+        lastAttemptAtUtc.isAcceptableOrUnknown(
+          data['last_attempt_at_utc']!,
+          _lastAttemptAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_success_at_utc')) {
+      context.handle(
+        _lastSuccessAtUtcMeta,
+        lastSuccessAtUtc.isAcceptableOrUnknown(
+          data['last_success_at_utc']!,
+          _lastSuccessAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error_code')) {
+      context.handle(
+        _lastErrorCodeMeta,
+        lastErrorCode.isAcceptableOrUnknown(
+          data['last_error_code']!,
+          _lastErrorCodeMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {category};
+  @override
+  SyncCategoryStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncCategoryStateRow(
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      lastAttemptAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_attempt_at_utc'],
+      ),
+      lastSuccessAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_success_at_utc'],
+      ),
+      lastErrorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error_code'],
+      ),
+    );
+  }
+
+  @override
+  $SyncCategoryStatesTable createAlias(String alias) {
+    return $SyncCategoryStatesTable(attachedDatabase, alias);
+  }
+}
+
+class SyncCategoryStateRow extends DataClass
+    implements Insertable<SyncCategoryStateRow> {
+  final String category;
+  final DateTime? lastAttemptAtUtc;
+  final DateTime? lastSuccessAtUtc;
+
+  /// Stable code of the last failure; `null` after a success.
+  final String? lastErrorCode;
+  const SyncCategoryStateRow({
+    required this.category,
+    this.lastAttemptAtUtc,
+    this.lastSuccessAtUtc,
+    this.lastErrorCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['category'] = Variable<String>(category);
+    if (!nullToAbsent || lastAttemptAtUtc != null) {
+      map['last_attempt_at_utc'] = Variable<DateTime>(lastAttemptAtUtc);
+    }
+    if (!nullToAbsent || lastSuccessAtUtc != null) {
+      map['last_success_at_utc'] = Variable<DateTime>(lastSuccessAtUtc);
+    }
+    if (!nullToAbsent || lastErrorCode != null) {
+      map['last_error_code'] = Variable<String>(lastErrorCode);
+    }
+    return map;
+  }
+
+  SyncCategoryStatesCompanion toCompanion(bool nullToAbsent) {
+    return SyncCategoryStatesCompanion(
+      category: Value(category),
+      lastAttemptAtUtc: lastAttemptAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastAttemptAtUtc),
+      lastSuccessAtUtc: lastSuccessAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSuccessAtUtc),
+      lastErrorCode: lastErrorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastErrorCode),
+    );
+  }
+
+  factory SyncCategoryStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncCategoryStateRow(
+      category: serializer.fromJson<String>(json['category']),
+      lastAttemptAtUtc: serializer.fromJson<DateTime?>(
+        json['lastAttemptAtUtc'],
+      ),
+      lastSuccessAtUtc: serializer.fromJson<DateTime?>(
+        json['lastSuccessAtUtc'],
+      ),
+      lastErrorCode: serializer.fromJson<String?>(json['lastErrorCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'category': serializer.toJson<String>(category),
+      'lastAttemptAtUtc': serializer.toJson<DateTime?>(lastAttemptAtUtc),
+      'lastSuccessAtUtc': serializer.toJson<DateTime?>(lastSuccessAtUtc),
+      'lastErrorCode': serializer.toJson<String?>(lastErrorCode),
+    };
+  }
+
+  SyncCategoryStateRow copyWith({
+    String? category,
+    Value<DateTime?> lastAttemptAtUtc = const Value.absent(),
+    Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+    Value<String?> lastErrorCode = const Value.absent(),
+  }) => SyncCategoryStateRow(
+    category: category ?? this.category,
+    lastAttemptAtUtc: lastAttemptAtUtc.present
+        ? lastAttemptAtUtc.value
+        : this.lastAttemptAtUtc,
+    lastSuccessAtUtc: lastSuccessAtUtc.present
+        ? lastSuccessAtUtc.value
+        : this.lastSuccessAtUtc,
+    lastErrorCode: lastErrorCode.present
+        ? lastErrorCode.value
+        : this.lastErrorCode,
+  );
+  SyncCategoryStateRow copyWithCompanion(SyncCategoryStatesCompanion data) {
+    return SyncCategoryStateRow(
+      category: data.category.present ? data.category.value : this.category,
+      lastAttemptAtUtc: data.lastAttemptAtUtc.present
+          ? data.lastAttemptAtUtc.value
+          : this.lastAttemptAtUtc,
+      lastSuccessAtUtc: data.lastSuccessAtUtc.present
+          ? data.lastSuccessAtUtc.value
+          : this.lastSuccessAtUtc,
+      lastErrorCode: data.lastErrorCode.present
+          ? data.lastErrorCode.value
+          : this.lastErrorCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncCategoryStateRow(')
+          ..write('category: $category, ')
+          ..write('lastAttemptAtUtc: $lastAttemptAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('lastErrorCode: $lastErrorCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(category, lastAttemptAtUtc, lastSuccessAtUtc, lastErrorCode);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncCategoryStateRow &&
+          other.category == this.category &&
+          other.lastAttemptAtUtc == this.lastAttemptAtUtc &&
+          other.lastSuccessAtUtc == this.lastSuccessAtUtc &&
+          other.lastErrorCode == this.lastErrorCode);
+}
+
+class SyncCategoryStatesCompanion
+    extends UpdateCompanion<SyncCategoryStateRow> {
+  final Value<String> category;
+  final Value<DateTime?> lastAttemptAtUtc;
+  final Value<DateTime?> lastSuccessAtUtc;
+  final Value<String?> lastErrorCode;
+  final Value<int> rowid;
+  const SyncCategoryStatesCompanion({
+    this.category = const Value.absent(),
+    this.lastAttemptAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncCategoryStatesCompanion.insert({
+    required String category,
+    this.lastAttemptAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : category = Value(category);
+  static Insertable<SyncCategoryStateRow> custom({
+    Expression<String>? category,
+    Expression<DateTime>? lastAttemptAtUtc,
+    Expression<DateTime>? lastSuccessAtUtc,
+    Expression<String>? lastErrorCode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (category != null) 'category': category,
+      if (lastAttemptAtUtc != null) 'last_attempt_at_utc': lastAttemptAtUtc,
+      if (lastSuccessAtUtc != null) 'last_success_at_utc': lastSuccessAtUtc,
+      if (lastErrorCode != null) 'last_error_code': lastErrorCode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncCategoryStatesCompanion copyWith({
+    Value<String>? category,
+    Value<DateTime?>? lastAttemptAtUtc,
+    Value<DateTime?>? lastSuccessAtUtc,
+    Value<String?>? lastErrorCode,
+    Value<int>? rowid,
+  }) {
+    return SyncCategoryStatesCompanion(
+      category: category ?? this.category,
+      lastAttemptAtUtc: lastAttemptAtUtc ?? this.lastAttemptAtUtc,
+      lastSuccessAtUtc: lastSuccessAtUtc ?? this.lastSuccessAtUtc,
+      lastErrorCode: lastErrorCode ?? this.lastErrorCode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (lastAttemptAtUtc.present) {
+      map['last_attempt_at_utc'] = Variable<DateTime>(lastAttemptAtUtc.value);
+    }
+    if (lastSuccessAtUtc.present) {
+      map['last_success_at_utc'] = Variable<DateTime>(lastSuccessAtUtc.value);
+    }
+    if (lastErrorCode.present) {
+      map['last_error_code'] = Variable<String>(lastErrorCode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncCategoryStatesCompanion(')
+          ..write('category: $category, ')
+          ..write('lastAttemptAtUtc: $lastAttemptAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('lastErrorCode: $lastErrorCode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7608,6 +7964,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $DeviceUsageBucketsTable(this);
   late final $DeviceUsageStatesTable deviceUsageStates =
       $DeviceUsageStatesTable(this);
+  late final $SyncCategoryStatesTable syncCategoryStates =
+      $SyncCategoryStatesTable(this);
   late final Index lifeEventsStartAt = Index(
     'life_events_start_at',
     'CREATE INDEX life_events_start_at ON life_events (start_at_utc)',
@@ -7630,6 +7988,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     healthSyncStates,
     deviceUsageBuckets,
     deviceUsageStates,
+    syncCategoryStates,
     lifeEventsStartAt,
     healthRecordsKindStart,
   ];
@@ -11147,6 +11506,217 @@ typedef $$DeviceUsageStatesTableProcessedTableManager =
       DeviceUsageStateRow,
       PrefetchHooks Function()
     >;
+typedef $$SyncCategoryStatesTableCreateCompanionBuilder =
+    SyncCategoryStatesCompanion Function({
+      required String category,
+      Value<DateTime?> lastAttemptAtUtc,
+      Value<DateTime?> lastSuccessAtUtc,
+      Value<String?> lastErrorCode,
+      Value<int> rowid,
+    });
+typedef $$SyncCategoryStatesTableUpdateCompanionBuilder =
+    SyncCategoryStatesCompanion Function({
+      Value<String> category,
+      Value<DateTime?> lastAttemptAtUtc,
+      Value<DateTime?> lastSuccessAtUtc,
+      Value<String?> lastErrorCode,
+      Value<int> rowid,
+    });
+
+class $$SyncCategoryStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncCategoryStatesTable> {
+  $$SyncCategoryStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncCategoryStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncCategoryStatesTable> {
+  $$SyncCategoryStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncCategoryStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncCategoryStatesTable> {
+  $$SyncCategoryStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncCategoryStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncCategoryStatesTable,
+          SyncCategoryStateRow,
+          $$SyncCategoryStatesTableFilterComposer,
+          $$SyncCategoryStatesTableOrderingComposer,
+          $$SyncCategoryStatesTableAnnotationComposer,
+          $$SyncCategoryStatesTableCreateCompanionBuilder,
+          $$SyncCategoryStatesTableUpdateCompanionBuilder,
+          (
+            SyncCategoryStateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $SyncCategoryStatesTable,
+              SyncCategoryStateRow
+            >,
+          ),
+          SyncCategoryStateRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncCategoryStatesTableTableManager(
+    _$AppDatabase db,
+    $SyncCategoryStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncCategoryStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncCategoryStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncCategoryStatesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> category = const Value.absent(),
+                Value<DateTime?> lastAttemptAtUtc = const Value.absent(),
+                Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncCategoryStatesCompanion(
+                category: category,
+                lastAttemptAtUtc: lastAttemptAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                lastErrorCode: lastErrorCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String category,
+                Value<DateTime?> lastAttemptAtUtc = const Value.absent(),
+                Value<DateTime?> lastSuccessAtUtc = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncCategoryStatesCompanion.insert(
+                category: category,
+                lastAttemptAtUtc: lastAttemptAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                lastErrorCode: lastErrorCode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncCategoryStatesTable, SyncCategoryStateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncCategoryStatesTable,
+                    SyncCategoryStateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncCategoryStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncCategoryStatesTable,
+      SyncCategoryStateRow,
+      $$SyncCategoryStatesTableFilterComposer,
+      $$SyncCategoryStatesTableOrderingComposer,
+      $$SyncCategoryStatesTableAnnotationComposer,
+      $$SyncCategoryStatesTableCreateCompanionBuilder,
+      $$SyncCategoryStatesTableUpdateCompanionBuilder,
+      (
+        SyncCategoryStateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $SyncCategoryStatesTable,
+          SyncCategoryStateRow
+        >,
+      ),
+      SyncCategoryStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11169,4 +11739,6 @@ class $AppDatabaseManager {
       $$DeviceUsageBucketsTableTableManager(_db, _db.deviceUsageBuckets);
   $$DeviceUsageStatesTableTableManager get deviceUsageStates =>
       $$DeviceUsageStatesTableTableManager(_db, _db.deviceUsageStates);
+  $$SyncCategoryStatesTableTableManager get syncCategoryStates =>
+      $$SyncCategoryStatesTableTableManager(_db, _db.syncCategoryStates);
 }

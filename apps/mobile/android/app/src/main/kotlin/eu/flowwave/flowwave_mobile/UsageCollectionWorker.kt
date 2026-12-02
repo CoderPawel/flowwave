@@ -66,6 +66,7 @@ class UsageCollectionWorker(
         val engine = FlutterEngine(applicationContext)
         try {
             engine.plugins.add(UsageStatsPlugin { ok -> finished.complete(ok) })
+            engine.plugins.add(SyncPlugin())
             engine.dartExecutor.executeDartEntrypoint(
                 DartExecutor.DartEntrypoint(loader.findAppBundlePath(), ENTRYPOINT),
             )

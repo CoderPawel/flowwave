@@ -201,7 +201,8 @@ class OutboxOperations extends Table {
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   DateTimeColumn get nextAttemptAtUtc => dateTime()();
 
-  /// `pending`, or `rejected` when the API refused it for good.
+  /// `pending`; `rejected` when the API refused it for good; `dead_letter`
+  /// after too many failed attempts (decision 0021).
   TextColumn get status => text().withDefault(const Constant('pending'))();
 
   /// Stable failure code of the last attempt, never a server message.
@@ -433,4 +434,20 @@ class DeviceUsageStates extends Table {
 
   @override
   List<String> get customConstraints => ['CHECK (id = 1)'];
+}
+
+/// Upload progress per data category (decision 0021): `consents`,
+/// `check_ins`, `life_events`, `health_data` or `device_usage`. Only times
+/// and stable error codes; account data, removed at sign-out.
+@DataClassName('SyncCategoryStateRow')
+class SyncCategoryStates extends Table {
+  TextColumn get category => text()();
+  DateTimeColumn get lastAttemptAtUtc => dateTime().nullable()();
+  DateTimeColumn get lastSuccessAtUtc => dateTime().nullable()();
+
+  /// Stable code of the last failure; `null` after a success.
+  TextColumn get lastErrorCode => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {category};
 }

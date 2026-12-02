@@ -3,6 +3,10 @@
     <!-- Sign-in and sync with the FlowWave API. Release builds allow HTTPS only
          (the default for targetSdk 28+); see decision 0013. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Sync waits for a validated internet connection and syncs when it
+         returns (decision 0021). Normal permission; only "online or not" is
+         read, never network names or addresses. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Check-in reminders (decision 0016): shown only after the user turns
          them on and grants the notifications consent. POST_NOTIFICATIONS is
          declared by flutter_local_notifications; reminders are inexact, so no

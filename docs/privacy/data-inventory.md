@@ -429,8 +429,18 @@ Account data: removed at sign-out. A single row.
 | Fields | Sensitivity | Source | Feature | Status | Why it is needed |
 | --- | --- | --- | --- | --- | --- |
 | `id`, `kind`, `payload` | Same as the queued record | App | Offline write queue | Collected | A change waiting for upload; the ID is the record ID, so uploads are idempotent. Consent decisions, check-ins and lifestyle events are queued; for a check-in or an event only its latest version waits. Health Connect rows wait in `health_records`; one operation (`health-upload`, payload only an import-run marker) uploads them in batches. Device usage buckets wait in `device_usage_buckets` and are uploaded the same way by `device-usage-upload`. |
-| `created_at_utc`, `attempts`, `next_attempt_at_utc`, `status` | Low | App | Offline write queue | Collected | Order, retry with backoff, and refused changes. |
+| `created_at_utc`, `attempts`, `next_attempt_at_utc`, `status` | Low | App | Offline write queue | Collected | Order, retry with backoff and jitter, refused changes (`rejected`) and changes given up after too many failed attempts (`dead_letter`, [0021](../architecture/0021-offline-first-synchronization.md)). |
 | `last_error` | Low | App | Offline write queue | Collected | A stable error code such as `validation_failed:scopes`; never a server message or record content. |
+
+### Phone table `sync_category_states`
+
+Account data: removed at sign-out ([0021](../architecture/0021-offline-first-synchronization.md)).
+One row per data category; only times and codes, no record content.
+
+| Fields | Sensitivity | Source | Feature | Status | Why it is needed |
+| --- | --- | --- | --- | --- | --- |
+| `category` | Low | App | Sync status | Collected | `consents`, `check_ins`, `life_events`, `health_data` or `device_usage`. |
+| `last_attempt_at_utc`, `last_success_at_utc`, `last_error_code` | Low | App | Sync status | Collected | When uploads of the category last ran and succeeded, and the stable code of the last failure, shown on the data and privacy screen. |
 
 ### Phone secure storage
 

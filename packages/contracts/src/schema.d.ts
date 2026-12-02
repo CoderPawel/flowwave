@@ -329,6 +329,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sync/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply up to 100 queued phone operations (consent decisions, check-ins, lifestyle events) in order (decision 0021). Each is applied like its single endpoint and gets its own result; sending a batch again is safe. Bodies larger than 8 KB may be sent with Content-Encoding: gzip; the 100 KB limit applies after inflating. */
+        post: operations["SyncBatchController_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -696,6 +713,32 @@ export interface components {
         DeviceUsageBatchResponse: {
             /** @description One result per bucket, in request order. */
             results: components["schemas"]["DeviceUsageBucketResult"][];
+        };
+        SyncBatchRequest: {
+            /** @description Each operation is {operationId, kind, payload}. kind is one of consent_decision, check_in, life_event. operationId is the record ID of a check-in or lifestyle event (the {id} of its PUT endpoint) or the decision ID of a consent decision (equal to payload.id). payload is the request body of the single endpoint: PUT /v1/check-ins/{id}, PUT /v1/life-events/{id} or POST /v1/consents. Each operation ID may appear once per batch. Operations are applied in order. */
+            operations: {
+                [key: string]: unknown;
+            }[];
+        };
+        SyncBatchOperationResult: {
+            /** Format: uuid */
+            operationId: string;
+            /**
+             * @description applied: stored or changed. replayed: already stored or superseded by a newer version; nothing changed. rejected: refused for good, see code; sending the same payload again cannot succeed. failed: unexpected server error for this operation; send it again later.
+             * @enum {string}
+             */
+            outcome: "applied" | "replayed" | "rejected" | "failed";
+            /**
+             * @description Why an operation was rejected.
+             * @enum {string}
+             */
+            code?: "validation_failed" | "consent_required" | "forbidden_data" | "idempotency_conflict" | "conflict" | "not_found";
+            /** @description The invalid or conflicting field, for validation_failed and conflict. */
+            field?: string;
+        };
+        SyncBatchResponse: {
+            /** @description One result per operation, in request order. */
+            results: components["schemas"]["SyncBatchOperationResult"][];
         };
     };
     responses: never;
@@ -1237,6 +1280,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceUsageBatchResponse"];
+                };
+            };
+        };
+    };
+    SyncBatchController_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncBatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncBatchResponse"];
                 };
             };
         };

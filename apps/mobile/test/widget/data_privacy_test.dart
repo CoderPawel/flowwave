@@ -40,9 +40,11 @@ void main() {
     var serverUp = false;
     app.server.handler = (request) {
       if (!serverUp) return const FakeResponse(503);
-      return request.path == '/v1/consents/history'
-          ? FakeResponse.json([])
-          : FakeResponse.json({'replayed': false}, status: 201);
+      return switch (request.path) {
+        '/v1/consents/history' => FakeResponse.json([]),
+        '/v1/sync/batch' => batchResponse(request),
+        _ => FakeResponse.json({'replayed': false}, status: 201),
+      };
     };
     await app.pump(tester);
     await _openDataPrivacy(tester);
@@ -55,8 +57,85 @@ void main() {
     serverUp = true;
     await tapInList(tester, find.text('Sync now'));
 
-    expect(find.text('Everything is uploaded.'), findsOneWidget);
     expect(find.text('Sync finished.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Everything is uploaded.'), -200);
+    expect(find.text('Everything is uploaded.'), findsOneWidget);
+  });
+
+  testWidgets('signed in: status per data category, "Try again" and '
+      'waiting for network', (tester) async {
+    final app = TestApp();
+    await app.completeOnboarding();
+    await app.signIn();
+    var fixed = false;
+    app.server.handler = (request) => switch (request.path) {
+      '/v1/consents/history' => FakeResponse.json([]),
+      '/v1/sync/batch' =>
+        fixed
+            ? batchResponse(request)
+            : batchResponse(
+                request,
+                outcome: 'rejected',
+                outcomeOf: (_) => {
+                  'code': 'validation_failed',
+                  'field': 'policyVersion',
+                },
+              ),
+      _ => const FakeResponse(404),
+    };
+    await app.pump(tester);
+    await _openDataPrivacy(tester);
+
+    await tester.tap(find.byKey(const ValueKey('consent-notifications')));
+    await settle(tester);
+    const consents = ValueKey('sync-category-consents-status');
+    await tester.scrollUntilVisible(find.byKey(consents), 200);
+    expect(
+      tester.widget<Text>(find.byKey(consents)).data,
+      'The server refused 1 change.',
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey('sync-category-check_ins-status')),
+          )
+          .data,
+      'Up to date',
+    );
+
+    fixed = true;
+    await tapInList(
+      tester,
+      find.byKey(const ValueKey('sync-category-consents-retry')),
+    );
+    expect(find.text('Sync finished.'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(consents)).data,
+      startsWith('Up to date. Last upload:'),
+    );
+    expect(
+      find.byKey(const ValueKey('sync-category-consents-retry')),
+      findsNothing,
+    );
+
+    app.network.online = false;
+    await settle(tester);
+    final toggle = find.byKey(const ValueKey('consent-notifications'));
+    await tester.scrollUntilVisible(toggle, -200);
+    await tester.ensureVisible(toggle);
+    await settle(tester);
+    await tester.tap(toggle);
+    await settle(tester);
+    await tester.scrollUntilVisible(find.byKey(consents), 200);
+    expect(find.byKey(const ValueKey('sync-offline')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(consents)).data,
+      '1 change is waiting for a network connection.',
+    );
+    final batches = app.server.requests.where(
+      (r) => r.path == '/v1/sync/batch',
+    );
+    expect(batches, hasLength(2), reason: 'nothing is sent while offline');
   });
 
   testWidgets('deleting data on this phone returns to the welcome flow', (

@@ -8,5 +8,6 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(HealthConnectPlugin())
         flutterEngine.plugins.add(UsageStatsPlugin())
+        flutterEngine.plugins.add(SyncPlugin())
     }
 }

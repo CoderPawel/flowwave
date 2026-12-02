@@ -8,6 +8,7 @@ import '../../generated_migrations/schema_v1.dart' as v1;
 import '../../generated_migrations/schema_v2.dart' as v2;
 import '../../generated_migrations/schema_v3.dart' as v3;
 import '../../generated_migrations/schema_v4.dart' as v4;
+import '../../generated_migrations/schema_v5.dart' as v5;
 
 /// Every schema version is kept in `drift_schemas/`; the helpers in
 /// `test/generated_migrations/` are generated from it
@@ -22,9 +23,9 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  const latest = 5;
+  const latest = 6;
 
-  for (final from in [1, 2, 3, 4]) {
+  for (final from in [1, 2, 3, 4, 5]) {
     test('upgrading from version $from gives the newest schema', () async {
       final connection = await verifier.startAt(from);
       final db = AppDatabase(connection);
@@ -158,5 +159,29 @@ void main() {
       throwsA(anything),
       reason: 'a missing bucket has no measurements',
     );
+  });
+
+  test('upgrading from version 5 keeps the queue and adds empty sync '
+      'states', () async {
+    final schema = await verifier.schemaAt(5);
+    final old = v5.DatabaseAtV5(schema.newConnection());
+    await old.customStatement('INSERT INTO local_settings (id) VALUES (1)');
+    await old.customStatement(
+      'INSERT INTO outbox_operations '
+      '(id, kind, payload, created_at_utc, next_attempt_at_utc, attempts, '
+      'status, last_error) '
+      "VALUES ('op-1', 'check_in', '{}', '2026-11-28T09:00:00.000Z', "
+      "'2026-11-28T09:30:00.000Z', 2, 'pending', 'network')",
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, latest);
+
+    final operation = await db.select(db.outboxOperations).getSingle();
+    expect(operation.attempts, 2);
+    expect(operation.lastError, 'network');
+    expect(await db.select(db.syncCategoryStates).get(), isEmpty);
   });
 }

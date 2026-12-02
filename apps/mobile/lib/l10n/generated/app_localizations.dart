@@ -857,7 +857,7 @@ abstract class AppLocalizations {
   /// Number of refused changes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{The server refused 1 change. It will not be retried.} other{The server refused {count} changes. They will not be retried.}}'**
+  /// **'{count, plural, =1{1 change was refused or stopped. It is not retried automatically.} other{{count} changes were refused or stopped. They are not retried automatically.}}'**
   String syncRejected(int count);
 
   /// Starts sync.
@@ -2484,6 +2484,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FlowWave is not a medical device. Phone usage is one rhythm input, not a diagnosis.'**
   String get deviceUsageNotMedical;
+
+  /// Sync state and result while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a network connection. FlowWave syncs as soon as you are online again.'**
+  String get syncWaitingForNetwork;
+
+  /// Heading above the sync status per data category.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload state per kind of data'**
+  String get syncCategoriesHint;
+
+  /// Data category in the sync status.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent decisions'**
+  String get syncCategoryConsents;
+
+  /// Data category in the sync status.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins'**
+  String get syncCategoryCheckIns;
+
+  /// Data category in the sync status.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle events'**
+  String get syncCategoryLifeEvents;
+
+  /// Data category in the sync status.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect data'**
+  String get syncCategoryHealthData;
+
+  /// Data category in the sync status.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone usage'**
+  String get syncCategoryDeviceUsage;
+
+  /// Sync status of a data category.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get syncConditionUpToDate;
+
+  /// Sync status of a data category with the time of the last successful upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date. Last upload: {time}'**
+  String syncConditionUpToDateSince(String time);
+
+  /// Sync status of a data category.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change is being uploaded.} other{{count} changes are being uploaded.}}'**
+  String syncConditionWaiting(int count);
+
+  /// Sync status of a data category.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change is waiting for a network connection.} other{{count} changes are waiting for a network connection.}}'**
+  String syncConditionWaitingForNetwork(int count);
+
+  /// Sync status of a data category after a temporary failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. FlowWave tries again at {time}.'**
+  String syncConditionRetrying(String time);
+
+  /// Sync status of a data category after the session ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting until you sign in again.'**
+  String get syncConditionNeedsSignIn;
+
+  /// Sync status of a data category.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The server refused 1 change.} other{The server refused {count} changes.}}'**
+  String syncConditionRefused(int count);
+
+  /// Sync status of a data category with dead-letter operations.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change could not be uploaded after several tries. Automatic retries stopped.} other{{count} changes could not be uploaded after several tries. Automatic retries stopped.}}'**
+  String syncConditionFailed(int count);
+
+  /// Sends refused or stopped changes of one data category again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get syncTryAgain;
 }
 
 class _AppLocalizationsDelegate

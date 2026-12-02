@@ -1,6 +1,6 @@
 # 0015. Flutter app architecture
 
-- Status: Accepted
+- Status: Accepted; the generic sync endpoint, dead letter, network awareness and background sync planned here are decided in [0021](0021-offline-first-synchronization.md)
 - Date: 2026-11-28
 - Implements: roadmap step 5 ([prompt 5](../prompts/prompt-05-flutter-foundation.md)); builds on [0009](0009-flutter-mobile-app.md), [0007](0007-android-offline-first-storage.md) and [0013](0013-authentication-and-sessions.md)
 

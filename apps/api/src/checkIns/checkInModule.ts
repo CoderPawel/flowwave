@@ -5,5 +5,6 @@ import { CheckInService } from './checkInService.js';
 @Module({
   controllers: [CheckInController],
   providers: [CheckInService],
+  exports: [CheckInService],
 })
 export class CheckInModule {}

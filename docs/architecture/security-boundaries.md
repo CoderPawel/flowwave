@@ -94,6 +94,9 @@ Items marked *recommended* are not implemented yet.
 | Android backup disabled for the database and the key | Implemented |
 | Nothing leaves the phone without an account; consent applies on the phone at once | Implemented |
 | Upload queue keyed by record ID (idempotent); refused changes stay visible, never retried silently | Implemented |
+| Sync retries with jittered backoff, gives up after a configurable number of attempts (dead letter) and retries refused or stopped changes only when the user taps "Try again" ([0021](0021-offline-first-synchronization.md)) | Implemented |
+| Sync logs on the phone take enumerated events, categories, stable codes and counts only, and are printed in debug builds only; API request logs keep id, method, path, status and duration, now also for Health Connect uploads, which a too broad path filter used to skip | Implemented |
+| Token refresh holds a lock shared by the app and the background sync engine and re-reads the stored tokens first, so a single-use refresh token is never sent twice | Implemented |
 | Sign-out deletes tokens and account data, warning about changes not uploaded yet | Implemented |
 | Screens show localized messages for each failure type, never raw server messages; stored errors are stable codes | Implemented |
 | Every column stored on the phone is listed in the data inventory (checked by a test) | Implemented |
@@ -123,7 +126,7 @@ Items marked *recommended* are not implemented yet.
 | Repudiation | Dispute over what the user consented to | Append-only consent log with policy version and zoned timestamp; updates blocked by a database trigger. |
 | Information disclosure | Lost phone, cloud backup, logs | Encrypted local database, backup exclusion, no health data in logs or lock-screen notifications. |
 | Information disclosure | Collecting more than needed | Data inventory as the source of truth; privacy guard rejects forbidden fields; screen use aggregated in memory. |
-| Denial of service | Very large sync batches, request floods | Request rate limits on the API (implemented); Health Connect imports limited to 200 records and 50 sources per request (implemented, step 8); sync batch size limits (step 10). |
+| Denial of service | Very large sync batches, request floods | Request rate limits on the API (implemented); Health Connect imports limited to 200 records and 50 sources per request (implemented, step 8); sync batches limited to 100 operations, request bodies to 100 KB after inflating gzip (implemented, step 10). |
 | Elevation of privilege | Database compromise through the API | Least-privilege database role; parameterized queries only. |
 
 ## User rights (GDPR)

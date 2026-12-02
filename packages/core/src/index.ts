@@ -12,4 +12,5 @@ export * from './privacy/forbiddenData.js';
 export * from './sync/syncOperation.js';
 export * from './sync/outbox.js';
 export * from './sync/versionedWrite.js';
+export * from './sync/syncBatch.js';
 export * from './scoring/energyEstimate.js';

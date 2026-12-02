@@ -95,6 +95,19 @@ user signs in ([decision 0013](../../docs/architecture/0013-authentication-and-s
   is the record ID, so a repeated upload is a no-op on the server. Network
   errors, `5xx` and `429` retry with backoff up to one hour; refused changes
   stay visible on the data and privacy screen.
+- Since step 10 ([decision 0021](../../docs/architecture/0021-offline-first-synchronization.md)):
+  consent decisions, check-ins and lifestyle events go in batches to
+  `POST /v1/sync/batch`; retries wait with "equal jitter"; after the
+  configured number of failed attempts an operation becomes `dead_letter`
+  until "Try again" on its data category; failures without a network are not
+  counted. `SyncScheduler` waits for a validated network (`NetworkMonitor`)
+  and keeps the WorkManager job `flowwave-sync` scheduled while operations
+  wait; a headless engine runs `syncBackgroundMain` when the app is closed.
+  Runs and token refreshes take locks held in the Android process
+  (`SyncPlugin.kt`), so both engines never send or refresh at once.
+  `SyncLog` prints event names, categories, codes and counts in debug builds
+  only. Large Health Connect, usage and batch bodies are sent gzip-compressed.
+  Device checks: [checklist](../../docs/testing/sync-device-testing.md).
 - All errors become an `AppFailure` (`core/errors`), and screens show a
   localized message for each case.
 
@@ -108,6 +121,15 @@ flutter run --dart-define=FLOWWAVE_API_BASE_URL=http://10.0.2.2:3000/
 Debug builds may use plain HTTP to `10.0.2.2` and `localhost` only
 (`android/app/src/debug/res/xml/network_security_config.xml`); release builds
 use HTTPS only.
+
+Sync settings, also set at build time (values outside the range are
+clamped):
+
+| Define | Default | Range | Meaning |
+| --- | --- | --- | --- |
+| `FLOWWAVE_SYNC_MAX_BATCH_SIZE` | 200 | 1–200 | Operations or records per request, capped by each endpoint's own limit (100 for `/v1/sync/batch`). |
+| `FLOWWAVE_SYNC_MAX_ATTEMPTS` | 8 | 1–50 | Failed attempts in a row before an operation stops retrying (dead letter). |
+| `FLOWWAVE_SYNC_COMPRESS_ABOVE_BYTES` | 8192 | 1024–92160 | Request bodies above this size are gzip-compressed. |
 
 ## Check-ins and reminders
 
@@ -177,7 +199,8 @@ See [decision 0018](../../docs/architecture/0018-health-connect-import.md).
   rules and stored in `health_records` before upload; nothing missing is
   stored as zero.
 - Imports run at app start, on return to the foreground (at most every 15
-  minutes) and on "Sync now"; background imports come with step 10.
+  minutes) and on "Sync now". Uploads also run in the background sync job
+  (step 10); reading Health Connect in the background is not implemented yet.
 - While signed in, `HealthUploadSyncHandler` keeps one queued operation
   (`health-upload`) that sends waiting rows to `POST /v1/health-imports` in
   batches of up to 200 and marks each row by the server's per-record result.
@@ -222,7 +245,9 @@ target size, labels, and text contrast on each screen.
 ## Tests
 
 - `test/core`, `test/features/*`: repositories against an in-memory Drift
-  database, the sync service, error mapping, the encrypted database (a real
+  database, the sync service and its reliability scenarios
+  (`test/core/sync`: network loss, process termination, duplicates, partial
+  batch failure, token expiry, compression), error mapping, the encrypted database (a real
   SQLite3MultipleCiphers file), and the consent, check-in, lifestyle event and
   Health Connect and device usage rules against the shared vectors in
   `packages/core/test-vectors`. `test/features/health_connect` runs the import

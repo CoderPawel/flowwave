@@ -4,12 +4,15 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/ids.dart';
 import '../../../core/sync/outbox_operation.dart';
 import '../../../core/sync/outbox_repository.dart';
+import '../../../core/sync/sync_category.dart';
+import '../../../core/sync/sync_config.dart';
 import '../../../core/sync/sync_service.dart';
 import '../../consent/domain/consent_catalog.dart';
 import '../../consent/domain/consent_repository.dart';
 import '../../consent/domain/consent_status.dart';
 import '../domain/health_import_rules.dart';
 import '../domain/health_import_service.dart';
+import '../domain/health_record.dart';
 import '../domain/health_store.dart';
 import 'dio_health_import_remote_data_source.dart';
 
@@ -27,6 +30,8 @@ const int _maxBatchesPerSend = 200;
 /// Uploads waiting Health Connect rows in batches (decision 0018). Each
 /// record has its own result, so one invalid record does not block the
 /// others; refused records are marked and not sent again until they change.
+/// The consent is checked before every batch, so a withdrawal during an
+/// upload stops it (decision 0021).
 class HealthUploadSyncHandler
     implements SyncHandler, SyncParticipant, HealthUploadQueue {
   HealthUploadSyncHandler({
@@ -35,18 +40,24 @@ class HealthUploadSyncHandler
     required this._outbox,
     required this._consent,
     required this._isSyncEnabled,
+    SyncConfig? config,
     DateTime Function()? now,
-  }) : _now = now ?? (() => DateTime.now().toUtc());
+  }) : _config = config ?? SyncConfig(),
+       _now = now ?? (() => DateTime.now().toUtc());
 
   final HealthStore _store;
   final HealthImportRemoteDataSource _remote;
   final OutboxRepository _outbox;
   final ConsentRepository _consent;
   final bool Function() _isSyncEnabled;
+  final SyncConfig _config;
   final DateTime Function() _now;
 
   @override
   String get kind => healthUploadOperationKind;
+
+  @override
+  SyncCategory get category => SyncCategory.healthData;
 
   Future<bool> _consentGranted() async => consentState(
     await _consent.log(),
@@ -78,13 +89,13 @@ class HealthUploadSyncHandler
 
   @override
   Future<void> send(OutboxOperation operation) async {
-    // Without consent the server refuses every record; they wait until the
-    // user allows Health Connect again.
-    if (!await _consentGranted()) return;
+    final limit = _config.batchSizeFor(HealthImportLimits.maxRecords);
     for (var pass = 0; pass < _maxBatchesPerSend; pass++) {
-      final rows = await _store.pendingUpload(
-        limit: HealthImportLimits.maxRecords,
-      );
+      // Without consent the server refuses every record; they wait until
+      // the user allows Health Connect again, or are deleted with the
+      // withdrawal.
+      if (!await _consentGranted()) return;
+      final rows = await _store.pendingUpload(limit: limit);
       if (rows.isEmpty) return;
       final now = _now();
       final valid = [
@@ -97,21 +108,22 @@ class HealthUploadSyncHandler
         }
       }
       if (valid.isEmpty) continue;
-      final sources = <String, String?>{
-        for (final row in valid) row.sourceKey: row.providerPackage,
-      };
-      final results = await _remote.upload({
-        'sources': [
-          for (final MapEntry(:key, :value) in sources.entries)
-            {'sourceKey': key, 'providerPackage': value},
-        ],
-        'records': [for (final row in valid) row.toUploadJson()],
-      });
-      if (results.length != valid.length) throw const AppFailure.unknown();
+      final batch = takeWithinBytes(valid, _body);
+      final List<HealthImportResult> results;
+      try {
+        results = await _remote.upload(_body(batch));
+      } on ConsentRequiredFailure {
+        return;
+      }
+      if (results.length != batch.length) throw const AppFailure.unknown();
+      var consentMissing = false;
       await _store.transaction(() async {
-        for (final (index, row) in valid.indexed) {
+        for (final (index, row) in batch.indexed) {
           final result = results[index];
-          if (result.isRejected) {
+          if (result.code == 'consent_required') {
+            // Stays pending: sent once the consent is given again.
+            consentMissing = true;
+          } else if (result.isRejected) {
             await _store.markRejected(
               row.key,
               row.version,
@@ -122,7 +134,21 @@ class HealthUploadSyncHandler
           }
         }
       });
+      if (consentMissing) return;
     }
+  }
+
+  static Map<String, Object?> _body(List<HealthRecord> rows) {
+    final sources = <String, String?>{
+      for (final row in rows) row.sourceKey: row.providerPackage,
+    };
+    return {
+      'sources': [
+        for (final MapEntry(:key, :value) in sources.entries)
+          {'sourceKey': key, 'providerPackage': value},
+      ],
+      'records': [for (final row in rows) row.toUploadJson()],
+    };
   }
 
   static bool _isValid(

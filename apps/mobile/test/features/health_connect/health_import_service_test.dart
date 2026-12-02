@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flowwave_mobile/src/core/database/app_database.dart';
 import 'package:flowwave_mobile/src/core/errors/app_failure.dart';
 import 'package:flowwave_mobile/src/core/sync/drift_outbox_repository.dart';
+import 'package:flowwave_mobile/src/core/sync/sync_config.dart';
 import 'package:flowwave_mobile/src/core/sync/sync_service.dart';
 import 'package:flowwave_mobile/src/core/time/zone_rules.dart';
 import 'package:flowwave_mobile/src/features/consent/data/drift_consent_repository.dart';
@@ -983,6 +984,77 @@ void main() {
 
       expect(remote.received, isEmpty);
       expect(await store.hasPendingUpload(), isTrue);
+    });
+
+    test('consent withdrawn during the upload: the next batch is not sent '
+        'and the rest waits', () async {
+      signedIn = true;
+      await allow([HealthMetric.sleep]);
+      hc
+        ..put(HealthMetric.sleep, sleepRecord('n1'))
+        ..put(
+          HealthMetric.sleep,
+          sleepRecord(
+            'n2',
+            start: DateTime.utc(2026, 11, 28, 22),
+            end: DateTime.utc(2026, 11, 29, 6),
+          ),
+        );
+      await service.importNow();
+      final oneAtATime = HealthUploadSyncHandler(
+        store: store,
+        remote: remote,
+        outbox: outbox,
+        consent: consent,
+        isSyncEnabled: () => signedIn,
+        config: SyncConfig(maxBatchSize: 1),
+        now: clock.nowUtc,
+      );
+      remote.respond = (_) async {
+        await consent.record(
+          ConsentDecision.create(
+            id: newUuid(),
+            type: ConsentType.healthData,
+            sourceId: healthConnectSourceId,
+            state: ConsentState.revoked,
+            decidedAt: await clock.now(),
+          ),
+        );
+        return null;
+      };
+
+      await SyncService(
+        outbox: outbox,
+        handlers: [oneAtATime],
+        isEnabled: () => signedIn,
+        now: clock.nowUtc,
+      ).syncNow();
+
+      expect(remote.received, hasLength(1));
+      expect(await store.pendingUpload(), hasLength(1));
+    });
+
+    test('a record the server refuses for missing consent waits instead of '
+        'being refused', () async {
+      signedIn = true;
+      await allow([HealthMetric.sleep]);
+      hc.put(HealthMetric.sleep, sleepRecord('n1'));
+      await service.importNow();
+      remote.respond = (body) => [
+        for (final _ in body['records']! as List<Object?>)
+          const HealthImportResult(
+            idempotencyKey: null,
+            outcome: 'rejected',
+            code: 'consent_required',
+          ),
+      ];
+
+      await syncService().syncNow();
+
+      final row = (await rows('sleep_session')).single;
+      expect(row.rejectedVersion, isNull);
+      expect(await store.hasPendingUpload(), isTrue);
+      expect(await healthOperations(), isEmpty);
     });
   });
 }

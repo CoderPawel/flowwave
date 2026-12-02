@@ -16,6 +16,7 @@ import { HealthModule } from './health/healthModule.js';
 import { ImportedRecordsModule } from './importedRecords/importedRecordsModule.js';
 import { loggerOptions } from './logging/loggerOptions.js';
 import { PrismaModule } from './prisma/prismaModule.js';
+import { SyncBatchModule } from './sync/syncBatchModule.js';
 import { RateLimitGuard } from './rateLimit/rateLimitGuard.js';
 
 @Module({})
@@ -38,6 +39,7 @@ export class AppModule {
         LifeEventModule,
         HealthImportModule,
         DeviceUsageModule,
+        SyncBatchModule,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
