@@ -1,6 +1,6 @@
 # 0012. Data model
 
-- Status: Accepted
+- Status: Accepted; who writes the results tables decided by [0022](0022-rhythm-engine-on-server.md)
 - Date: 2026-11-27
 - Implements: roadmap step 3 ([prompt 3](../prompts/prompt-03-data-model.md)); completes the port planned in [0010](0010-prisma-schema-and-data-access.md)
 
@@ -90,8 +90,8 @@ carry a semantic `calculation_version` and an `explanation` that a CHECK
 requires to contain a `factors` array and a non-empty `disclaimer` (rules 2
 and 10). `insufficient_data` results have no value instead of a zero.
 Recommendations store a template key and parameters, never generated text.
-These tables work for both options of open decision A (roadmap): the server
-engine writes them, or the phone uploads its results through sync. Nothing
+Decision A chose the server engine ([0022](0022-rhythm-engine-on-server.md)):
+the API writes these tables and the phone does not upload results. Nothing
 writes them before steps 11–14.
 
 **Reversibility.** Prisma has no down migrations, so each migration folder

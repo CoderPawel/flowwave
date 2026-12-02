@@ -36,6 +36,7 @@ it with a new one instead.
 | [0019](0019-device-usage-aggregation.md) | Device usage aggregation | Accepted |
 | [0020](0020-ci-dependency-caching.md) | CI dependency caching and retries | Accepted |
 | [0021](0021-offline-first-synchronization.md) | Offline-first synchronization: batches, jitter, dead letter, network awareness, background sync | Accepted |
+| [0022](0022-rhythm-engine-on-server.md) | Rhythm engine runs on the server, with its own consent | Accepted |
 
 ## Template
 

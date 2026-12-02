@@ -23,7 +23,7 @@ and how it is synchronized. Components are described in the
 | Heart rate | Health Connect | 5-minute min / average / max and count with contributing apps; resting value as measured | Same | Raw beat-level samples |
 | Screen use | `UsageStatsManager` | Per 30 minutes: screen-on time, unlocks, app switches, time per app category | Same | Package names, app names, raw events |
 | Consent decisions | User | Yes | Yes | |
-| Estimates and suggestions | Computed on device | Recomputed on demand; cached | No (recomputed from inputs) | |
+| Estimates and suggestions ([0022](0022-rhythm-engine-on-server.md)) | Computed on the server from synced data, with the server processing consent | Last results cached | Yes, derived and recomputable | Scores for users without the consent |
 
 Each row gets a [data inventory](../privacy/data-inventory.md) entry in the
 phase that implements it.
@@ -177,10 +177,14 @@ flowchart LR
     rules --> out["Result: score or insufficient_data, factors used, factors missing, history length, suggestion, disclaimer"]
 ```
 
-- Computed on the device, so it works offline. The server does not compute
-  estimates in the MVP.
-- Results are derived data: they can always be recomputed from inputs and are
-  not synchronized.
+- Computed on the server by `packages/analytics-engine`, only for users with
+  an account, sync and the server processing consent
+  ([0022](0022-rhythm-engine-on-server.md)). Capture still works fully
+  offline; the phone caches the last results and says when they were
+  computed.
+- Results are derived data: they carry their calculation version and input
+  window, are recomputed when late or edited inputs arrive, and are deleted
+  when the consent is withdrawn.
 
 ## Synchronization, deletion, export
 

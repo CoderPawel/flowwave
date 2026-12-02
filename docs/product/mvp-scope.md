@@ -76,8 +76,9 @@ day, without FlowWave seeing what I do in apps.
 - Without usage access, screen use shows as missing (no consent).
 
 **F9 Account and sync.** As a user, I want my data backed up and in sync.
-- Logging works fully offline; whether insights also work without an account
-  depends on decision A in the [roadmap](../roadmap.md).
+- Logging works fully offline. Insights are computed on the server and need
+  an account and their own consent; the last ones stay readable offline
+  ([0022](../architecture/0022-rhythm-engine-on-server.md)).
 - Retried uploads never create duplicates.
 - Deleting my account removes all my data from the server.
 

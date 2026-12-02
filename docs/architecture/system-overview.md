@@ -50,6 +50,7 @@ Dashed components are not part of the MVP.
 | Screen-use collector (in app) | Turns usage events into 30-minute buckets: screen-active time, unlocks, app switches, seconds per app category; runs in a WorkManager job and in the app | Android `UsageStatsManager` behind a Kotlin method channel; aggregation in Dart | [0019](0019-device-usage-aggregation.md), [data flow](data-flow.md#screen-use-aggregation) |
 | Domain rules | Time handling, explicit missing data, consent, privacy guard, idempotent sync, explained estimates | `@flowwave/core` (TypeScript), mirrored in Dart with shared test vectors | [0001](0001-monorepo-and-shared-core.md)–[0004](0004-offline-first-idempotent-sync.md) |
 | Sync API | Optional backup and sync; idempotent operation intake; export and account deletion | NestJS on Node.js | [0008](0008-nestjs-sync-api.md) |
+| Rhythm engine (steps 11–14) | Rhythm, Energy Score, Intensity Debt and recommendations with explanations, from synced data, with its own consent | `packages/analytics-engine` (TypeScript), run by the API | [0022](0022-rhythm-engine-on-server.md) |
 | Database | Server copy for users who opt in to sync | PostgreSQL with Prisma | [0010](0010-prisma-schema-and-data-access.md) |
 | Web panel (later) | Larger views of rhythm and patterns | Next.js | Decision note before work starts |
 | Windows agent (later) | Active and idle minutes from the system idle timer | To be decided | Decision note before work starts |
@@ -89,7 +90,7 @@ docs/                Architecture, product, privacy (exists)
 | Attribute | Target |
 | --- | --- |
 | Privacy | Data stays on the device unless the user turns on sync. No third-party analytics or advertising SDKs. |
-| Offline | Every MVP feature except sync works without a network. |
+| Offline | Every MVP feature except sync and estimates works without a network; estimates are computed on the server and the last ones are cached ([0022](0022-rhythm-engine-on-server.md)). |
 | Explainability | Every estimate and suggestion lists its inputs, missing inputs, and history length. |
 | Correctness under retries | Every sync operation is idempotent ([0004](0004-offline-first-idempotent-sync.md)). |
 | Battery | Background work is batched with WorkManager; target under 2% battery per day for FlowWave's own work. |
