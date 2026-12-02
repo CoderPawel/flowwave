@@ -24,23 +24,21 @@ is collected.
 | 8 | Health Connect | Yes | Done ([#9](https://github.com/CoderPawel/flowwave/pull/9), [0018](architecture/0018-health-connect-import.md), [device testing](testing/health-connect-device-testing.md)) |
 | 9 | Android device-usage aggregation | Yes | Done ([#10](https://github.com/CoderPawel/flowwave/pull/10), [0019](architecture/0019-device-usage-aggregation.md), [device testing](testing/device-usage-device-testing.md)) |
 | 10 | Offline-first synchronization | Yes | Done in a pull request ([0021](architecture/0021-offline-first-synchronization.md), [device testing](testing/sync-device-testing.md)) |
-| 11 | Rhythm engine v1 | Yes | Planned; needs decision A |
-| 12 | Energy Score and Intensity Debt | Yes | Planned; needs decision A |
+| 11 | Rhythm engine v1 | Yes | Planned; on the server ([0022](architecture/0022-rhythm-engine-on-server.md)) |
+| 12 | Energy Score and Intensity Debt | Yes | Planned; on the server ([0022](architecture/0022-rhythm-engine-on-server.md)) |
 | 13 | Today dashboard | Yes | Planned |
 | 14 | Recommendation engine | Yes | Planned |
 | 17 | Security and privacy review | Yes | Planned; moved before the pilot |
 | 16 | Closed Android pilot | Pilot | Planned; needs decision B |
 | 15 | Web panel | After pilot start | Planned |
 
-## Decisions the owner still needs to make
+## Owner decisions
 
-- **A. Where the rhythm engine runs (steps 11–14).** The plan writes the engine
-  in TypeScript (`packages/analytics-engine`) and stores scores on the server,
-  so insights require sync to be on; the phone shows the last results offline.
-  The alternative is to also port the engine to Dart so insights work with no
-  account, at the cost of two implementations. Recommended: server-side engine,
-  with explicit consent for server processing, EU hosting, and capture that
-  still works fully offline.
+- **A. Where the rhythm engine runs (steps 11–14).** Decided 2026-12-02: on
+  the server, as recommended ([0022](architecture/0022-rhythm-engine-on-server.md)).
+  One TypeScript engine in `packages/analytics-engine`, its own consent for
+  server processing, EU hosting, capture fully offline; no estimates without
+  an account.
 - **B. Crash reporting and telemetry provider (step 16).** The security
   boundaries forbid third-party analytics SDKs in the MVP. Recommended: own
   telemetry endpoint in the API (counts only, no health values) and an
@@ -237,7 +235,8 @@ buckets refused for missing consent stay pending; the app and the background
 engine share process-wide locks for sync runs and token refreshes, because
 refresh tokens are single-use.
 
-**Step 11. Rhythm engine v1.** Adopted as written. Depends on decision A.
+**Step 11. Rhythm engine v1.** Adopted as written. Runs on the server with its
+own consent (decision A, [0022](architecture/0022-rhythm-engine-on-server.md)).
 Labels READY, FLOW, RECOVERY, and OVERDRIVE follow the wording rules in the
 vision document.
 
@@ -271,3 +270,4 @@ steps 3–12 exists and is not required for the Android pilot.
 | 2026-11-30 | Copilot prompt 8 (Health Connect), pasted in full | Implemented as step 8. Changes from the prompt: calories, distance, HRV and oxygen saturation not read (rule 4) but listed as unused; background reading deferred to step 10; history up to 90 days; Kotlin channel instead of a Flutter package; heart rate as pooled 5-minute aggregates; manual sleep entry included; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-08-health-connect.md). |
 | 2026-11-30 | Copilot prompt 9 (device usage), pasted in full | Implemented as step 9. Changes from the prompt: package names never stored, also not on the phone; categories migrated from seven to the prompt's ten; declared Android categories read through `<queries>` without `QUERY_ALL_PACKAGES`; WorkManager from Kotlin with a headless engine instead of a Flutter plugin; missing buckets for time without usage access and for time older than Android's event retention; new consent text version; upload batches of up to 200. Prompt saved in [`docs/prompts`](prompts/prompt-09-device-usage.md). |
 | 2026-12-02 | Copilot prompt 10 (synchronization), pasted in full | Implemented as step 10. Changes from the prompt: batch endpoint for record kinds only; Health Connect background import deferred; own one-time WorkManager job; equal jitter; dead letter after 8 attempts by default; offline failures not counted; process-wide locks for sync and token refresh; gzip above 8 KB only for upload endpoints. Prompt saved in [`docs/prompts`](prompts/prompt-10-sync.md). |
+| 2026-12-02 | Owner decision A | Server-side rhythm engine chosen as recommended; decision note [0022](architecture/0022-rhythm-engine-on-server.md). The data flow and system overview no longer plan estimates on the phone. |

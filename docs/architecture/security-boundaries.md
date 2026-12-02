@@ -114,6 +114,7 @@ Items marked *recommended* are not implemented yet.
 | App lock (device credential or biometrics) | *Recommended* before the pilot; needs a decision on recovery |
 | Certificate pinning | *Recommended* to evaluate in the security review (step 17) |
 | Export of phone-only data | *Recommended*; planned with the first phone-only data |
+| Estimates computed on the server only with their own consent; withdrawal deletes the results ([0022](0022-rhythm-engine-on-server.md)) | Decided; implemented in step 11 |
 
 ## Threats and mitigations
 
