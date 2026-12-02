@@ -458,8 +458,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'The server refused $count changes. They will not be retried.',
-      one: 'The server refused 1 change. It will not be retried.',
+      other:
+          '$count changes were refused or stopped. They are not retried automatically.',
+      one: '1 change was refused or stopped. It is not retried automatically.',
     );
     return '$_temp0';
   }
@@ -1396,4 +1397,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deviceUsageNotMedical =>
       'FlowWave is not a medical device. Phone usage is one rhythm input, not a diagnosis.';
+
+  @override
+  String get syncWaitingForNetwork =>
+      'Waiting for a network connection. FlowWave syncs as soon as you are online again.';
+
+  @override
+  String get syncCategoriesHint => 'Upload state per kind of data';
+
+  @override
+  String get syncCategoryConsents => 'Consent decisions';
+
+  @override
+  String get syncCategoryCheckIns => 'Check-ins';
+
+  @override
+  String get syncCategoryLifeEvents => 'Lifestyle events';
+
+  @override
+  String get syncCategoryHealthData => 'Health Connect data';
+
+  @override
+  String get syncCategoryDeviceUsage => 'Phone usage';
+
+  @override
+  String get syncConditionUpToDate => 'Up to date';
+
+  @override
+  String syncConditionUpToDateSince(String time) {
+    return 'Up to date. Last upload: $time';
+  }
+
+  @override
+  String syncConditionWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are being uploaded.',
+      one: '1 change is being uploaded.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConditionWaitingForNetwork(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are waiting for a network connection.',
+      one: '1 change is waiting for a network connection.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConditionRetrying(String time) {
+    return 'Upload failed. FlowWave tries again at $time.';
+  }
+
+  @override
+  String get syncConditionNeedsSignIn => 'Waiting until you sign in again.';
+
+  @override
+  String syncConditionRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The server refused $count changes.',
+      one: 'The server refused 1 change.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConditionFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count changes could not be uploaded after several tries. Automatic retries stopped.',
+      one: '1 change could not be uploaded after several tries. Automatic retries stopped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncTryAgain => 'Try again';
 }

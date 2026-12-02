@@ -10,8 +10,8 @@ abstract interface class OutboxRepository {
   /// For records sent whole with a version (decision 0016): adds
   /// [operation], or replaces the payload of the queued operation with the
   /// same ID so only the latest version is sent. A replaced operation is
-  /// pending again, even if an earlier payload was rejected. Returns `false`
-  /// when the same payload is already queued.
+  /// pending again, even if an earlier payload was rejected or dead-lettered.
+  /// Returns `false` when the same payload is already queued.
   Future<bool> enqueueOrReplace(OutboxOperation operation);
 
   /// Pending operations due at [now], oldest first.
@@ -45,12 +45,30 @@ abstract interface class OutboxRepository {
     String? sentPayload,
   });
 
-  /// Makes every operation due now, for "sync now" and after sign-in.
-  Future<void> resetBackoff(DateTime now);
+  /// Gives up on the operation after too many failed attempts. With
+  /// [sentPayload], only if its payload is still that one.
+  Future<void> markDeadLetter(
+    String id, {
+    required int attempts,
+    required String error,
+    String? sentPayload,
+  });
+
+  /// Makes rejected and dead-letter operations of [kinds] pending again with
+  /// no attempts, due at [now]. Returns how many there were.
+  Future<int> retryFailed(Set<String> kinds, DateTime now);
+
+  /// Makes pending operations due now, for "sync now" and after sign-in.
+  /// With [onlyErrors], only those whose last failure has one of these
+  /// codes, for example `network` when the connection returns.
+  Future<void> resetBackoff(DateTime now, {Set<String>? onlyErrors});
 
   Stream<OutboxSummary> watchSummary();
 
   Future<OutboxSummary> summary();
+
+  /// One summary per kind that has queued operations.
+  Stream<List<OutboxKindSummary>> watchKindSummaries();
 
   Future<void> deleteAll();
 }

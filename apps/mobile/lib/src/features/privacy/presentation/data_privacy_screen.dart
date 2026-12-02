@@ -7,9 +7,13 @@ import '../../../app/providers.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/sync/outbox_operation.dart';
+import '../../../core/sync/sync_category.dart';
+import '../../../core/sync/sync_scheduler.dart';
 import '../../../core/sync/sync_service.dart';
+import '../../../core/sync/sync_status.dart';
 import '../../auth/presentation/auth_form.dart';
 import '../../consent/presentation/consent_panel.dart';
+import '../../health_connect/presentation/health_connect_labels.dart';
 
 /// Consents, what is stored where, sync state, and deletion (decision 0015).
 class DataPrivacyScreen extends ConsumerWidget {
@@ -23,6 +27,9 @@ class DataPrivacyScreen extends ConsumerWidget {
     final decisions = ref.watch(consentLogProvider).value?.length ?? 0;
     final outbox =
         ref.watch(outboxSummaryProvider).value ?? const OutboxSummary();
+    final stuck = outbox.rejected + outbox.deadLetter;
+    final offline =
+        ref.watch(syncPhaseProvider).value == SyncPhase.waitingForNetwork;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.dataPrivacyTitle)),
@@ -55,13 +62,28 @@ class DataPrivacyScreen extends ConsumerWidget {
                       : Icons.cloud_upload_outlined,
                 ),
                 title: Text(l10n.syncPending(outbox.pending)),
-                subtitle: outbox.rejected == 0
+                subtitle: stuck == 0
                     ? null
                     : Text(
-                        l10n.syncRejected(outbox.rejected),
+                        l10n.syncRejected(stuck),
                         style: TextStyle(color: theme.colorScheme.error),
                       ),
               ),
+              if (offline)
+                ListTile(
+                  key: const ValueKey('sync-offline'),
+                  leading: const Icon(Icons.wifi_off),
+                  title: Text(l10n.syncWaitingForNetwork),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  l10n.syncCategoriesHint,
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
+              for (final status in ref.watch(syncCategoryStatusesProvider))
+                _CategoryStatusTile(status),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Align(
@@ -111,7 +133,8 @@ class DataPrivacyScreen extends ConsumerWidget {
     final failure = report.failure;
     final message = switch (report.stop) {
       SyncStop.completed => l10n.syncDone,
-      SyncStop.willRetry => l10n.syncWillRetry,
+      SyncStop.willRetry || SyncStop.busy => l10n.syncWillRetry,
+      SyncStop.offline => l10n.syncWaitingForNetwork,
       SyncStop.needsSignIn || SyncStop.disabled => failureMessage(
         l10n,
         failure ?? const AppFailure.notSignedIn(),
@@ -274,6 +297,101 @@ void _showFailure(BuildContext context, AppFailure failure) {
       content: Text(failureMessage(AppLocalizations.of(context), failure)),
     ),
   );
+}
+
+/// One data category's upload state, with "Try again" when its changes
+/// were refused or stopped (decision 0021).
+class _CategoryStatusTile extends ConsumerWidget {
+  const _CategoryStatusTile(this.status);
+
+  final SyncCategoryStatus status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final key = status.category.storedName;
+    final attention = status.canRetry;
+    return ListTile(
+      key: ValueKey('sync-category-$key'),
+      leading: Icon(switch (status.condition) {
+        SyncCondition.upToDate => Icons.cloud_done_outlined,
+        SyncCondition.refused || SyncCondition.failed => Icons.error_outline,
+        SyncCondition.waitingForNetwork => Icons.wifi_off,
+        _ => Icons.cloud_upload_outlined,
+      }, color: attention ? theme.colorScheme.error : null),
+      title: Text(_categoryName(l10n, status.category)),
+      subtitle: Text(
+        _conditionText(context, l10n, status),
+        key: ValueKey('sync-category-$key-status'),
+        style: attention ? TextStyle(color: theme.colorScheme.error) : null,
+      ),
+      trailing: attention
+          ? TextButton(
+              key: ValueKey('sync-category-$key-retry'),
+              onPressed: () => _retry(context, ref),
+              child: Text(l10n.syncTryAgain),
+            )
+          : null,
+    );
+  }
+
+  Future<void> _retry(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final report = await ref
+        .read(syncSchedulerProvider)
+        .retryCategory(status.category);
+    if (!context.mounted) return;
+    final message = switch (report.stop) {
+      SyncStop.completed => l10n.syncDone,
+      SyncStop.offline => l10n.syncWaitingForNetwork,
+      SyncStop.willRetry || SyncStop.busy => l10n.syncWillRetry,
+      SyncStop.needsSignIn || SyncStop.disabled => failureMessage(
+        l10n,
+        report.failure ?? const AppFailure.notSignedIn(),
+      ),
+    };
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+String _categoryName(AppLocalizations l10n, SyncCategory category) =>
+    switch (category) {
+      SyncCategory.consents => l10n.syncCategoryConsents,
+      SyncCategory.checkIns => l10n.syncCategoryCheckIns,
+      SyncCategory.lifeEvents => l10n.syncCategoryLifeEvents,
+      SyncCategory.healthData => l10n.syncCategoryHealthData,
+      SyncCategory.deviceUsage => l10n.syncCategoryDeviceUsage,
+    };
+
+String _conditionText(
+  BuildContext context,
+  AppLocalizations l10n,
+  SyncCategoryStatus status,
+) {
+  final lastSuccess = status.lastSuccessAt;
+  final retryAt = status.retryAt;
+  return switch (status.condition) {
+    SyncCondition.off => l10n.syncOff,
+    SyncCondition.upToDate =>
+      lastSuccess == null
+          ? l10n.syncConditionUpToDate
+          : l10n.syncConditionUpToDateSince(
+              formatSyncTime(context, lastSuccess),
+            ),
+    SyncCondition.waiting => l10n.syncConditionWaiting(status.waiting),
+    SyncCondition.waitingForNetwork => l10n.syncConditionWaitingForNetwork(
+      status.waiting,
+    ),
+    SyncCondition.retrying =>
+      retryAt == null
+          ? l10n.syncConditionWaiting(status.waiting)
+          : l10n.syncConditionRetrying(formatSyncTime(context, retryAt)),
+    SyncCondition.needsSignIn => l10n.syncConditionNeedsSignIn,
+    SyncCondition.refused => l10n.syncConditionRefused(status.stuck),
+    SyncCondition.failed => l10n.syncConditionFailed(status.stuck),
+  };
 }
 
 class _Header extends StatelessWidget {

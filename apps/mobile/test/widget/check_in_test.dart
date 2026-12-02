@@ -243,9 +243,9 @@ void main() {
     await app.signIn();
     var online = false;
     app.server.handler = (request) {
-      if (request.path.startsWith('/v1/check-ins/')) {
+      if (request.path == '/v1/sync/batch') {
         if (!online) throw const SocketException('offline');
-        return FakeResponse.json({'outcome': 'created'}, status: 201);
+        return batchResponse(request);
       }
       return const FakeResponse(500);
     };
@@ -254,10 +254,14 @@ void main() {
 
     final row = (await _rows(app)).single;
     expect(row.syncedVersion, isNull);
-    final first = app.server.requests.lastWhere((r) => r.method == 'PUT');
-    expect(first.path, '/v1/check-ins/${row.id}');
+    final first = app.server.requests.lastWhere(
+      (r) => r.path == '/v1/sync/batch',
+    );
     expect(first.authorization, 'Bearer fwat_access1');
-    expect((first.body! as Map)['recordedAt'], {
+    final operation = batchOperations(first).single;
+    expect(operation['operationId'], row.id);
+    expect(operation['kind'], 'check_in');
+    expect((operation['payload']! as Map)['recordedAt'], {
       'utc': '2026-11-28T09:00:00.000Z',
       'timeZone': 'Europe/Warsaw',
       'utcOffsetMinutes': 60,
@@ -268,7 +272,10 @@ void main() {
     await settle(tester);
     await synced;
     expect((await _rows(app)).single.syncedVersion, 1);
-    expect(app.server.requests.where((r) => r.method == 'PUT'), hasLength(2));
+    expect(
+      app.server.requests.where((r) => r.path == '/v1/sync/batch'),
+      hasLength(2),
+    );
     expect(await app.db.select(app.db.outboxOperations).get(), isEmpty);
   });
 

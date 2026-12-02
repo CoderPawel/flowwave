@@ -304,7 +304,7 @@ as String?,
 /// @nodoc
 mixin _$OutboxSummary {
 
- int get pending; int get rejected;
+ int get pending; int get rejected; int get deadLetter;
 /// Create a copy of OutboxSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -316,20 +316,20 @@ $OutboxSummaryCopyWith<OutboxSummary> get copyWith => _$OutboxSummaryCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as OutboxSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OutboxSummary&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&(identical(other.rejected, _this.rejected) || other.rejected == _this.rejected));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OutboxSummary&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&(identical(other.rejected, _this.rejected) || other.rejected == _this.rejected)&&(identical(other.deadLetter, _this.deadLetter) || other.deadLetter == _this.deadLetter));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OutboxSummary;
-  return Object.hash(runtimeType,_this.pending,_this.rejected);
+  return Object.hash(runtimeType,_this.pending,_this.rejected,_this.deadLetter);
 }
 
 @override
 String toString() {
   final _this = this as OutboxSummary;
-  return 'OutboxSummary(pending: ${_this.pending}, rejected: ${_this.rejected})';
+  return 'OutboxSummary(pending: ${_this.pending}, rejected: ${_this.rejected}, deadLetter: ${_this.deadLetter})';
 }
 
 
@@ -340,7 +340,7 @@ abstract mixin class $OutboxSummaryCopyWith<$Res>  {
   factory $OutboxSummaryCopyWith(OutboxSummary value, $Res Function(OutboxSummary) _then) = _$OutboxSummaryCopyWithImpl;
 @useResult
 $Res call({
- int pending, int rejected
+ int pending, int rejected, int deadLetter
 });
 
 
@@ -357,10 +357,11 @@ class _$OutboxSummaryCopyWithImpl<$Res>
 
 /// Create a copy of OutboxSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? pending = null,Object? rejected = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? pending = null,Object? rejected = null,Object? deadLetter = null,}) {
   return _then(OutboxSummary(
 pending: null == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
 as int,rejected: null == rejected ? _self.rejected : rejected // ignore: cast_nullable_to_non_nullable
+as int,deadLetter: null == deadLetter ? _self.deadLetter : deadLetter // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -446,10 +447,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int pending,  int rejected)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int pending,  int rejected,  int deadLetter)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OutboxSummary() when $default != null:
-return $default(_that.pending,_that.rejected);case _:
+return $default(_that.pending,_that.rejected,_that.deadLetter);case _:
   return orElse();
 
 }
@@ -467,10 +468,10 @@ return $default(_that.pending,_that.rejected);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int pending,  int rejected)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int pending,  int rejected,  int deadLetter)  $default,) {final _that = this;
 switch (_that) {
 case _OutboxSummary():
-return $default(_that.pending,_that.rejected);case _:
+return $default(_that.pending,_that.rejected,_that.deadLetter);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -487,10 +488,10 @@ return $default(_that.pending,_that.rejected);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int pending,  int rejected)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int pending,  int rejected,  int deadLetter)?  $default,) {final _that = this;
 switch (_that) {
 case _OutboxSummary() when $default != null:
-return $default(_that.pending,_that.rejected);case _:
+return $default(_that.pending,_that.rejected,_that.deadLetter);case _:
   return null;
 
 }
@@ -502,11 +503,12 @@ return $default(_that.pending,_that.rejected);case _:
 
 
 class _OutboxSummary implements OutboxSummary {
-  const _OutboxSummary({this.pending = 0, this.rejected = 0});
+  const _OutboxSummary({this.pending = 0, this.rejected = 0, this.deadLetter = 0});
   
 
 @override@JsonKey() final  int pending;
 @override@JsonKey() final  int rejected;
+@override@JsonKey() final  int deadLetter;
 
 /// Create a copy of OutboxSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -518,18 +520,18 @@ _$OutboxSummaryCopyWith<_OutboxSummary> get copyWith => __$OutboxSummaryCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OutboxSummary&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.rejected, rejected) || other.rejected == rejected));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OutboxSummary&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.rejected, rejected) || other.rejected == rejected)&&(identical(other.deadLetter, deadLetter) || other.deadLetter == deadLetter));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pending,rejected);
+    return Object.hash(runtimeType,pending,rejected,deadLetter);
 }
 
 @override
 String toString() {
-    return 'OutboxSummary(pending: $pending, rejected: $rejected)';
+    return 'OutboxSummary(pending: $pending, rejected: $rejected, deadLetter: $deadLetter)';
 }
 
 
@@ -540,7 +542,7 @@ abstract mixin class _$OutboxSummaryCopyWith<$Res> implements $OutboxSummaryCopy
   factory _$OutboxSummaryCopyWith(_OutboxSummary value, $Res Function(_OutboxSummary) _then) = __$OutboxSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int pending, int rejected
+ int pending, int rejected, int deadLetter
 });
 
 
@@ -557,11 +559,295 @@ class __$OutboxSummaryCopyWithImpl<$Res>
 
 /// Create a copy of OutboxSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? pending = null,Object? rejected = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? pending = null,Object? rejected = null,Object? deadLetter = null,}) {
   return _then(_OutboxSummary(
 pending: null == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
 as int,rejected: null == rejected ? _self.rejected : rejected // ignore: cast_nullable_to_non_nullable
+as int,deadLetter: null == deadLetter ? _self.deadLetter : deadLetter // ignore: cast_nullable_to_non_nullable
 as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$OutboxKindSummary {
+
+ String get kind; int get pending; int get rejected; int get deadLetter;/// The earliest next attempt of a pending operation.
+ DateTime? get nextAttemptAt;/// Whether a pending operation already failed at least once.
+ bool get retrying;
+/// Create a copy of OutboxKindSummary
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OutboxKindSummaryCopyWith<OutboxKindSummary> get copyWith => _$OutboxKindSummaryCopyWithImpl<OutboxKindSummary>(this as OutboxKindSummary, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as OutboxKindSummary;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OutboxKindSummary&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&(identical(other.rejected, _this.rejected) || other.rejected == _this.rejected)&&(identical(other.deadLetter, _this.deadLetter) || other.deadLetter == _this.deadLetter)&&(identical(other.nextAttemptAt, _this.nextAttemptAt) || other.nextAttemptAt == _this.nextAttemptAt)&&(identical(other.retrying, _this.retrying) || other.retrying == _this.retrying));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as OutboxKindSummary;
+  return Object.hash(runtimeType,_this.kind,_this.pending,_this.rejected,_this.deadLetter,_this.nextAttemptAt,_this.retrying);
+}
+
+@override
+String toString() {
+  final _this = this as OutboxKindSummary;
+  return 'OutboxKindSummary(kind: ${_this.kind}, pending: ${_this.pending}, rejected: ${_this.rejected}, deadLetter: ${_this.deadLetter}, nextAttemptAt: ${_this.nextAttemptAt}, retrying: ${_this.retrying})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OutboxKindSummaryCopyWith<$Res>  {
+  factory $OutboxKindSummaryCopyWith(OutboxKindSummary value, $Res Function(OutboxKindSummary) _then) = _$OutboxKindSummaryCopyWithImpl;
+@useResult
+$Res call({
+ String kind, int pending, int rejected, int deadLetter, DateTime? nextAttemptAt, bool retrying
+});
+
+
+
+
+}
+/// @nodoc
+class _$OutboxKindSummaryCopyWithImpl<$Res>
+    implements $OutboxKindSummaryCopyWith<$Res> {
+  _$OutboxKindSummaryCopyWithImpl(this._self, this._then);
+
+  final OutboxKindSummary _self;
+  final $Res Function(OutboxKindSummary) _then;
+
+/// Create a copy of OutboxKindSummary
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? pending = null,Object? rejected = null,Object? deadLetter = null,Object? nextAttemptAt = freezed,Object? retrying = null,}) {
+  return _then(OutboxKindSummary(
+kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,pending: null == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
+as int,rejected: null == rejected ? _self.rejected : rejected // ignore: cast_nullable_to_non_nullable
+as int,deadLetter: null == deadLetter ? _self.deadLetter : deadLetter // ignore: cast_nullable_to_non_nullable
+as int,nextAttemptAt: freezed == nextAttemptAt ? _self.nextAttemptAt : nextAttemptAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,retrying: null == retrying ? _self.retrying : retrying // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [OutboxKindSummary].
+extension OutboxKindSummaryPatterns on OutboxKindSummary {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _OutboxKindSummary value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _OutboxKindSummary() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _OutboxKindSummary value)  $default,){
+final _that = this;
+switch (_that) {
+case _OutboxKindSummary():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _OutboxKindSummary value)?  $default,){
+final _that = this;
+switch (_that) {
+case _OutboxKindSummary() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String kind,  int pending,  int rejected,  int deadLetter,  DateTime? nextAttemptAt,  bool retrying)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _OutboxKindSummary() when $default != null:
+return $default(_that.kind,_that.pending,_that.rejected,_that.deadLetter,_that.nextAttemptAt,_that.retrying);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String kind,  int pending,  int rejected,  int deadLetter,  DateTime? nextAttemptAt,  bool retrying)  $default,) {final _that = this;
+switch (_that) {
+case _OutboxKindSummary():
+return $default(_that.kind,_that.pending,_that.rejected,_that.deadLetter,_that.nextAttemptAt,_that.retrying);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String kind,  int pending,  int rejected,  int deadLetter,  DateTime? nextAttemptAt,  bool retrying)?  $default,) {final _that = this;
+switch (_that) {
+case _OutboxKindSummary() when $default != null:
+return $default(_that.kind,_that.pending,_that.rejected,_that.deadLetter,_that.nextAttemptAt,_that.retrying);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _OutboxKindSummary implements OutboxKindSummary {
+  const _OutboxKindSummary({required this.kind, this.pending = 0, this.rejected = 0, this.deadLetter = 0, this.nextAttemptAt, this.retrying = false});
+  
+
+@override final  String kind;
+@override@JsonKey() final  int pending;
+@override@JsonKey() final  int rejected;
+@override@JsonKey() final  int deadLetter;
+/// The earliest next attempt of a pending operation.
+@override final  DateTime? nextAttemptAt;
+/// Whether a pending operation already failed at least once.
+@override@JsonKey() final  bool retrying;
+
+/// Create a copy of OutboxKindSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$OutboxKindSummaryCopyWith<_OutboxKindSummary> get copyWith => __$OutboxKindSummaryCopyWithImpl<_OutboxKindSummary>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OutboxKindSummary&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.rejected, rejected) || other.rejected == rejected)&&(identical(other.deadLetter, deadLetter) || other.deadLetter == deadLetter)&&(identical(other.nextAttemptAt, nextAttemptAt) || other.nextAttemptAt == nextAttemptAt)&&(identical(other.retrying, retrying) || other.retrying == retrying));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,kind,pending,rejected,deadLetter,nextAttemptAt,retrying);
+}
+
+@override
+String toString() {
+    return 'OutboxKindSummary(kind: $kind, pending: $pending, rejected: $rejected, deadLetter: $deadLetter, nextAttemptAt: $nextAttemptAt, retrying: $retrying)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$OutboxKindSummaryCopyWith<$Res> implements $OutboxKindSummaryCopyWith<$Res> {
+  factory _$OutboxKindSummaryCopyWith(_OutboxKindSummary value, $Res Function(_OutboxKindSummary) _then) = __$OutboxKindSummaryCopyWithImpl;
+@override @useResult
+$Res call({
+ String kind, int pending, int rejected, int deadLetter, DateTime? nextAttemptAt, bool retrying
+});
+
+
+
+
+}
+/// @nodoc
+class __$OutboxKindSummaryCopyWithImpl<$Res>
+    implements _$OutboxKindSummaryCopyWith<$Res> {
+  __$OutboxKindSummaryCopyWithImpl(this._self, this._then);
+
+  final _OutboxKindSummary _self;
+  final $Res Function(_OutboxKindSummary) _then;
+
+/// Create a copy of OutboxKindSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? pending = null,Object? rejected = null,Object? deadLetter = null,Object? nextAttemptAt = freezed,Object? retrying = null,}) {
+  return _then(_OutboxKindSummary(
+kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,pending: null == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
+as int,rejected: null == rejected ? _self.rejected : rejected // ignore: cast_nullable_to_non_nullable
+as int,deadLetter: null == deadLetter ? _self.deadLetter : deadLetter // ignore: cast_nullable_to_non_nullable
+as int,nextAttemptAt: freezed == nextAttemptAt ? _self.nextAttemptAt : nextAttemptAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,retrying: null == retrying ? _self.retrying : retrying // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

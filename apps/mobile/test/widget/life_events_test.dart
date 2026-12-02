@@ -268,9 +268,9 @@ void main() {
     await app.signIn();
     var online = false;
     app.server.handler = (request) {
-      if (request.path.startsWith('/v1/life-events/')) {
+      if (request.path == '/v1/sync/batch') {
         if (!online) throw const SocketException('offline');
-        return FakeResponse.json({'outcome': 'created'}, status: 201);
+        return batchResponse(request);
       }
       return const FakeResponse(500);
     };
@@ -279,10 +279,14 @@ void main() {
 
     final row = (await _rows(app)).single;
     expect(row.syncedVersion, isNull);
-    final first = app.server.requests.lastWhere((r) => r.method == 'PUT');
-    expect(first.path, '/v1/life-events/${row.id}');
+    final first = app.server.requests.lastWhere(
+      (r) => r.path == '/v1/sync/batch',
+    );
     expect(first.authorization, 'Bearer fwat_access1');
-    expect(first.body, {
+    final operation = batchOperations(first).single;
+    expect(operation['operationId'], row.id);
+    expect(operation['kind'], 'life_event');
+    expect(operation['payload'], {
       'version': 1,
       'type': 'caffeine',
       'startAt': {
@@ -302,9 +306,11 @@ void main() {
     await _finish(tester, app.container.read(syncSchedulerProvider).syncNow());
     expect((await _rows(app)).single.syncedVersion, 1);
     expect(find.textContaining('Uploaded'), findsOneWidget);
-    final puts = app.server.requests.where((r) => r.method == 'PUT').toList();
-    expect(puts, hasLength(2));
-    expect(puts.first.body, puts.last.body, reason: 'a retry is identical');
+    final posts = app.server.requests
+        .where((r) => r.path == '/v1/sync/batch')
+        .toList();
+    expect(posts, hasLength(2));
+    expect(posts.first.body, posts.last.body, reason: 'a retry is identical');
     expect(await app.db.select(app.db.outboxOperations).get(), isEmpty);
   });
 

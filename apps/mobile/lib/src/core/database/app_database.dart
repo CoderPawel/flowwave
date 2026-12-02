@@ -19,6 +19,7 @@ part 'app_database.g.dart';
     HealthSyncStates,
     DeviceUsageBuckets,
     DeviceUsageStates,
+    SyncCategoryStates,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -28,10 +29,12 @@ class AppDatabase extends _$AppDatabase {
   /// lifestyle events (decision 0017). Version 4: Health Connect import,
   /// manual sleep and consent withdrawals that delete data (decision 0018).
   /// Version 5: device usage buckets and progress (decision 0019).
+  /// Version 6: upload progress per data category and the `dead_letter`
+  /// queue status, which needs no schema change (decision 0021).
   /// Every version's schema is kept in
   /// `drift_schemas/` and migrations are tested.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +68,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) {
         await m.createTable(deviceUsageBuckets);
         await m.createTable(deviceUsageStates);
+      }
+      if (from < 6) {
+        await m.createTable(syncCategoryStates);
       }
     },
     beforeOpen: (details) async {

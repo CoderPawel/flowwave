@@ -4,6 +4,8 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/ids.dart';
 import '../../../core/sync/outbox_operation.dart';
 import '../../../core/sync/outbox_repository.dart';
+import '../../../core/sync/sync_category.dart';
+import '../../../core/sync/sync_config.dart';
 import '../../../core/sync/sync_service.dart';
 import '../../consent/domain/consent_catalog.dart';
 import '../../consent/domain/consent_repository.dart';
@@ -25,7 +27,8 @@ const int _maxBatchesPerSend = 100;
 
 /// Uploads waiting buckets in batches (decision 0019). Each bucket has its
 /// own result; refused buckets are marked and not sent again until they
-/// change.
+/// change. The consent is checked before every batch, so a withdrawal during
+/// an upload stops it (decision 0021).
 class DeviceUsageUploadSyncHandler
     implements SyncHandler, SyncParticipant, DeviceUsageUploadQueue {
   DeviceUsageUploadSyncHandler({
@@ -34,18 +37,24 @@ class DeviceUsageUploadSyncHandler
     required this._outbox,
     required this._consent,
     required this._isSyncEnabled,
+    SyncConfig? config,
     DateTime Function()? now,
-  }) : _now = now ?? (() => DateTime.now().toUtc());
+  }) : _config = config ?? SyncConfig(),
+       _now = now ?? (() => DateTime.now().toUtc());
 
   final DeviceUsageStore _store;
   final DeviceUsageRemoteDataSource _remote;
   final OutboxRepository _outbox;
   final ConsentRepository _consent;
   final bool Function() _isSyncEnabled;
+  final SyncConfig _config;
   final DateTime Function() _now;
 
   @override
   String get kind => deviceUsageUploadOperationKind;
+
+  @override
+  SyncCategory get category => SyncCategory.deviceUsage;
 
   Future<bool> _consentGranted() async =>
       consentState(await _consent.log(), ConsentType.deviceUsage).isGranted;
@@ -74,13 +83,12 @@ class DeviceUsageUploadSyncHandler
 
   @override
   Future<void> send(OutboxOperation operation) async {
-    // Without consent the server refuses every bucket; they wait until the
-    // user allows device usage again, or are deleted with the withdrawal.
-    if (!await _consentGranted()) return;
+    final limit = _config.batchSizeFor(DeviceUsageLimits.maxBuckets);
     for (var pass = 0; pass < _maxBatchesPerSend; pass++) {
-      final buckets = await _store.pendingUpload(
-        limit: DeviceUsageLimits.maxBuckets,
-      );
+      // Without consent the server refuses every bucket; they wait until the
+      // user allows device usage again, or are deleted with the withdrawal.
+      if (!await _consentGranted()) return;
+      final buckets = await _store.pendingUpload(limit: limit);
       if (buckets.isEmpty) return;
       final now = _now();
       final valid = [
@@ -97,14 +105,29 @@ class DeviceUsageUploadSyncHandler
         }
       }
       if (valid.isEmpty) continue;
-      final results = await _remote.upload([
-        for (final bucket in valid) bucket.toUploadJson(),
-      ]);
-      if (results.length != valid.length) throw const AppFailure.unknown();
+      final batch = takeWithinBytes(
+        valid,
+        (buckets) => {
+          'buckets': [for (final bucket in buckets) bucket.toUploadJson()],
+        },
+      );
+      final List<DeviceUsageUploadResult> results;
+      try {
+        results = await _remote.upload([
+          for (final bucket in batch) bucket.toUploadJson(),
+        ]);
+      } on ConsentRequiredFailure {
+        return;
+      }
+      if (results.length != batch.length) throw const AppFailure.unknown();
+      var consentMissing = false;
       await _store.transaction(() async {
-        for (final (index, bucket) in valid.indexed) {
+        for (final (index, bucket) in batch.indexed) {
           final result = results[index];
-          if (result.isRejected) {
+          if (result.code == 'consent_required') {
+            // Stays pending: sent once the consent is given again.
+            consentMissing = true;
+          } else if (result.isRejected) {
             await _store.markRejected(
               bucket.startUtc,
               bucket.version,
@@ -115,6 +138,7 @@ class DeviceUsageUploadSyncHandler
           }
         }
       });
+      if (consentMissing) return;
     }
   }
 

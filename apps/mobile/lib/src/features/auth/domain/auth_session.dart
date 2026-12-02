@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/network/auth_interceptor.dart';
+import '../../../core/sync/sync_platform.dart';
 import 'auth_api.dart';
 import 'auth_tokens.dart';
 import 'logout_cleanup.dart';
@@ -19,14 +20,23 @@ class AuthSession extends ChangeNotifier implements AccessTokenSource {
     required this._api,
     required this._store,
     LogoutCleanup? cleanup,
+    ProcessLock? lock,
     DateTime Function()? now,
     this.refreshMargin = const Duration(seconds: 60),
   }) : cleanup = cleanup ?? LogoutCleanup(),
+       _lock = lock ?? LocalProcessLock(),
        _now = now ?? DateTime.now;
 
   final AuthApi _api;
   final TokenStore _store;
   final DateTime Function() _now;
+
+  /// Shared with the background engine, which refreshes from the same
+  /// stored tokens (decision 0021).
+  final ProcessLock _lock;
+
+  /// Name of the [ProcessLock] held while refreshing.
+  static const String refreshLockName = 'auth-refresh';
 
   /// Tasks that delete account data stored on the phone at sign-out.
   final LogoutCleanup cleanup;
@@ -80,25 +90,41 @@ class AuthSession extends ChangeNotifier implements AccessTokenSource {
 
   /// Exchanges the refresh token for a new pair. Concurrent callers share one
   /// request: a second request with the same single-use refresh token would
-  /// look like token theft and sign the device out (decision 0013).
+  /// look like token theft and sign the device out (decision 0013). Across
+  /// Flutter engines the refresh holds a process lock and first re-reads the
+  /// stored tokens, so a pair the other engine just received is used instead
+  /// (decision 0021).
   Future<AuthTokens> refresh() {
     return _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
   }
 
   Future<AuthTokens> _refresh() async {
-    final current = _tokens;
-    if (current == null) throw const AppFailure.notSignedIn();
-    try {
-      final next = await _api.refresh(current.refreshToken);
-      await _store.write(next);
-      _tokens = next;
-      return next;
-    } on UnauthorizedFailure catch (failure) {
-      // The server ended the session (expired, signed out elsewhere, or reuse
-      // detected). Signing out locally is the only safe answer.
-      await _clearLocal();
-      throw AppFailure.notSignedIn(reason: failure.reason);
-    }
+    if (_tokens == null) throw const AppFailure.notSignedIn();
+    return withProcessLock(_lock, refreshLockName, () async {
+      final current = _tokens;
+      if (current == null) throw const AppFailure.notSignedIn();
+      final stored = await _store.read();
+      if (stored == null) {
+        // The other engine's session ended while this one waited.
+        await _clearLocal();
+        throw const AppFailure.notSignedIn();
+      }
+      if (stored.refreshToken != current.refreshToken) {
+        _tokens = stored;
+        return stored;
+      }
+      try {
+        final next = await _api.refresh(current.refreshToken);
+        await _store.write(next);
+        _tokens = next;
+        return next;
+      } on UnauthorizedFailure catch (failure) {
+        // The server ended the session (expired, signed out elsewhere, or
+        // reuse detected). Signing out locally is the only safe answer.
+        await _clearLocal();
+        throw AppFailure.notSignedIn(reason: failure.reason);
+      }
+    });
   }
 
   /// Signs out this device. Local cleanup always runs, even offline or when

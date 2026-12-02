@@ -2,6 +2,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flowwave_mobile/src/app/flowwave_app.dart';
 import 'package:flowwave_mobile/src/app/providers.dart';
 import 'package:flowwave_mobile/src/core/database/app_database.dart';
+import 'package:flowwave_mobile/src/core/sync/sync_log.dart';
+import 'package:flowwave_mobile/src/core/sync/sync_platform.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'auth_fakes.dart';
 import 'fake_health_connect.dart';
 import 'fake_http_adapter.dart';
 import 'fake_reminder_notifications.dart';
+import 'fake_sync_platform.dart';
 import 'fake_usage_stats.dart';
 import 'test_database.dart';
 
@@ -28,6 +31,9 @@ class TestApp {
   final FakeReminderNotifications notifications = FakeReminderNotifications();
   final FakeHealthConnect healthConnect = FakeHealthConnect();
   final FakeUsageStats usageStats = FakeUsageStats();
+  final FakeNetworkMonitor network = FakeNetworkMonitor();
+  final RecordingBackgroundSync background = RecordingBackgroundSync();
+  final List<String> syncLog = [];
   int resets = 0;
 
   late ProviderContainer container;
@@ -67,6 +73,10 @@ class TestApp {
           reminderNotificationsProvider.overrideWithValue(notifications),
           healthConnectPlatformProvider.overrideWithValue(healthConnect),
           usageStatsPlatformProvider.overrideWithValue(usageStats),
+          networkMonitorProvider.overrideWithValue(network),
+          backgroundSyncProvider.overrideWithValue(background),
+          processLockProvider.overrideWithValue(LocalProcessLock()),
+          syncLogProvider.overrideWithValue(SyncLog(sink: syncLog.add)),
         ],
         child: const FlowWaveApp(),
       ),

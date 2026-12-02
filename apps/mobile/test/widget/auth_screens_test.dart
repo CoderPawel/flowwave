@@ -80,9 +80,13 @@ void main() {
             return tokenResponse(tokensFor(1, app.clock.current));
           case '/v1/consents/history':
             return FakeResponse.json([]);
-          case '/v1/consents':
-            uploaded.add(request.body);
-            return FakeResponse.json({'replayed': false}, status: 201);
+          case '/v1/sync/batch':
+            uploaded.addAll([
+              for (final operation in batchOperations(request))
+                if (operation['kind'] == 'consent_decision')
+                  operation['payload'],
+            ]);
+            return batchResponse(request);
         }
         return const FakeResponse(404);
       };

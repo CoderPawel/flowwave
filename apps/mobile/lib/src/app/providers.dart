@@ -10,11 +10,19 @@ import '../core/database/database_key_store.dart';
 import '../core/database/encrypted_database.dart';
 import '../core/network/api_dio.dart';
 import '../core/network/auth_interceptor.dart';
+import '../core/network/gzip_request_interceptor.dart';
 import '../core/sync/drift_outbox_repository.dart';
+import '../core/sync/method_channel_sync_platform.dart';
 import '../core/sync/outbox_operation.dart';
 import '../core/sync/outbox_repository.dart';
+import '../core/sync/sync_batch_remote.dart';
+import '../core/sync/sync_config.dart';
+import '../core/sync/sync_log.dart';
+import '../core/sync/sync_platform.dart';
 import '../core/sync/sync_scheduler.dart';
 import '../core/sync/sync_service.dart';
+import '../core/sync/sync_state_repository.dart';
+import '../core/sync/sync_status.dart';
 import '../core/time/zoned_clock.dart';
 import '../features/auth/data/dio_auth_api.dart';
 import '../features/auth/data/secure_token_store.dart';
@@ -129,12 +137,47 @@ Dio? _createDio(Ref ref) {
 /// For the authentication endpoints, which take no access token.
 final publicDioProvider = Provider<Dio?>(_createDio);
 
-/// For every other endpoint: adds and refreshes the access token.
+/// Sync limits from the build (decision 0021).
+final syncConfigProvider = Provider<SyncConfig>(
+  (ref) => SyncConfig.fromEnvironment(),
+);
+
+final _syncPlatformProvider = Provider<MethodChannelSyncPlatform>(
+  (ref) => MethodChannelSyncPlatform(),
+);
+
+/// Shared by the app and the background engine. Replaced in tests.
+final processLockProvider = Provider<ProcessLock>(
+  (ref) => ref.watch(_syncPlatformProvider),
+);
+
+/// Replaced in tests with a fake network.
+final networkMonitorProvider = Provider<NetworkMonitor>(
+  (ref) => ref.watch(_syncPlatformProvider),
+);
+
+/// Replaced in tests with a recording fake.
+final backgroundSyncProvider = Provider<BackgroundSync>(
+  (ref) => ref.watch(_syncPlatformProvider),
+);
+
+/// Replaced in tests to read what sync logs.
+final syncLogProvider = Provider<SyncLog>((ref) => SyncLog());
+
+/// For every other endpoint: adds and refreshes the access token, and
+/// compresses large upload bodies.
 final authenticatedDioProvider = Provider<Dio?>((ref) {
   final dio = _createDio(ref);
   if (dio == null) return null;
   final AccessTokenSource tokens = ref.watch(authSessionProvider);
-  dio.interceptors.add(AuthInterceptor(tokens: tokens, dio: dio));
+  dio.interceptors
+    ..add(AuthInterceptor(tokens: tokens, dio: dio))
+    ..add(
+      GzipRequestInterceptor(
+        thresholdBytes: ref.watch(syncConfigProvider).compressAboveBytes,
+        paths: const {'v1/health-imports', 'v1/device-usage', 'v1/sync/batch'},
+      ),
+    );
   return dio;
 });
 
@@ -174,6 +217,10 @@ final Provider<LogoutCleanup> logoutCleanupProvider = Provider<LogoutCleanup>(
     ..register(
       'device_usage_buckets, device_usage_states',
       () => ref.read(deviceUsageStoreProvider).deleteAll(),
+    )
+    ..register(
+      'sync_category_states',
+      () => ref.read(syncStateRepositoryProvider).deleteAll(),
     ),
 );
 
@@ -182,6 +229,7 @@ final Provider<AuthSession> authSessionProvider = Provider<AuthSession>((ref) {
     api: ref.watch(authApiProvider),
     store: ref.watch(tokenStoreProvider),
     cleanup: ref.watch(logoutCleanupProvider),
+    lock: ref.watch(processLockProvider),
     now: ref.watch(zonedClockProvider).nowUtc,
   );
   ref.onDispose(session.dispose);
@@ -212,6 +260,25 @@ final outboxRepositoryProvider = Provider<OutboxRepository>(
 final outboxSummaryProvider = StreamProvider<OutboxSummary>(
   (ref) => ref.watch(outboxRepositoryProvider).watchSummary(),
 );
+
+final outboxKindSummariesProvider = StreamProvider<List<OutboxKindSummary>>(
+  (ref) => ref.watch(outboxRepositoryProvider).watchKindSummaries(),
+);
+
+final syncStateRepositoryProvider = Provider<SyncStateRepository>(
+  (ref) => DriftSyncStateRepository(ref.watch(databaseProvider)),
+);
+
+final syncCategoryStatesProvider = StreamProvider<List<SyncCategoryState>>(
+  (ref) => ref.watch(syncStateRepositoryProvider).watchAll(),
+);
+
+final syncBatchRemoteProvider = Provider<SyncBatchRemoteDataSource>((ref) {
+  final dio = ref.watch(authenticatedDioProvider);
+  return dio == null
+      ? const UnconfiguredSyncBatchRemoteDataSource()
+      : DioSyncBatchRemoteDataSource(dio);
+});
 
 final Provider<ConsentRepository> consentRepositoryProvider =
     Provider<ConsentRepository>(
@@ -351,6 +418,7 @@ final healthUploadSyncHandlerProvider = Provider<HealthUploadSyncHandler>(
     outbox: ref.watch(outboxRepositoryProvider),
     consent: ref.watch(consentRepositoryProvider),
     isSyncEnabled: () => ref.read(authSessionProvider).isSignedIn,
+    config: ref.watch(syncConfigProvider),
     now: ref.watch(zonedClockProvider).nowUtc,
   ),
 );
@@ -407,6 +475,7 @@ final deviceUsageUploadSyncHandlerProvider =
         outbox: ref.watch(outboxRepositoryProvider),
         consent: ref.watch(consentRepositoryProvider),
         isSyncEnabled: () => ref.read(authSessionProvider).isSignedIn,
+        config: ref.watch(syncConfigProvider),
         now: ref.watch(zonedClockProvider).nowUtc,
       ),
     );
@@ -453,31 +522,58 @@ final deviceUsageScheduleProvider = Provider<void>((ref) {
   }, fireImmediately: true);
 });
 
+/// The sync handlers, consent first: the server needs the grant before
+/// health and device usage uploads.
+final syncHandlersProvider = Provider<List<SyncHandler>>(
+  (ref) => [
+    ref.watch(consentSyncHandlerProvider),
+    ref.watch(checkInSyncHandlerProvider),
+    ref.watch(lifeEventSyncHandlerProvider),
+    ref.watch(healthUploadSyncHandlerProvider),
+    ref.watch(deviceUsageUploadSyncHandlerProvider),
+  ],
+);
+
+/// Also used alone by the background job's headless engine.
+final syncServiceProvider = Provider<SyncService>((ref) {
+  final session = ref.watch(authSessionProvider);
+  final network = ref.watch(networkMonitorProvider);
+  return SyncService(
+    outbox: ref.watch(outboxRepositoryProvider),
+    handlers: ref.watch(syncHandlersProvider),
+    isEnabled: () => session.isSignedIn,
+    batchRemote: ref.watch(syncBatchRemoteProvider),
+    states: ref.watch(syncStateRepositoryProvider),
+    config: ref.watch(syncConfigProvider),
+    isOnline: () => network.isOnline,
+    lock: ref.watch(processLockProvider),
+    log: ref.watch(syncLogProvider),
+    now: ref.watch(zonedClockProvider).nowUtc,
+  );
+});
+
 final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
   final session = ref.watch(authSessionProvider);
   final outbox = ref.watch(outboxRepositoryProvider);
-  final consent = ref.watch(consentSyncHandlerProvider);
-  final checkIns = ref.watch(checkInSyncHandlerProvider);
-  final lifeEvents = ref.watch(lifeEventSyncHandlerProvider);
-  final health = ref.watch(healthUploadSyncHandlerProvider);
-  final deviceUsage = ref.watch(deviceUsageUploadSyncHandlerProvider);
-  final now = ref.watch(zonedClockProvider).nowUtc;
   final scheduler = SyncScheduler(
-    service: SyncService(
-      outbox: outbox,
-      handlers: [consent, checkIns, lifeEvents, health, deviceUsage],
-      isEnabled: () => session.isSignedIn,
-      now: now,
-    ),
+    service: ref.watch(syncServiceProvider),
     outbox: outbox,
-    // Consent first: the server needs the grant before health and device
-    // usage uploads.
-    participants: [consent, checkIns, lifeEvents, health, deviceUsage],
-    now: now,
+    participants: [
+      ref.watch(consentSyncHandlerProvider),
+      ref.watch(checkInSyncHandlerProvider),
+      ref.watch(lifeEventSyncHandlerProvider),
+      ref.watch(healthUploadSyncHandlerProvider),
+      ref.watch(deviceUsageUploadSyncHandlerProvider),
+    ],
+    isSignedIn: () => session.isSignedIn,
+    network: ref.watch(networkMonitorProvider),
+    background: ref.watch(backgroundSyncProvider),
+    now: ref.watch(zonedClockProvider).nowUtc,
   );
   var signedIn = session.isSignedIn;
   void authChanged() {
     if (session.isSignedIn && !signedIn) unawaited(scheduler.onSyncEnabled());
+    if (!session.isSignedIn && signedIn) unawaited(scheduler.onSignedOut());
     signedIn = session.isSignedIn;
   }
 
@@ -487,6 +583,27 @@ final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
     unawaited(scheduler.dispose());
   });
   return scheduler;
+});
+
+/// What sync is doing right now.
+final syncPhaseProvider = StreamProvider<SyncPhase>((ref) async* {
+  final scheduler = ref.watch(syncSchedulerProvider);
+  yield scheduler.phase;
+  yield* scheduler.phases;
+});
+
+/// The upload state of every data category, for the data and privacy
+/// screen (decision 0021).
+final syncCategoryStatusesProvider = Provider<List<SyncCategoryStatus>>((ref) {
+  final service = ref.watch(syncServiceProvider);
+  final signedIn = ref.watch(isSignedInProvider);
+  final phase = ref.watch(syncPhaseProvider).value;
+  return categoryStatuses(
+    kinds: ref.watch(outboxKindSummariesProvider).value ?? const [],
+    states: ref.watch(syncCategoryStatesProvider).value ?? const [],
+    phase: signedIn ? (phase ?? SyncPhase.idle) : SyncPhase.signedOut,
+    categoryOf: service.categoryOf,
+  );
 });
 
 final reminderNotificationsProvider = Provider<ReminderNotifications>(

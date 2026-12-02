@@ -1,12 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
 /// A request as the fake server saw it.
 class FakeRequest {
-  FakeRequest(this.method, this.path, this.headers, this.body);
+  FakeRequest(
+    this.method,
+    this.path,
+    this.headers,
+    this.body, {
+    this.compressed = false,
+    this.bodyBytes = 0,
+  });
 
   final String method;
   final String path;
@@ -14,6 +22,12 @@ class FakeRequest {
 
   /// The decoded JSON body, or `null`.
   final Object? body;
+
+  /// Whether the body was sent gzip-compressed.
+  final bool compressed;
+
+  /// The body's size on the wire.
+  final int bodyBytes;
 
   String? get authorization => headers['authorization'] as String?;
 }
@@ -55,15 +69,22 @@ class FakeHttpAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     Object? body;
+    var size = 0;
+    final compressed = options.headers['content-encoding'] == 'gzip';
     if (requestStream != null) {
       final bytes = await requestStream.expand((chunk) => chunk).toList();
-      if (bytes.isNotEmpty) body = jsonDecode(utf8.decode(bytes));
+      size = bytes.length;
+      if (bytes.isNotEmpty) {
+        body = jsonDecode(utf8.decode(compressed ? gzip.decode(bytes) : bytes));
+      }
     }
     final request = FakeRequest(
       options.method,
       options.uri.path,
       Map.of(options.headers),
       body,
+      compressed: compressed,
+      bodyBytes: size,
     );
     requests.add(request);
     final response = await handler(request);
@@ -80,3 +101,26 @@ class FakeHttpAdapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+/// The operations of a `POST /v1/sync/batch` request.
+List<Map<String, Object?>> batchOperations(FakeRequest request) => [
+  for (final operation in (request.body! as Map)['operations'] as List)
+    (operation as Map).cast<String, Object?>(),
+];
+
+/// Answers a `POST /v1/sync/batch` request with one result per operation,
+/// [outcome] unless [outcomeOf] says otherwise.
+FakeResponse batchResponse(
+  FakeRequest request, {
+  String outcome = 'applied',
+  Map<String, Object?> Function(Map<String, Object?> operation)? outcomeOf,
+}) => FakeResponse.json({
+  'results': [
+    for (final operation in batchOperations(request))
+      {
+        'operationId': operation['operationId'],
+        'outcome': outcome,
+        ...?outcomeOf?.call(operation),
+      },
+  ],
+});

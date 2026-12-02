@@ -467,10 +467,13 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Serwer odrzucił $count zmiany. Nie zostaną ponowione.',
-      many: 'Serwer odrzucił $count zmian. Nie zostaną ponowione.',
-      few: 'Serwer odrzucił $count zmiany. Nie zostaną ponowione.',
-      one: 'Serwer odrzucił 1 zmianę. Nie zostanie ponowiona.',
+      other:
+          '$count zmiany zostały odrzucone lub wstrzymane. Nie są ponawiane automatycznie.',
+      many:
+          '$count zmian zostało odrzuconych lub wstrzymanych. Nie są ponawiane automatycznie.',
+      few:
+          '$count zmiany zostały odrzucone lub wstrzymane. Nie są ponawiane automatycznie.',
+      one: '1 zmiana została odrzucona lub wstrzymana. Nie jest ponawiana automatycznie.',
     );
     return '$_temp0';
   }
@@ -1417,4 +1420,100 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get deviceUsageNotMedical =>
       'FlowWave nie jest wyrobem medycznym. Korzystanie z telefonu to jeden z sygnałów rytmu, a nie diagnoza.';
+
+  @override
+  String get syncWaitingForNetwork =>
+      'Czekam na połączenie z siecią. FlowWave zsynchronizuje dane, gdy tylko wrócisz do sieci.';
+
+  @override
+  String get syncCategoriesHint => 'Stan wysyłania według rodzaju danych';
+
+  @override
+  String get syncCategoryConsents => 'Decyzje o zgodach';
+
+  @override
+  String get syncCategoryCheckIns => 'Check-iny';
+
+  @override
+  String get syncCategoryLifeEvents => 'Wpisy o stylu życia';
+
+  @override
+  String get syncCategoryHealthData => 'Dane z Health Connect';
+
+  @override
+  String get syncCategoryDeviceUsage => 'Korzystanie z telefonu';
+
+  @override
+  String get syncConditionUpToDate => 'Aktualne';
+
+  @override
+  String syncConditionUpToDateSince(String time) {
+    return 'Aktualne. Ostatnie wysłanie: $time';
+  }
+
+  @override
+  String syncConditionWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zmiany są wysyłane.',
+      many: '$count zmian jest wysyłanych.',
+      few: '$count zmiany są wysyłane.',
+      one: '1 zmiana jest wysyłana.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConditionWaitingForNetwork(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zmiany czekają na połączenie z siecią.',
+      many: '$count zmian czeka na połączenie z siecią.',
+      few: '$count zmiany czekają na połączenie z siecią.',
+      one: '1 zmiana czeka na połączenie z siecią.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConditionRetrying(String time) {
+    return 'Wysyłanie się nie udało. FlowWave spróbuje ponownie o $time.';
+  }
+
+  @override
+  String get syncConditionNeedsSignIn => 'Czeka, aż zalogujesz się ponownie.';
+
+  @override
+  String syncConditionRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serwer odrzucił $count zmiany.',
+      many: 'Serwer odrzucił $count zmian.',
+      few: 'Serwer odrzucił $count zmiany.',
+      one: 'Serwer odrzucił 1 zmianę.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConditionFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Nie udało się wysłać $count zmiany mimo kilku prób. Automatyczne ponawianie zostało wstrzymane.',
+      many:
+          'Nie udało się wysłać $count zmian mimo kilku prób. Automatyczne ponawianie zostało wstrzymane.',
+      few:
+          'Nie udało się wysłać $count zmian mimo kilku prób. Automatyczne ponawianie zostało wstrzymane.',
+      one: 'Nie udało się wysłać 1 zmiany mimo kilku prób. Automatyczne ponawianie zostało wstrzymane.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncTryAgain => 'Spróbuj ponownie';
 }
