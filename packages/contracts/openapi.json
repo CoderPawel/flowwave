@@ -739,6 +739,43 @@
           "device-usage"
         ]
       }
+    },
+    "/v1/sync/batch": {
+      "post": {
+        "operationId": "SyncBatchController_apply",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncBatchResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Apply up to 100 queued phone operations (consent decisions, check-ins, lifestyle events) in order (decision 0021). Each is applied like its single endpoint and gets its own result; sending a batch again is safe. Bodies larger than 8 KB may be sent with Content-Encoding: gzip; the 100 KB limit applies after inflating.",
+        "tags": [
+          "sync"
+        ]
+      }
     }
   },
   "info": {
@@ -1825,6 +1862,78 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DeviceUsageBucketResult"
+            }
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "SyncBatchRequest": {
+        "type": "object",
+        "properties": {
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Each operation is {operationId, kind, payload}. kind is one of consent_decision, check_in, life_event. operationId is the record ID of a check-in or lifestyle event (the {id} of its PUT endpoint) or the decision ID of a consent decision (equal to payload.id). payload is the request body of the single endpoint: PUT /v1/check-ins/{id}, PUT /v1/life-events/{id} or POST /v1/consents. Each operation ID may appear once per batch. Operations are applied in order."
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      },
+      "SyncBatchOperationResult": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "replayed",
+              "rejected",
+              "failed"
+            ],
+            "description": "applied: stored or changed. replayed: already stored or superseded by a newer version; nothing changed. rejected: refused for good, see code; sending the same payload again cannot succeed. failed: unexpected server error for this operation; send it again later."
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "validation_failed",
+              "consent_required",
+              "forbidden_data",
+              "idempotency_conflict",
+              "conflict",
+              "not_found"
+            ],
+            "description": "Why an operation was rejected."
+          },
+          "field": {
+            "type": "string",
+            "description": "The invalid or conflicting field, for validation_failed and conflict."
+          }
+        },
+        "required": [
+          "operationId",
+          "outcome"
+        ]
+      },
+      "SyncBatchResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "description": "One result per operation, in request order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncBatchOperationResult"
             }
           }
         },

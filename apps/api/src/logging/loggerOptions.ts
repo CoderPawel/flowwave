@@ -30,7 +30,7 @@ export function loggerOptions(config: AppConfig): Params {
       level: config.logLevel,
       genReqId: requestId,
       autoLogging: {
-        ignore: (request) => pathOnly(request.url).startsWith('/v1/health'),
+        ignore: (request) => pathOnly(request.url) === '/v1/health',
       },
       serializers: {
         req: (request: { id: string; method: string; url: string }) => ({

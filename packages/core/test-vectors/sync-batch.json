@@ -1,0 +1,123 @@
+{
+  "description": "Envelope of POST /v1/sync/batch (decision 0021). Checked by packages/core/test/syncBatchVectors.test.ts and apps/mobile/test/core/sync/sync_batch_vectors_test.dart. Each case starts from 'base', replaces 'operations' when given, and applies 'patch' to the first operation. Invalid cases name the failing 'field'.",
+  "constants": {
+    "kinds": [
+      "consent_decision",
+      "check_in",
+      "life_event"
+    ],
+    "outcomes": [
+      "applied",
+      "replayed",
+      "rejected",
+      "failed"
+    ],
+    "maxOperations": 100,
+    "maxRequestBytes": 102400
+  },
+  "base": {
+    "operations": [
+      {
+        "operationId": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+        "kind": "check_in",
+        "payload": {
+          "version": 1
+        }
+      },
+      {
+        "operationId": "7a1c2e3d-4b5f-4a6e-8d7c-9b0a1f2e3d4c",
+        "kind": "consent_decision",
+        "payload": {
+          "id": "7a1c2e3d-4b5f-4a6e-8d7c-9b0a1f2e3d4c"
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "two operations",
+      "valid": true
+    },
+    {
+      "name": "life event",
+      "valid": true,
+      "patch": {
+        "kind": "life_event"
+      }
+    },
+    {
+      "name": "unknown kind",
+      "valid": false,
+      "patch": {
+        "kind": "health_upload"
+      },
+      "field": "operations[0].kind"
+    },
+    {
+      "name": "operation ID not a UUID",
+      "valid": false,
+      "patch": {
+        "operationId": "health-upload"
+      },
+      "field": "operations[0].operationId"
+    },
+    {
+      "name": "payload not an object",
+      "valid": false,
+      "patch": {
+        "payload": [
+          1
+        ]
+      },
+      "field": "operations[0].payload"
+    },
+    {
+      "name": "unknown property",
+      "valid": false,
+      "patch": {
+        "entityId": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b"
+      },
+      "field": "operations[0].entityId"
+    },
+    {
+      "name": "consent decision ID differs",
+      "valid": false,
+      "patch": {
+        "kind": "consent_decision",
+        "payload": {
+          "id": "7a1c2e3d-4b5f-4a6e-8d7c-9b0a1f2e3d4c"
+        }
+      },
+      "field": "operations[0].payload.id"
+    },
+    {
+      "name": "duplicate operation ID",
+      "valid": false,
+      "operations": [
+        {
+          "operationId": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+          "kind": "check_in",
+          "payload": {}
+        },
+        {
+          "operationId": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+          "kind": "check_in",
+          "payload": {}
+        }
+      ],
+      "field": "operations[1].operationId"
+    },
+    {
+      "name": "empty",
+      "valid": false,
+      "operations": [],
+      "field": "operations"
+    },
+    {
+      "name": "too many",
+      "valid": false,
+      "operationsCount": 101,
+      "field": "operations"
+    }
+  ]
+}

@@ -5,5 +5,6 @@ import { LifeEventService } from './lifeEventService.js';
 @Module({
   controllers: [LifeEventController],
   providers: [LifeEventService],
+  exports: [LifeEventService],
 })
 export class LifeEventModule {}
