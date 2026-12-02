@@ -76,13 +76,31 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Gradle dependencies come from Maven Central, which rate-limits
+          # uncached runners (decision 0020).
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile/android/*.gradle.kts
+            apps/mobile/android/app/build.gradle.kts
+            apps/mobile/android/gradle/wrapper/gradle-wrapper.properties
+            apps/mobile/pubspec.lock
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: 3.50.1
           cache: true
+      # The sqlite3 build hook reuses a downloaded library only after checking
+      # its SHA-256, so an older cache entry is safe to restore.
+      - name: Cache the precompiled SQLite libraries
+        uses: actions/cache@v6
+        with:
+          path: apps/mobile/.dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-hooks-${{ runner.os }}-${{ hashFiles('apps/mobile/pubspec.lock') }}
+          restore-keys: sqlite3-hooks-${{ runner.os }}-
       - run: flutter --disable-analytics
       - run: flutter pub get
+      - name: Download the precompiled SQLite library for tests
+        run: ../../scripts/retry.sh 3 dart run drift_dev schema dump lib/src/core/database/app_database.dart "$RUNNER_TEMP/drift-schema/"
       - name: Generated code and the database schema are committed and current
         run: |
           dart run build_runner build
@@ -96,4 +114,4 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --debug
+      - run: ../../scripts/retry.sh 2 flutter build apk --debug
